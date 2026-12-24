@@ -1,0 +1,11 @@
+[package]
+name = "holder"
+version = "0.1.0"
+edition = "2021"
+description = "Holds the shares of one Stub sale, apart from every other sale. Testnet demo."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+soroban-sdk = { workspace = true }

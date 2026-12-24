@@ -202,15 +202,17 @@ async function problems(browser: Browser, width: number): Promise<void> {
 async function main(): Promise<void> {
   mkdirSync(DIR, { recursive: true });
   const browser = await chromium.launch({ channel: "chrome" });
-  await Promise.all(
-    [1440, 810, 390].flatMap((w) =>
+  // One width at a time: twelve pages at once can slow the computer enough to
+  // fail a check that has nothing wrong with it.
+  for (const w of [1440, 810, 390]) {
+    await Promise.all(
       [sale, attacks, salePage, problems].map((walk) =>
         walk(browser, w).catch((e: unknown) => {
           say(false, `${w} ${walk.name}: ${e instanceof Error ? e.message.slice(0, 200) : e}`);
         }),
       ),
-    ),
-  );
+    );
+  }
   await browser.close();
   console.log(failed ? `FAILED: ${failed} problems` : "PASS: every screen, attack and payout");
   process.exit(failed ? 1 : 0);

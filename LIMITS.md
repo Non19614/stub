@@ -39,6 +39,9 @@ every milestone by attacking our own work.
 - **The seller waits for our server.** Our server holds the issuer's, test fund's and
   test buyers' keys. If it stops, a demo sale waits; it can do nothing with the
   visitor's own wallet.
+- **Approvals by the test issuer are limited per visitor place.** With the M2
+  contract our server pays for them, so each uses a one-time number that the ledger
+  accepts only once (`tests/live/permit.ts`). Clearing browser data does not help.
 - **Many people listing in the same few seconds.** A listing names the next 16
   sale numbers in advance, and is tried twice. Six at once was tested; more than
   that was not. Anyone calling `list` without this can be refused when somebody
@@ -48,6 +51,149 @@ every milestone by attacking our own work.
   `@stellar/stellar-sdk` 17.5.0 installs for its separate `/axios` version. We
   import the standard version. The only offered fix is an older major version of
   the SDK, so it is not applied.
+
+## M2: paying on accept, late bids, separate shares, passing on, exact money
+
+**The live site still runs the M1 contract.** What follows is in the source and
+proven on testnet with separate test contracts.
+
+What changed:
+
+1. **Accept pays the seller directly.** One transaction instead of two. If their
+   wallet cannot receive the money, it is kept as a credit, as before.
+2. **Late bids (gap 5).** A bid in the last 5 minutes adds 5 minutes to the close,
+   and to the seller's cash-out date. All extensions together stop at 30 minutes.
+3. **The winner cannot walk away.** For 24 hours after bidding closes, counted
+   from the extended close, only the seller can accept or cancel. After that
+   anyone can cancel, so a bidder's money is never stuck for longer. An outside
+   review showed why: a bidder offered 300 against an honest 80, cancelled one
+   second after the close, and got all of it back.
+4. **Each new bid must be at least 1% higher** than the best bid, rounded up.
+5. **Each sale's shares are kept apart (gap 4).** `list` makes a small holding
+   contract for that sale only (`contracts/holder`). Its code is fixed by hash when
+   Stub is deployed; it has no admin and no upgrade, and only Stub can move what it
+   holds. Its address comes from the seller and their own count of sales, so people
+   listing together cannot clash. A freeze or clawback stops at that one sale.
+   - **Before the sale:** if shares are frozen or missing, nobody can bid and the
+     seller cannot accept. If any are missing, anyone may cancel at once, and the
+     bidder takes their money back without waiting 24 hours.
+   - **After the sale: the buyer bears a clawback and the seller keeps the cash.**
+     What is left pays the buyer first; a stub comes only after that. If the issuer
+     gives the shares back, they count again.
+   - **Interest keeps running while shares are frozen**, even if the fund is open.
+     `mark_payable` is refused, and interest that was stopped can be restarted.
+6. **The claim and the stub can be passed on (gap 7).** The owner offers it to one
+   wallet, and that wallet takes it. Both must sign. The receiver signs the fewest
+   shares and the amount owed that they agree to, so an emptied claim is refused.
+   Both wallets must be approved for the shares and the cash at that moment. Only
+   the new owner can cash out; money already credited stays with the old one.
+7. **Exact money (gap 9).** 800 random sequences of 300 steps, by five people over
+   up to six sales at once, with frozen wallets, frozen and clawed-back shares,
+   claims and stubs changing hands, wrong signers, partial payouts and changing fund
+   rates. After every step each balance is compared, to the last unit, with a
+   ledger kept by the test. At the end the contracts hold nothing. To check the
+   tests themselves, 42 bugs were planted in the final code, one at a time. All 42
+   were caught, 38 of them by the random tests alone. The other 4 were caught only
+   by a test written for them: a sale listed before the issuer approved its cash, a
+   freeze of the holding contract's cash, an offer to Stub itself, and a holding
+   contract that obeys anyone.
+
+Every attack tried (`test_attack.rs`, `test_holder.rs` and `test_pass.rs` in
+`contracts/sale/src`; **T** = also refused or
+shown on testnet by `npm run test:live`):
+
+| Who | Tried | Result |
+|---|---|---|
+| Seller | Accept twice, or cancel after accepting | Refused (T: accept twice) |
+| Seller | Accept, then withdraw the same money again | Gets nothing more |
+| Seller | Make their own wallet unable to receive, to stall the buyer | Sale and payout go on (T) |
+| Seller | Cash out at the old date after an extension | Refused |
+| Seller | List with dates in the past, or endless | Refused (T) |
+| Buyer | Bid after the extended close | Refused (T) |
+| Buyer | Extend with a bid that is too low | Refused, close does not move (T) |
+| Buyer | Two wallets extend the auction for ever | Stops at 30 minutes (T) |
+| Buyer | Outbid themselves to gain a credit | Gets back exactly what they put in |
+| Buyer | Win with a huge bid, then cancel after the close | Refused for 24 hours, even with their own signature (T) |
+| Buyer | Wait for 24 hours after the first close, not the extended one | Refused |
+| Buyer | Raise by one unit less than 1% | Refused (T) |
+| Seller | Disappear with a bid waiting | Anyone can cancel after 24 hours; the bid goes back |
+| Buyer | Save the bid for the hard 30-minute limit | **Works. Open, see below** |
+| Issuer | Freeze the seller before accept | Money kept as a credit (T) |
+| Issuer | Freeze the seller between signing and the ledger | Refused, nothing moves; the next try works (T) |
+| Issuer | Freeze the contract's cash | Debts still recorded, paid once unfrozen |
+| Issuer | Freeze one sale's shares before, after, or between payouts | That sale waits; no other changes (T) |
+| Issuer | Claw back some or all of one sale's shares, at the same three moments | The buyer of that sale loses; no other changes (T) |
+| Issuer | Freeze Stub's own address for the shares | Stops nothing: it holds none (T) |
+| Issuer | Move shares out of a holding contract by calling it | Refused (T) |
+| Issuer | Help the seller: claw the shares back after the sale and return them to the seller | **Works. See below** |
+| Seller | List before the issuer approves the holding contract | Refused (T) |
+| Seller | Take a stub before the buyer after a clawback | Refused |
+| Owner | Cash out, then pass on the empty claim | Refused: fewer shares than agreed (T) |
+| Owner | Cash out after passing it on | Refused (T) |
+| Owner | Pass it on to escape a freeze, even if offered before it | Refused (T) |
+| Owner | Pass it to themselves, Stub, the holding contract or the fund | Refused (T: themselves, Stub) |
+| Owner | Pass it to the other side of the same sale | Allowed; the sums stay the same |
+| Receiver | Take it while frozen or not approved | Refused (T) |
+| Receiver | Take it while the sale's shares are frozen | Refused (T) |
+| Stranger | Offer, or take, what is not theirs | Refused (T: offer) |
+| Stranger | Move shares out of a holding contract | Refused, by its functions and by the token (T) |
+| Stranger | Accept, bid, cancel or cash out for somebody else | Refused (T: accept, cancel) |
+| Stranger | Withdraw for somebody else | Allowed; the money goes to its owner |
+| Stranger | Send money straight to the contract | **Works, and is stuck for ever.** Changes nobody's payout |
+
+Still weak:
+
+- **The buyer has to trust the issuer.** An issuer can take the shares back after
+  the sale, and could even hand them to the seller, who then has both the cash and
+  the shares. Stub cannot prevent this for an asset with clawback. It can only say
+  so before anyone bids, and it does.
+- **Cash is still shared.** All bids and credits are in Stub's one cash balance. If
+  the cash's issuer froze Stub, every sale would wait: no bids, no payouts, no
+  withdrawals. If that cash could be clawed back, everyone would be short. Real USDC
+  on Stellar can be frozen but not clawed back (checked on 24 December 2026).
+- **The issuer must approve every sale.** One approval for the shares and, if the
+  cash is regulated as well, one for the cash. A real issuer may be slow, or refuse.
+- **A long freeze costs the seller, not only the buyer.** Interest keeps running, so
+  the stub shrinks. If interest had been stopped, it restarts only when somebody
+  calls `mark_closed`; our server checks, but not constantly.
+- **A sale whose shares are all gone never closes.** It stays "sold" with nothing to
+  pay, in case the issuer gives the shares back.
+- **An offer has no end date.** It stands until it is taken, replaced or withdrawn.
+- **On the page, only the stub can be passed on in practice**, because the claims
+  belong to our own test buyers. The contract handles both, and both are tested.
+- **One live proof failed on its first run: `review2`.** In the final run its check
+  that interest cannot be restarted while the fund is open got a refusal for the
+  wrong reason: the test had not listed all the data the call reads. The contract was
+  not changed. After the test was corrected the refusal was the right one, but that
+  was a second run, so it is not counted as a pass. An outside reviewer then ran the
+  corrected test unchanged, on a separate deployment with the same contract hashes,
+  and all of it passed
+  ([the refusal](https://stellar.expert/explorer/testnet/tx/dbf8516837cc41d92ff57c9bed4408bf82b11f54761a127e87fbf16e5388198f)).
+- **A seller can hold the winning bid for up to 24 hours after the close** and
+  then refuse it. That is the price of the winner not being able to walk away.
+  After 24 hours the winner can cancel too, so a seller should accept in time.
+- **The last second still counts at the hard limit.** Any auction with a fixed end
+  has this. Getting there takes six late bids, each at least 1% higher.
+- **1% of a tiny bid is one unit.** The rule rounds up, so a raise is never
+  nothing, but it only costs something on real amounts.
+- **Two bids in the same moment.** The second is refused, even if higher, and has
+  to be sent again. A late first bid adds five minutes, which leaves time for it.
+- **Paying a wallet that is approved but at its own limit.** Testnet's simulation
+  allows too few written bytes when a payment is tried and fails, so an ordinary
+  accept is refused. Nothing is lost: raise the limit, or send with more resources
+  (done on testnet). Frozen wallets, and wallets without the asset, work normally.
+  The first version failed for those too; unit tests missed it, testnet did not.
+
+## Checking the live contract against the source
+
+- **The live sale contract was built on a Mac, not Linux.** Its hash is
+  `ed076913…`; the same source gave `28e99f3b…` in CI. Both hold the same 62
+  functions, but the Rust compiler for x86_64 Linux stores five of them in another
+  order. macOS and ARM Linux agree with each other. We found where the files
+  differ, not why that compiler chooses another order.
+- **From the next deployment on**, the demo uses only the files CI builds on
+  Linux, and `npm run check:live` compares the live contracts with
+  `contracts/linux.sha256`. It reports FAILED today, and that is correct.
 
 ## After the second review (3 problems fixed)
 
@@ -75,8 +221,8 @@ What is still weak:
   Time in between is lost to the buyer. If the fund shuts and reopens before
   anyone calls it, the whole gap is lost. The sale page warns the buyer as soon as
   the contract and the fund disagree, but somebody has to be looking.
-- **Accepting does not move the cash by itself.** `accept` records the seller's
-  cash as theirs; it reaches their wallet with `withdraw`, a second transaction.
+- **On the live M1 contract, accepting does not move the cash by itself.** It
+  reaches the seller with `withdraw`, a second transaction. Fixed in M2.
 - **Splitting a payout can round the stub down.** Each payout rounds the seller's
   share down by less than one unit (0.0000001 TUSD). A buyer could cash out one
   unit at a time to exploit this, at a network fee far larger than the gain.
@@ -148,12 +294,12 @@ Honest weaknesses found while attacking M1 (tracked for M2+):
 - **Simple, not compound, interest.** The buyer's claim grows by simple
   interest on unpaid principal (`accrue` in `contracts/sale/src/lib.rs`). Over
   long horizons this is below a compounding curve. Deliberate and documented; revisit if needed.
-- **`cancel` after close is open to anyone.** A third party can close a sale the
-  seller meant to accept late. Mitigation for now: accept before `bids_close`.
-  A short seller-grace window is a candidate for M2.
+- **On the live M1 contract, `cancel` after close is open to anyone**, including
+  the winner. Fixed in M2 with the seller's 24 hours. A third party can close a
+  sale the seller meant to accept late. Mitigation for now: accept before `bids_close`.
 - **Shared desk cash pool (test stand-in).** The test fund desk sets the *rate*
   per sale but pays from one cash pool. Paying strictly from each sale's own
-  money (build-plan gap 4) is M2. On testnet the desk is funded generously.
+  money is not built. On testnet the desk is funded generously.
 - **Issuer transactions at once.** Two transactions sent from the issuer account
   at the same time clash on its sequence number. The live test sends them one at
   a time. The server never sends from the issuer account: a per-visitor account
@@ -163,12 +309,7 @@ Honest weaknesses found while attacking M1 (tracked for M2+):
 
 Still open, by milestone (build-plan §4):
 
-- Issuer freeze/clawback of the *locked* shares, pay only from each sale's own
-  money (gap 4) — M2.
-- Last-second bid extension (gap 5) — M2.
-- Transfer of the stub or the buyer's claim (gap 7) — M2.
-- Rounding/dust fuzzing (gap 9) — M2. Split uses integer division; a residual
-  unit currently rounds to the buyer. To be proven clean by randomised tests.
+- Cash kept apart per sale. Not planned: see "Cash is still shared" above.
 
 ## After M0 (setup)
 

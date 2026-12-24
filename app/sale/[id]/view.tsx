@@ -5,16 +5,20 @@ import { useCallback, useEffect, useState } from "react";
 import deployment from "../../../deployment.json";
 import {
   readBest,
+  readOffer,
   readOwed,
   readSale,
   settleBySellerCall,
   type OwedView,
+  type Part,
   type SaleView as Sale,
 } from "../../../lib/calls";
-import { UNIT, money } from "../../../lib/demo";
+import { M2 } from "../../../lib/m2";
+import { BID_RULES, UNIT, money } from "../../../lib/demo";
 import { sendCall, u32, view } from "../../../lib/stellar";
 import { Progress, Transactions, useSteps, type Plan } from "../../steps";
 import * as me from "../../wallet";
+import { Pass } from "./pass";
 
 interface Seen {
   sale: Sale;
@@ -22,22 +26,39 @@ interface Seen {
   buyer: string;
   /** What the test fund pays now, in hundredths of a percent. */
   rate: number;
+  /** Who each part is offered to. */
+  offers: Record<Part, string>;
+  /** Money this visitor can collect from the contract. */
+  waiting: bigint;
 }
 
 const when = (t: number): string =>
   new Date(t * 1000).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+const shares = (n: bigint): string => (n % UNIT ? (Number(n) / 1e7).toString() : String(n / UNIT));
+const name = (a: string): string => (a === me.address() ? "You" : short(a));
 const short = (a: string): string => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const step = (key: string, doing: string, done: string): Plan => ({ key, todo: doing, doing, done });
 
 async function look(id: number): Promise<Seen | null> {
   const sale = await readSale(deployment.stub, id);
   if (!sale) return null;
-  const [owed, best, cfg] = await Promise.all([
+  const sold = M2 && sale.stage === "sold";
+  const [owed, best, cfg, claim, stub, waiting] = await Promise.all([
     sale.stage === "sold" ? readOwed(deployment.stub, id) : null,
     readBest(deployment.stub, id),
     view(sale.fund, "cfg", u32(id)) as Promise<{ rate_bps: bigint } | null>,
+    sold ? readOffer(deployment.stub, id, "claim") : "",
+    sold ? readOffer(deployment.stub, id, "stub") : "",
+    M2 && me.address() ? me.waiting() : 0n,
   ]);
-  return { sale, owed, buyer: best?.buyer ?? "", rate: Number(cfg?.rate_bps ?? 0) };
+  return {
+    sale,
+    owed,
+    buyer: sale.claim || (best?.buyer ?? ""),
+    rate: Number(cfg?.rate_bps ?? 0),
+    offers: { claim, stub },
+    waiting,
+  };
 }
 
 export function SaleView({ id }: { id: number }) {
@@ -63,8 +84,8 @@ export function SaleView({ id }: { id: number }) {
   }, [refresh]);
 
   const owed = seen && typeof seen === "object" ? seen.owed : null;
-  const losing = owed !== null && owed.payable && !owed.fundOpen;
-  const running = owed !== null && !owed.payable && owed.fundOpen;
+  const losing = owed !== null && owed.payable && (!owed.fundOpen || owed.frozen);
+  const running = owed !== null && !owed.payable && owed.fundOpen && !owed.frozen;
 
   // If nobody presses the button within 30 seconds, ask our server to check.
   useEffect(() => {
@@ -79,7 +100,11 @@ export function SaleView({ id }: { id: number }) {
   }
   if (!seen) return <Message title="There is no such sale." text="Check the number in the link." />;
 
-  const { sale, buyer, rate } = seen;
+  const { sale, buyer, rate, offers, waiting } = seen;
+  const my = me.address();
+  // Shares that are really there: the issuer may have taken some.
+  const there = owed?.shares ?? sale.left;
+  const gone = sale.left - there;
   const act = (p: Plan, go: () => Promise<string>, needsWallet = true) =>
     void steps.press(async () => {
       if (needsWallet) {
@@ -95,7 +120,7 @@ export function SaleView({ id }: { id: number }) {
       {main && steps.busy ? "Please wait" : text}
     </button>
   );
-  const pays = (sale.left * BigInt(rate)) / 10_000n;
+  const pays = (there * BigInt(rate)) / 10_000n;
   const due = Date.now() / 1000 >= sale.sellerCutoff;
   const stage = {
     open: "Open for bids",
@@ -107,11 +132,36 @@ export function SaleView({ id }: { id: number }) {
     <div data-losing={losing} data-running={running} data-busy={steps.busy !== ""}>
       <h1>Sale {id}</h1>
       <p className="lead">{stage}. Read live from the contract.</p>
+      {sale.stage === "open" && M2 && (
+        <section>
+          <h2>Before you bid</h2>
+          <p>{BID_RULES.lost}</p>
+          <p>
+            {BID_RULES.raise} {BID_RULES.day}
+          </p>
+        </section>
+      )}
+      {owed?.frozen && (
+        <div className="notice error" role="alert">
+          <p>
+            <b>The issuer has frozen this sale&apos;s shares.</b> Nobody can cash them out until
+            that ends. The buyer&apos;s interest can keep running, and other sales are not affected.
+          </p>
+        </div>
+      )}
+      {gone > 0n && (
+        <div className="notice error" role="alert">
+          <p>
+            <b>The issuer has taken back {shares(gone)} shares.</b> The buyer bears this loss. What is
+            left pays the buyer first.
+          </p>
+        </div>
+      )}
 
       {losing && (
         <div className="notice error" role="alert">
           <p>
-            <b>The fund has shut, and the buyer&apos;s interest is still stopped.</b> Anyone can
+            <b>The buyer cannot cash out, and their interest is still stopped.</b> Anyone can
             restart it. Our server checks too, but do not rely on it.
           </p>
           {button(
@@ -157,13 +207,37 @@ export function SaleView({ id }: { id: number }) {
             />
           </>
         )}
-        <Fact name="Shares still locked" value={`${sale.left / UNIT} of ${sale.count / UNIT}`} />
+        <Fact name="Shares still locked" value={`${shares(sale.stage === "done" ? 0n : there)} of ${shares(sale.count)}`} />
         <Fact name="Fund has paid in" value={`${money(sale.paidIn)} TUSD`} />
         <Fact name="Seller's stub so far" value={`${money(sale.toSeller)} TUSD`} />
         <Fact name="Seller may cash out from" value={when(sale.sellerCutoff)} />
         <Fact name="Seller" value={mine ? "You" : short(sale.seller)} />
-        <Fact name="Test buyer" value={buyer ? short(buyer) : "none yet"} />
+        <Fact name="Test buyer" value={buyer ? name(buyer) : "none yet"} />
+        {M2 && <Fact name="Owner of the stub" value={name(sale.stub)} />}
       </dl>
+
+      {M2 && sale.stage === "sold" && owed && (
+        <Pass id={id} sale={sale} owed={owed} offers={offers} act={act} busy={steps.busy !== ""} />
+      )}
+      {M2 && waiting > 0n && (
+        <section>
+          <h2>Your money is waiting</h2>
+          {button(`Collect ${money(waiting)} TUSD`, () =>
+            act(step("collect", "Collecting", "The money reached your wallet"), me.withdraw),
+          )}
+        </section>
+      )}
+      {M2 && owed?.fundOpen && !owed.frozen && my !== "" && sale.claim === my && there > 0n && (
+        <section>
+          <h2>Your claim</h2>
+          <p>The fund is open. Cash out when you like.</p>
+          {button(`Cash out for ${money(pays)} TUSD`, () =>
+            act(step("settle", "Cashing out", "You cashed the shares out"), () =>
+              me.cashOutClaim(id, there, pays),
+            ),
+          )}
+        </section>
+      )}
 
       {mine && owed && (
         <section>
@@ -181,13 +255,24 @@ export function SaleView({ id }: { id: number }) {
                     return (await me.ask("open", id, 100)).hash!;
                   }, false),
                 )}
+            {M2 &&
+              owed.fundOpen &&
+              !owed.frozen &&
+              there > 0n &&
+              button("Let the test buyer cash out", () =>
+                act(step("cashout", "The test buyer is cashing out", "The test buyer cashed out"), async () => {
+                  return (await me.ask("cashout", id, rate / 100)).hash!;
+                }, false),
+              )}
             {due &&
               owed.fundOpen &&
+              !owed.frozen &&
+              sale.stub === my &&
               pays >= owed.total &&
               button(`Cash out for ${money(pays)} TUSD`, () =>
                 act(step("settle", "Cashing out", "You cashed the shares out"), async () => {
                   // Refuse anything below what this page shows.
-                  const call = settleBySellerCall(deployment.stub, id, sale.left, pays);
+                  const call = settleBySellerCall(deployment.stub, id, there, pays);
                   return (await sendCall(me.wallet(), call)).hash;
                 }),
               )}

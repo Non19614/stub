@@ -7,10 +7,10 @@ use crate::{interest, Stub, StubClient, Terms};
 use fund::{Fund, FundClient};
 use soroban_sdk::{
     contract, contractimpl,
-    testutils::{Address as _, Ledger as _},
+    testutils::{Address as _, EnvTestConfig, Ledger as _},
     token::{Client as TokenClient, StellarAssetClient},
     xdr::AccountFlags,
-    Address, Env,
+    Address, Bytes, Env,
 };
 
 const YEAR: u64 = 365 * 24 * 3600;
@@ -28,8 +28,21 @@ pub struct World {
     pub b: Address,
 }
 
+/// The real holding contract, as built for the ledger.
+fn holder_wasm(e: &Env) -> Bytes {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../target/wasm32v1-none/release/holder.wasm"
+    );
+    let wasm = std::fs::read(path).expect("build it first: npm run contracts:build");
+    Bytes::from_slice(e, &wasm)
+}
+
 pub fn world() -> World {
-    let e = Env::default();
+    // No snapshot files: they made the randomised tests ten times slower.
+    let e = Env::new_with_config(EnvTestConfig {
+        capture_snapshot_at_drop: false,
+    });
     e.mock_all_auths();
 
     let admin = Address::generate(&e);
@@ -37,9 +50,13 @@ pub fn world() -> World {
     let a = Address::generate(&e);
     let b = Address::generate(&e);
 
-    let shares = e
-        .register_stellar_asset_contract_v2(admin.clone())
-        .address();
+    // Like the real regulated share: the issuer can freeze it and claw it back.
+    let share_sac = e.register_stellar_asset_contract_v2(admin.clone());
+    share_sac.issuer().set_flag(AccountFlags::RevocableFlag);
+    share_sac
+        .issuer()
+        .set_flag(AccountFlags::ClawbackEnabledFlag);
+    let shares = share_sac.address();
     let cash_sac = e.register_stellar_asset_contract_v2(admin.clone());
     // Revocable, so a frozen trustline genuinely cannot receive cash (gap 1).
     cash_sac.issuer().set_flag(AccountFlags::RevocableFlag);
@@ -53,7 +70,8 @@ pub fn world() -> World {
     StellarAssetClient::new(&e, &cash).mint(&fund_id, &100_000);
     let fund = FundClient::new(&e, &fund_id);
 
-    let stub_id = e.register(Stub, (admin.clone(),));
+    let code = e.deployer().upload_contract_wasm(holder_wasm(&e));
+    let stub_id = e.register(Stub, (admin.clone(), code));
     let stub = StubClient::new(&e, &stub_id);
     // Fix 1: approve this fund+shares+cash triple so sales may use it.
     stub.approve(&fund_id, &shares, &cash);
@@ -97,6 +115,14 @@ impl World {
     pub fn freeze_cash(&self, who: &Address) {
         StellarAssetClient::new(&self.e, &self.cash).set_authorized(who, &false);
     }
+    /// Where the shares of sale `id` are.
+    pub fn holder(&self, id: u32) -> Address {
+        self.stub.sale(&id).unwrap().holder
+    }
+    /// After a cancel: bring the shares back to the seller.
+    pub fn give_back(&self, id: u32) -> i128 {
+        self.stub.return_shares(&id)
+    }
     pub fn warp(&self, secs: u64) {
         let t = self.e.ledger().timestamp() + secs;
         self.e.ledger().set_timestamp(t);
@@ -111,7 +137,8 @@ fn happy_path_full_payout() {
     let w = world();
     let id = w.stub.list(&w.terms());
 
-    assert_eq!(w.shares_of(&w.stub.address), 100, "shares locked");
+    assert_eq!(w.shares_of(&w.holder(id)), 100, "shares locked");
+    assert_eq!(w.shares_of(&w.stub.address), 0, "never in the pool");
 
     w.stub.bid(&id, &w.a, &75);
     w.stub.bid(&id, &w.b, &80);
@@ -123,18 +150,19 @@ fn happy_path_full_payout() {
 
     let paid = w.stub.accept(&id);
     assert_eq!(paid, 80);
-    assert_eq!(w.stub.credit_of(&w.cash, &w.seller), 80, "seller credited");
+    assert_eq!(w.cash_of(&w.seller), 80, "seller paid at once");
 
     w.open_desk(id, 10_000);
     let (to_buyer, to_seller) = w.stub.settle(&id, &100, &0);
 
     // owed = 80 (no wait). over = 100-80 = 20. seller half = 10.
     assert_eq!((to_buyer, to_seller), (90, 10));
-    assert_eq!(w.stub.withdraw(&w.cash, &w.seller), 90, "80 + 10 stub");
+    assert_eq!(w.stub.withdraw(&w.cash, &w.seller), 10, "the stub");
+    assert_eq!(w.cash_of(&w.seller), 90, "80 + 10 stub");
     assert_eq!(w.stub.withdraw(&w.cash, &w.b), 90);
     assert_eq!(w.stub.withdraw(&w.cash, &w.a), 75);
     assert_eq!(w.cash_of(&w.a), 1000, "A made whole");
-    assert_eq!(w.shares_of(&w.stub.address), 0, "all shares redeemed");
+    assert_eq!(w.shares_of(&w.holder(id)), 0, "all shares redeemed");
 }
 
 #[test]
@@ -168,7 +196,8 @@ fn gap1_frozen_outbid_bidder_does_not_block_others() {
     w.stub.accept(&id);
     w.open_desk(id, 10_000);
     w.stub.settle(&id, &100, &0);
-    assert_eq!(w.stub.withdraw(&w.cash, &w.seller), 90);
+    assert_eq!(w.stub.withdraw(&w.cash, &w.seller), 10);
+    assert_eq!(w.cash_of(&w.seller), 90);
     assert_eq!(w.stub.withdraw(&w.cash, &w.b), 90);
     assert!(w.stub.try_withdraw(&w.cash, &w.a).is_err());
     assert_eq!(w.stub.credit_of(&w.cash, &w.a), 75);
@@ -185,7 +214,8 @@ fn gap1_frozen_seller_does_not_block_settle_or_buyer() {
     assert!(w.stub.try_settle(&id, &100, &0).is_ok());
     assert_eq!(w.stub.withdraw(&w.cash, &w.b), 90);
     assert!(w.stub.try_withdraw(&w.cash, &w.seller).is_err());
-    assert_eq!(w.stub.credit_of(&w.cash, &w.seller), 90);
+    assert_eq!(w.stub.credit_of(&w.cash, &w.seller), 10);
+    assert_eq!(w.cash_of(&w.seller), 80, "paid before the freeze");
 }
 
 #[test]
@@ -197,7 +227,8 @@ fn gap1_frozen_winning_buyer_does_not_block_settle_or_seller() {
     w.freeze_cash(&w.b);
     w.open_desk(id, 10_000);
     assert!(w.stub.try_settle(&id, &100, &0).is_ok());
-    assert_eq!(w.stub.withdraw(&w.cash, &w.seller), 90);
+    assert_eq!(w.stub.withdraw(&w.cash, &w.seller), 10);
+    assert_eq!(w.cash_of(&w.seller), 90);
     assert!(w.stub.try_withdraw(&w.cash, &w.b).is_err());
     assert_eq!(w.stub.credit_of(&w.cash, &w.b), 90);
 }
@@ -273,7 +304,7 @@ fn gap6_anyone_closes_an_expired_sale() {
     let w = world();
     let id = w.stub.list(&w.terms());
     w.stub.bid(&id, &w.b, &80);
-    w.warp(3601);
+    w.warp(3600 + 24 * 3600 + 1); // the seller's own day is over
     w.e.mock_auths(&[]);
     assert!(w.stub.try_cancel(&id).is_ok());
     assert_eq!(w.stub.credit_of(&w.cash, &w.b), 80);
@@ -435,7 +466,7 @@ fn fix5_rate_cap_is_100_percent() {
 // ===========================================================================
 
 /// A sold sale of `count` shares with a winning bid of `bid`.
-fn sold(w: &World, count: i128, bid: i128, rate_bps: u32, seller_bps: u32) -> u32 {
+pub fn sold(w: &World, count: i128, bid: i128, rate_bps: u32, seller_bps: u32) -> u32 {
     StellarAssetClient::new(&w.e, &w.shares).mint(&w.seller, &count);
     StellarAssetClient::new(&w.e, &w.cash).mint(&w.b, &bid);
     StellarAssetClient::new(&w.e, &w.cash).mint(&w.fund.address, &count);
@@ -582,7 +613,7 @@ fn r3_zero_payout_refused() {
         w.stub.try_settle_by_seller(&id, &20, &0),
         Err(Ok(crate::Error::ZeroPayout))
     ));
-    assert_eq!(w.shares_of(&w.stub.address), 20, "no shares were lost");
+    assert_eq!(w.shares_of(&w.holder(id)), 20, "no shares were lost");
 }
 
 /// R3: both paths honour the caller's minimum, exactly at the boundary.

@@ -7,8 +7,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "contracts:build": "cd contracts && stellar contract build",
-    "contracts:test": "cd contracts && cargo test",
+    "contracts:test": "cd contracts && stellar contract build --package holder && cargo test",
     "deploy": "tsx scripts/deploy.ts",
+    "check:live": "tsx scripts/check-live.ts",
     "test:live": "tsx tests/live/m1.ts",
     "key:issuer": "tsx scripts/create-issuer-key.ts",
     "dev": "next dev",

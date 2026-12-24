@@ -1,9 +1,10 @@
 # Provenance
 
 Everything here was written for this project. No code was copied or adapted
-from any other hackathon entry or third-party project. The only prior art used
-is this repo's own `spike/` (a throwaway proof) — the contracts in `contracts/`
-were written fresh, not copied from it.
+from any other hackathon entry or third-party project. The only
+earlier work is our own throwaway proof, made before this repository and not
+included in it. The contracts in `contracts/` were written fresh, not copied from
+it.
 
 ## Dependencies (all official or published libraries, added normally)
 

@@ -1,5 +1,5 @@
 [workspace]
-members = ["sale", "fund"]
+members = ["sale", "fund", "holder"]
 resolver = "2"
 
 [workspace.dependencies]
@@ -17,3 +17,9 @@ strip = "symbols"
 [profile.release-with-logs]
 inherits = "release"
 debug-assertions = true
+
+# The randomised tests are slow without this. It does not touch the wasm build.
+[profile.test]
+opt-level = 1
+[profile.test.package."*"]
+opt-level = 2

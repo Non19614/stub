@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { M2 } from "../../lib/m2";
 import { txLink } from "../../lib/stellar";
 import { ATTACKS, asExpected, type Attack } from "../attacks";
 import { SAY, soldSale } from "../flow";
@@ -44,7 +45,10 @@ function Row(p: {
   async function go(): Promise<void> {
     p.onBusy(true);
     await steps.press(async () => {
-      const setup = a.needsSale ? [SAY.shares, SAY.list, SAY.bid(2), SAY.accept] : [SAY.shares];
+      const approve = M2 ? [SAY.approve] : [];
+      const setup = a.needsSale
+        ? [SAY.shares, ...approve, SAY.list, SAY.bid(2), SAY.accept]
+        : [SAY.shares];
       steps.plan(setup);
       let sale = 0;
       if (a.needsSale) sale = await soldSale(steps);

@@ -2,11 +2,15 @@
 // their public addresses in deployment.json for the app. Visitors share these
 // contracts; each visitor gets their own sale.
 //
-// Run: npm run contracts:build && npm run deploy   (add -- --force to replace)
+// It deploys the files CI built on Linux from the commit you are on, never this
+// computer's build, so anyone can match the live contracts to the source.
+//
+// Run, once CI has passed on GitHub: npm run deploy   (add -- --force to replace)
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { Keypair } from "@stellar/stellar-sdk";
 import { deployContracts, deployWasm, type Deployment } from "../lib/deploy";
+import { linuxBuild } from "../lib/linux-build";
 import { BIDS, CASH_CODE } from "../lib/demo";
 import { POOL_SIZE, buyerKey, issuerKey, poolKey, upkeepKey } from "../lib/keys";
 import { Asset, Operation, addr, friendbotFor, send } from "../lib/stellar";
@@ -16,7 +20,7 @@ const OUT = "deployment.json";
 /** A second desk that is never approved, for the "list a fake fund" attack. */
 async function addFakeFund(issuer: Keypair, d: Deployment): Promise<void> {
   const args = [addr(issuer.publicKey()), addr(d.shares), addr(d.cash)];
-  const fakeFund = await deployWasm(issuer, "fund", args);
+  const fakeFund = await deployWasm(issuer, "fund", args, linuxBuild());
   writeFileSync(OUT, `${JSON.stringify({ ...d, fakeFund }, null, 2)}\n`);
 }
 
@@ -41,9 +45,10 @@ async function main(): Promise<void> {
     console.log('Add "-- --force" to deploy new contracts.');
     return;
   }
+  const files = linuxBuild(); // first, so that nothing is sent if it is refused
   await fund([issuer, upkeepKey(), ...buyers, ...pool]);
   console.log("Deploying to Stellar testnet…");
-  const d = await deployContracts(issuer);
+  const d = await deployContracts(issuer, files);
   const cash = new Asset(CASH_CODE, issuer.publicKey());
   // Enough test money for a thousand runs each.
   const ops = buyers.flatMap((b, i) => {

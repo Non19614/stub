@@ -43,6 +43,10 @@ button:hover { background: var(--stub); }
 button.main { color: var(--on-accent); background: var(--accent); }
 button.main:hover { background: var(--accent-press); }
 button:disabled { color: var(--muted); background: var(--page); border-color: var(--line); cursor: default; }
+[data-offer] button.main { margin: var(--s4) 0; }
+.field { display: block; margin: var(--s4) 0; }
+.field input { display: block; width: 100%; max-width: 640px; margin-top: var(--s2); padding: var(--s3); font: inherit; color: inherit; background: var(--page); border: 1px solid var(--line); }
+.address { overflow-wrap: anywhere; }
 .choices { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
 
 /* --- the ticket: notches cut at the tear line, and a row of holes --- */

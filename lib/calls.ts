@@ -32,6 +32,13 @@ export const STUB_ERRORS: Record<number, string> = {
   15: "the fund is still open",
   16: "the fund would pay nothing",
   17: "the fund would pay less than the minimum asked for",
+  18: "the issuer has frozen this sale's shares",
+  19: "the issuer has taken back some of this sale's shares",
+  20: "the sale is not over yet",
+  21: "it was not offered to you",
+  22: "it cannot go to that address",
+  23: "one of the two wallets is not approved for these assets",
+  24: "the numbers have changed since you looked",
 };
 
 export interface Terms {
@@ -128,6 +135,42 @@ export const setDeskCall = (fund: string, id: number, open: boolean, rateBps: nu
   args: [u32(id), boolVal(open), i128(BigInt(rateBps))],
 });
 
+/** Gap 7: the buyer's claim, or the seller's stub. */
+export type Part = "claim" | "stub";
+const partVal = (p: Part): xdr.ScVal => u32(p === "claim" ? 0 : 1);
+/** Offer a part you own to one wallet. An empty address takes the offer back. */
+export const offerCall = (stub: string, id: number, part: Part, to: string): Call => ({
+  contract: stub,
+  fn: "offer",
+  args: [u32(id), partVal(part), to ? addr(to) : xdr.ScVal.scvVoid()],
+});
+/**
+ * Take a part offered to you, if at least `minShares` are still there and the
+ * buyer is owed at least (claim) or at most (stub) `owedLimit`.
+ */
+export const takeCall = (
+  stub: string,
+  id: number,
+  part: Part,
+  minShares: bigint,
+  owedLimit: bigint,
+): Call => ({
+  contract: stub,
+  fn: "take",
+  args: [u32(id), partVal(part), i128(minShares), i128(owedLimit)],
+});
+export const returnSharesCall = (stub: string, id: number): Call => ({
+  contract: stub,
+  fn: "return_shares",
+  args: [u32(id)],
+});
+/** The issuer lets one address hold an asset, or freezes it. */
+export const allowCall = (token: string, who: string, yes: boolean): Call => ({
+  contract: token,
+  fn: "set_authorized",
+  args: [addr(who), boolVal(yes)],
+});
+
 export type Stage = "open" | "sold" | "done";
 export interface SaleView {
   seller: string;
@@ -144,6 +187,11 @@ export interface SaleView {
   acceptedAt: number;
   paidIn: bigint;
   toSeller: bigint;
+  /** Gap 4: where this sale's shares are. Empty on the first contract. */
+  holder: string;
+  /** Gap 7: who owns each part now. */
+  claim: string;
+  stub: string;
 }
 
 export async function readSale(stub: string, id: number): Promise<SaleView | null> {
@@ -168,6 +216,9 @@ export async function readSale(stub: string, id: number): Promise<SaleView | nul
     acceptedAt: Number(s.accepted_at),
     paidIn: BigInt(s.paid_in as bigint),
     toSeller: BigInt(s.to_seller as bigint),
+    holder: String(s.holder ?? ""),
+    claim: String(s.claim ?? ""),
+    stub: String(s.stub ?? t.seller),
   };
 }
 
@@ -177,6 +228,10 @@ export interface OwedView {
   total: bigint;
   payable: boolean;
   fundOpen: boolean;
+  /** Gap 4: the issuer has frozen the shares. */
+  frozen: boolean;
+  /** Shares that are really there. Null on the first contract. */
+  shares: bigint | null;
 }
 
 /** What the buyer is owed now, from the contract. Only valid while sold. */
@@ -188,6 +243,8 @@ export async function readOwed(stub: string, id: number): Promise<OwedView> {
     total: BigInt(o.total as bigint),
     payable: Boolean(o.payable),
     fundOpen: Boolean(o.fund_open),
+    frozen: Boolean(o.frozen),
+    shares: o.shares === undefined ? null : BigInt(o.shares as bigint),
   };
 }
 
@@ -198,6 +255,14 @@ export async function readBest(
   const b = (await view(stub, "best_bid", u32(id))) as { buyer: string; cash: bigint } | null;
   return b ? { buyer: String(b.buyer), cash: BigInt(b.cash) } : null;
 }
+
+/** Where the shares of `seller`'s next sale will be. */
+export const readNextHolder = async (stub: string, seller: string): Promise<string> =>
+  String(await view(stub, "next_holder", addr(seller)));
+export const readOffer = async (stub: string, id: number, part: Part): Promise<string> =>
+  String((await view(stub, "offered", u32(id), partVal(part))) ?? "");
+export const mayHold = async (token: string, who: string): Promise<boolean> =>
+  Boolean(await view(token, "authorized", addr(who)));
 
 export async function readCredit(stub: string, token: string, who: string): Promise<bigint> {
   return BigInt((await view(stub, "credit_of", addr(token), addr(who))) as bigint);

@@ -3,7 +3,8 @@
 // Progress of the current press, and the folded list of every transaction.
 
 import { useCallback, useRef, useState } from "react";
-import { txLink } from "../lib/stellar";
+import { STUB_ERRORS } from "../lib/calls";
+import { codesIn, txLink } from "../lib/stellar";
 
 export interface Plan {
   key: string;
@@ -23,6 +24,9 @@ const plain = (e: unknown): string => {
   // What every browser's fetch throws when there is no answer, in its own words.
   if (e instanceof TypeError) return "Could not reach the network. Nothing was lost.";
   const text = e instanceof Error ? e.message : "";
+  // The contract's own refusal, by its number.
+  const why = codesIn(text).map((n) => STUB_ERRORS[n]).find(Boolean);
+  if (why) return `The contract refused: ${why}. Nothing was lost.`;
   return text && text.length < 120 ? text : "That step did not go through. Nothing was lost.";
 };
 

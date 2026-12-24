@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import deployment from "../deployment.json";
 import { readBest, readSale } from "../lib/calls";
 import { BIDS, PAYOUTS, SELLER_BPS, SHARES, money } from "../lib/demo";
+import { M2 } from "../lib/m2";
 import { splitOver } from "../lib/quote";
 import { SAY } from "./flow";
 import { Progress, Transactions, useSteps } from "./steps";
@@ -31,7 +32,7 @@ export function Sell({ children }: { children: React.ReactNode }) {
   const firstPress = useRef(0);
 
   const prepare = useCallback((): Promise<string> => {
-    shares.current ??= me.getShares().catch((e: unknown) => {
+    shares.current ??= me.getShares(true).catch((e: unknown) => {
       shares.current = null;
       throw e;
     });
@@ -45,7 +46,8 @@ export function Sell({ children }: { children: React.ReactNode }) {
     setBusy("Finding your sale");
     Promise.all([readSale(deployment.stub, old), me.waiting(), readBest(deployment.stub, old)])
       .then(([s, due, top]) => {
-        const over = !s || (s.stage === "done" && (due === 0n || s.toSeller === 0n));
+        const passed = s && s.stub !== me.address();
+        const over = !s || passed || (s.stage === "done" && (due === 0n || s.toSeller === 0n));
         if (over) return me.forgetSale();
         id.current = old;
         setPercent(me.savedPercent());
@@ -81,9 +83,18 @@ export function Sell({ children }: { children: React.ReactNode }) {
     press(async () => {
       firstPress.current ||= performance.now();
       setPhase("offers");
-      plan([SAY.shares, SAY.list, SAY.bid(1), SAY.bid(2)]);
+      const wait = M2 && !id.current ? [SAY.approve] : [];
+      plan([SAY.shares, ...wait, SAY.list, SAY.bid(1), SAY.bid(2)]);
       await run(SAY.shares, prepare);
       if (!id.current) {
+        if (M2) {
+          await run(SAY.approve, () =>
+            me.approved().catch((e: unknown) => {
+              shares.current = null; // the wallet may have been used up
+              throw e;
+            }),
+          );
+        }
         await run(SAY.list, async () => {
           const r = await me.list();
           id.current = r.id;
@@ -101,7 +112,8 @@ export function Sell({ children }: { children: React.ReactNode }) {
         plan([SAY.bid(1), SAY.bid(2)]);
         return getBids();
       }
-      plan([SAY.accept, SAY.cash]);
+      // The second contract pays the seller in the same transaction.
+      plan(M2 ? [SAY.accept] : [SAY.accept, SAY.cash]);
       const s = await readSale(deployment.stub, id.current);
       if (s?.stage === "open") await run(SAY.accept, () => me.signSale("accept", id.current));
       if ((await me.waiting()) > 0n) await run(SAY.cash, me.withdraw);

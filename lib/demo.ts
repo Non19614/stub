@@ -11,6 +11,13 @@ export const LOWEST = 70n * UNIT;
 export const BIDS = [75n * UNIT, 80n * UNIT] as const;
 export const RATE_BPS = 1_000;
 export const SELLER_BPS = 5_000;
+/** The contract's rules, for the page. The first contract lacks them: see m2.ts. */
+export const BID_RULES = {
+  raise: "Each new bid must be at least 1% higher.",
+  day: "For 24 hours after bidding closes, only the seller can accept or cancel. Then anyone can cancel.",
+  lost: "If the issuer takes the shares back after a sale, the buyer bears the loss and the seller keeps the cash. If it happens before the sale, the bidder can take their money back at once.",
+} as const;
+
 /** Bidding stays open for an hour; the seller may cash out a day after that. */
 export const BID_SECS = 3_600;
 export const CUTOFF_SECS = 24 * 3_600;

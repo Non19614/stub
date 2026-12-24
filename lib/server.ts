@@ -4,12 +4,26 @@
 
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
+import { after } from "next/server";
 import deployment from "../deployment.json";
-import { bidCall, readBest, readSale, setDeskCall, settleCall, type SaleView } from "./calls";
+import {
+  allowCall,
+  bidCall,
+  mayHold,
+  readBest,
+  readNextHolder,
+  readOwed,
+  readSale,
+  setDeskCall,
+  settleCall,
+  type SaleView,
+} from "./calls";
+import { M2 } from "./m2";
 import { BIDS, CASH_CODE, MAX_RUNS, PAYOUTS, SHARES, SHARE_CODE } from "./demo";
 import { POOL_SIZE, buyerKey, issuerKey, poolKey, senderFor, sign } from "./keys";
 import { EXPIRES_SECS, STEPS, askText, type Ask } from "./request";
 import {
+  Address,
   Asset,
   Keypair,
   NETWORK,
@@ -20,10 +34,15 @@ import {
   accountsOf,
   callOp,
   getAccount,
+  patient,
+  permitOnce,
+  scValToNative,
   send,
+  server,
   type Call,
   type Op,
   type RealResult,
+  xdr,
 } from "./stellar";
 
 /** A message that is safe and useful to show the visitor. */
@@ -121,6 +140,15 @@ function senderOf(pub: string, ticket: unknown): Keypair {
   return senderFor(place);
 }
 
+/** An account of ours to pay with, not used in the last 20 seconds if possible. */
+function freePayer(): Keypair {
+  const all = Array.from({ length: POOL_SIZE }, (_, i) => String(i));
+  const free = all.filter(payers.free);
+  const n = pick(free.length ? free : all);
+  payers.take(n);
+  return poolKey(Number(n));
+}
+
 // --- steps --------------------------------------------------------------------
 
 /** `actor` authorises the call; the visitor's own sender account sends and pays. */
@@ -158,12 +186,15 @@ export async function prepare(
     }
     ops = [give];
   } else {
+    const holder = M2 ? readNextHolder(deployment.stub, pub) : null;
+    holder?.catch(() => {}); // if no place is found, nobody waits for this
     place = await newPlace(ip);
-    const all = Array.from({ length: POOL_SIZE }, (_, i) => String(i));
-    const free = all.filter(payers.free);
-    const n = pick(free.length ? free : all);
-    payers.take(n);
-    payer = poolKey(Number(n));
+    // Start the first sale's approval now, so that nobody has to wait for it.
+    if (holder) {
+      const first = holder.then((h) => approve(h, place, 0));
+      after(() => first.catch(() => {})); // the page asks again if this fails
+    }
+    payer = freePayer();
     const sender = senderFor(place).publicKey();
     ops = [
       Operation.createAccount({ destination: pub, startingBalance: "20" }),
@@ -188,6 +219,76 @@ export async function prepare(
   const tx = b.setTimeout(60).build();
   tx.sign(payer, issuer);
   return { xdr: tx.toXDR(), ticket: known ? String(ticket) : ticketFor(pub, place) };
+}
+
+/** How many sales a wallet has listed, from the contract's own storage. */
+async function listed(pub: string): Promise<number> {
+  const key = xdr.LedgerKey.contractData(
+    new xdr.LedgerKeyContractData({
+      contract: new Address(deployment.stub).toScAddress(),
+      key: xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Count"), new Address(pub).toScVal()]),
+      durability: xdr.ContractDataDurability.persistent,
+    }),
+  );
+  const [e] = (await patient(() => server.getLedgerEntries(key))).entries;
+  return e?.val.type === "contractData" ? Number(scValToNative(e.val.contractData.val)) : 0;
+}
+
+/** About 30 days. The ledger remembers a used permission for this long. */
+const PERMIT_LEDGERS = 500_000;
+
+/** Approvals on their way, by holding contract, as far as this server knows. */
+const onTheWay = new Map<string, Promise<string>>();
+
+/**
+ * The issuer approves the holding contract of the visitor's next sale, before it
+ * exists: once for the test shares and once for the test cash.
+ *
+ * The issuer's permission carries a number made from the visitor's place, the
+ * number of their sale and the try, and the ledger takes each number once. So a
+ * place is good for a fixed number of approvals, whichever wallet or server is used.
+ */
+function approve(holder: string, place: string, n: number): Promise<string> {
+  const going = onTheWay.get(holder);
+  if (going) return going;
+  const one = async (token: string): Promise<string> => {
+    const call = allowCall(token, holder, true);
+    for (let i = 0; ; i++) {
+      try {
+        const number = Buffer.from(sign(`approve:${place}:${n}:${token}:${i}`), "base64url");
+        const permit = await permitOnce(
+          issuerKey(),
+          call,
+          number.readBigInt64BE(),
+          PERMIT_LEDGERS,
+        );
+        return (await send(freePayer(), callOp(call, [permit]))).hash;
+      } catch (e) {
+        // Done by another of our servers, or another visitor used the same payer.
+        if (await mayHold(token, holder)) return "";
+        if (i >= 2) throw e;
+      }
+    }
+  };
+  const all = Promise.all([one(deployment.shares), one(deployment.cash)]).then(([hash]) => hash);
+  onTheWay.set(holder, all);
+  all.catch(() => {}).finally(() => onTheWay.delete(holder));
+  return all;
+}
+
+/** The visitor asks for the approval, which is usually on its way already. */
+export async function approveHolder(ask: Ask, ticket: unknown): Promise<string> {
+  if (!M2) return "";
+  senderOf(ask.pub, ticket); // throws unless this ticket is this wallet's
+  const { stub, shares, cash } = deployment;
+  const [holder, n] = await Promise.all([readNextHolder(stub, ask.pub), listed(ask.pub)]);
+  const going = onTheWay.get(holder);
+  if (going) return going;
+  if (n >= MAX_RUNS) {
+    throw new Refusal("This test wallet has used its runs. Please start again.", 410);
+  }
+  const have = await Promise.all([mayHold(shares, holder), mayHold(cash, holder)]);
+  return have.every(Boolean) ? "" : approve(holder, String(ticket).split(".")[0]!, n);
 }
 
 async function ownSale(ask: Ask): Promise<SaleView> {
@@ -223,10 +324,14 @@ export async function setFund(ask: Ask, ticket: unknown, open: boolean): Promise
 /** Only the buyer can cash out at this point, so our test buyer does. */
 export async function cashOut(ask: Ask, ticket: unknown): Promise<string> {
   const sender = senderOf(ask.pub, ticket);
-  const s = await ownSale(ask);
+  const [s, owed] = await Promise.all([
+    ownSale(ask),
+    readOwed(deployment.stub, ask.sale).catch(() => null), // only a sold sale has this
+  ]);
   if (s.stage === "done") return "";
   if (s.stage !== "sold") throw new Refusal("This sale has not been sold.");
-  const min = (s.left * BigInt(ask.percent)) / 100n;
-  const call = settleCall(deployment.stub, ask.sale, s.left, min > 0n ? min : 1n);
+  const n = owed?.shares ?? s.left; // the issuer may have taken some
+  const min = (n * BigInt(ask.percent)) / 100n;
+  const call = settleCall(deployment.stub, ask.sale, n, min > 0n ? min : 1n);
   return (await sendFor(sender, buyerKey(2), call)).hash;
 }

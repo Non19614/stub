@@ -2,9 +2,20 @@
 // The key is made here, stays in this browser, and only ever holds test money.
 
 import deployment from "../deployment.json";
-import { listCall, readCredit, saleCall, withdrawCall, type Terms } from "../lib/calls";
+import {
+  listCall,
+  offerCall,
+  readCredit,
+  saleCall,
+  settleCall,
+  takeCall,
+  withdrawCall,
+  type Part,
+  type Terms,
+} from "../lib/calls";
 import { BID_SECS, CUTOFF_SECS, LOWEST, RATE_BPS, SELLER_BPS, SHARES } from "../lib/demo";
 import { EXPIRES_SECS, askText, type Ask, type StepName } from "../lib/request";
+import { M2 } from "../lib/m2";
 import { Keypair, NETWORK, Transaction, balance, sendCall, sendList, submit } from "../lib/stellar";
 
 const WALLET = "stub_wallet";
@@ -56,6 +67,7 @@ export async function ask(
   sale = 0,
   percent = 0,
   again = true,
+  ticket = localStorage.getItem(TICKET) ?? "",
 ): Promise<Record<string, string>> {
   const me = wallet();
   const expires = Math.floor(Date.now() / 1000) + clock + EXPIRES_SECS;
@@ -65,22 +77,49 @@ export async function ask(
   const r = await fetch("/api/demo", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ...request, sig, ticket: localStorage.getItem(TICKET) ?? "" }),
+    body: JSON.stringify({ ...request, sig, ticket }),
     signal: AbortSignal.timeout(60_000),
   });
   const body = (await r.json()) as Record<string, string>;
   if (r.status === 408 && again) {
     clock = Number(body.now) - Math.floor(Date.now() / 1000);
-    return ask(step, sale, percent, false);
+    return ask(step, sale, percent, false, ticket);
   }
   if (!r.ok) throw new Refused(body.error ?? "Something went wrong. Please try again.", r.status);
   return body;
 }
 
-/** Make sure this wallet exists and holds 100 test shares. */
-export async function getShares(): Promise<string> {
+let approving: Promise<string> | null = null;
+/** Ask the test issuer to approve the holding contract of this wallet's next sale. */
+function approve(ticket?: string): Promise<string> {
+  const p = ask("approve", 0, 0, true, ticket).then((r) => r.hash!);
+  approving = p;
+  p.catch(() => {
+    if (approving === p) approving = null; // so that the next try asks again
+  });
+  return p;
+}
+/** The approval that is already on its way, or a new one if that one failed. */
+export async function approved(): Promise<string> {
+  try {
+    return await (approving ? approving.catch(() => approve()) : approve());
+  } catch (e) {
+    if (e instanceof Refused && e.status === 410) forgetWallet();
+    throw e;
+  }
+}
+
+/**
+ * Make sure this wallet exists and holds 100 test shares. If it is going to sell,
+ * the issuer's approval is asked for at the same time, so it costs no waiting.
+ */
+export async function getShares(toSell = false): Promise<string> {
+  const early = M2 && toSell;
   const held = await balance(deployment.shares, wallet().publicKey()).catch(() => 0n);
-  if (held >= SHARES && localStorage.getItem(TICKET)) return "";
+  if (held >= SHARES && localStorage.getItem(TICKET)) {
+    if (early && !approving) void approve().catch(() => {});
+    return "";
+  }
   // Another visitor may be using the same setup account: then try a different one.
   for (let i = 0; i < 4; i++) {
     const got = await ask("prepare").catch((e: unknown) => {
@@ -94,6 +133,7 @@ export async function getShares(): Promise<string> {
     const tx = new Transaction(got.xdr!, NETWORK);
     // Creating the account is the only case that needs the visitor's signature.
     if (tx.operations.some((o) => o.source === me.publicKey())) tx.sign(me);
+    if (early) void approve(got.ticket).catch(() => {});
     const r = await submit(tx);
     if (r.ok) {
       localStorage.setItem(TICKET, got.ticket!);
@@ -122,8 +162,22 @@ export function terms(fund = deployment.fund): Terms {
 
 export async function list(): Promise<{ id: number; hash: string }> {
   const r = await sendList(wallet(), listCall(deployment.stub, terms()));
+  approving = null; // it was for this sale; the next one has another address
   return { id: Number(r.value), hash: r.hash };
 }
+
+export const offer = async (id: number, part: Part, to: string): Promise<string> =>
+  (await sendCall(wallet(), offerCall(deployment.stub, id, part, to))).hash;
+/** Take a part. The contract refuses if the numbers are worse than these. */
+export const take = async (
+  id: number,
+  part: Part,
+  minShares: bigint,
+  owedLimit: bigint,
+): Promise<string> =>
+  (await sendCall(wallet(), takeCall(deployment.stub, id, part, minShares, owedLimit))).hash;
+export const cashOutClaim = async (id: number, n: bigint, min: bigint): Promise<string> =>
+  (await sendCall(wallet(), settleCall(deployment.stub, id, n, min))).hash;
 
 /** Steps that take only the sale number. */
 export const signSale = async (

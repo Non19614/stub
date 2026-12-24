@@ -5,9 +5,10 @@
 
 import { existsSync } from "node:fs";
 import deployment from "../../deployment.json";
-import { listCall, readCredit, readOwed, saleCall } from "../../lib/calls";
+import { allowCall, listCall, readCredit, readOwed, readSale, saleCall } from "../../lib/calls";
 import { SHARES, UNIT } from "../../lib/demo";
-import { buyerKey } from "../../lib/keys";
+import { M2 } from "../../lib/m2";
+import { buyerKey, issuerKey } from "../../lib/keys";
 import { balance, sendCall, sendList } from "../../lib/stellar";
 import { LEVELS, topUp } from "../../lib/upkeep";
 import { Visitor } from "./client";
@@ -24,6 +25,7 @@ async function interest(): Promise<void> {
   const v = new Visitor(URL);
   const { stub, fund, shares, cash } = deployment;
   check("visitor set up", (await v.start()).result?.ok === true);
+  if (M2) check("sale approved", (await v.ask("approve")).status === 200);
   const now = Math.floor(Date.now() / 1000);
   const listed = await sendList(
     v.key,
@@ -46,6 +48,15 @@ async function interest(): Promise<void> {
   const ran = (await (await fetch(`${URL}/api/upkeep`)).json()) as { restarted: number[] };
   check(`the check restarted ${JSON.stringify(ran.restarted)}`, ran.restarted.includes(sale));
   check("interest is running again", !(await readOwed(stub, sale)).payable);
+  if (!M2) return;
+  // The same when the fund is open but the issuer freezes the shares.
+  check("fund opened again", (await v.ask("open", sale, 100)).status === 200);
+  await sendCall(v.key, saleCall(stub, "mark_payable", sale));
+  const at = (await readSale(stub, sale))!.holder;
+  await sendCall(issuerKey(), allowCall(shares, at, false));
+  const froze = (await (await fetch(`${URL}/api/upkeep`)).json()) as { restarted: number[] };
+  check("frozen: the check restarted it although the fund is open", froze.restarted.includes(sale));
+  await sendCall(issuerKey(), allowCall(shares, at, true));
 }
 
 async function refills(): Promise<void> {

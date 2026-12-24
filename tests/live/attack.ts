@@ -5,6 +5,7 @@
 // Run: npm run build && npm start, then: npx tsx tests/live/attack.ts [url]
 
 import { chromium } from "playwright-core";
+import { M2 } from "../../lib/m2";
 import { Keypair } from "../../lib/stellar";
 import { Visitor } from "./client";
 
@@ -64,13 +65,17 @@ async function main(): Promise<void> {
   // A stranger who signs correctly, but for a sale that is not theirs.
   const stranger = new Visitor(URL);
   await stranger.start();
-  const theirs = async (what: string, step: "open" | "cashout" | "prepare", life = 60) => {
+  const theirs = async (what: string, step: "open" | "cashout" | "prepare" | "approve", life = 60) => {
     const r = await stranger.ask(step, step === "prepare" ? 0 : sale, 38, life);
     if (r.status === 200) broken++;
     console.log(`  ${r.status === 200 ? "FAILED, allowed" : "refused"} ${r.status}  ${what}  ${r.body.error}`);
   };
   await theirs("stranger's own signature, victim's fund", "open");
   await theirs("stranger's own signature, victim's cash-out", "cashout");
+  if (M2) {
+    stranger.ticket = (await page.evaluate(() => localStorage.getItem("stub_ticket"))) ?? "";
+    await theirs("the victim's ticket, to get approvals", "approve");
+  }
   await theirs("a signed request that ran out", "prepare", -5);
   await theirs("a signed request that lasts an hour", "prepare", 3600);
 

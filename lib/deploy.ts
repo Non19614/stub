@@ -4,6 +4,7 @@
 
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { approvalCall } from "./calls";
 import { CASH_CODE, SHARE_CODE } from "./demo";
@@ -16,6 +17,7 @@ import {
   balance,
   boolVal,
   i128,
+  nativeToScVal,
   send,
   sendCall,
   xdr,
@@ -33,23 +35,41 @@ export interface Deployment {
   cash: string;
   fund: string;
   stub: string;
+  /** The second contract: see lib/m2.ts. */
+  m2?: boolean;
   /** Never approved. Only the demo deployment has one. */
   fakeFund?: string;
 }
 
+/**
+ * This computer's own build, or the folder in CONTRACTS_DIR. The live tests use
+ * it; the demo never does.
+ */
+const LOCAL =
+  process.env.CONTRACTS_DIR ??
+  fileURLToPath(new URL("../contracts/target/wasm32v1-none/release", import.meta.url));
+
+type Name = "sale" | "fund" | "holder";
+
+/** Puts the code on the ledger and returns its hash. */
+async function uploadWasm(issuer: Keypair, name: Name, dir: string): Promise<Buffer> {
+  const wasm = readFileSync(join(dir, `${name}.wasm`));
+  await send(issuer, Operation.uploadContractWasm({ wasm }), { room: true });
+  return createHash("sha256").update(wasm).digest();
+}
+
 export async function deployWasm(
   issuer: Keypair,
-  name: "sale" | "fund",
+  name: Name,
   constructorArgs: xdr.ScVal[],
+  dir = LOCAL,
 ): Promise<string> {
-  const path = `../contracts/target/wasm32v1-none/release/${name}.wasm`;
-  const wasm = readFileSync(fileURLToPath(new URL(path, import.meta.url)));
-  await send(issuer, Operation.uploadContractWasm({ wasm }));
+  const wasmHash = await uploadWasm(issuer, name, dir);
   const res = await send(
     issuer,
     Operation.createCustomContract({
       address: new Address(issuer.publicKey()),
-      wasmHash: createHash("sha256").update(wasm).digest(),
+      wasmHash,
       salt: randomBytes(32),
       constructorArgs,
     }),
@@ -69,7 +89,7 @@ async function assetContract(issuer: Keypair, asset: Asset): Promise<string> {
 }
 
 /** `issuer` must already be funded. Runs one transaction at a time. */
-export async function deployContracts(issuer: Keypair): Promise<Deployment> {
+export async function deployContracts(issuer: Keypair, dir = LOCAL): Promise<Deployment> {
   await send(
     issuer,
     Operation.setOptions({ setFlags: (FLAG_REQUIRED | FLAG_REVOCABLE | FLAG_CLAWBACK) as number }),
@@ -78,9 +98,11 @@ export async function deployContracts(issuer: Keypair): Promise<Deployment> {
   const me = issuer.publicKey();
   const shares = await assetContract(issuer, new Asset(SHARE_CODE, me));
   const cash = await assetContract(issuer, new Asset(CASH_CODE, me));
-  const fund = await deployWasm(issuer, "fund", [addr(me), addr(shares), addr(cash)]);
+  const fund = await deployWasm(issuer, "fund", [addr(me), addr(shares), addr(cash)], dir);
+  // Stub makes one holding contract per sale, always from exactly this code.
+  const code = nativeToScVal(await uploadWasm(issuer, "holder", dir), { type: "bytes" });
   // The issuer is the admin of the approved-fund list.
-  const stub = await deployWasm(issuer, "sale", [addr(me)]);
+  const stub = await deployWasm(issuer, "sale", [addr(me), code], dir);
 
   // The issuer has to approve each contract before it may hold these assets.
   for (const token of [shares, cash]) {
@@ -93,5 +115,5 @@ export async function deployContracts(issuer: Keypair): Promise<Deployment> {
   const args = [addr(fund), i128(1_000_000n * 10_000_000n)];
   await sendCall(issuer, { contract: cash, fn: "mint", args });
   await sendCall(issuer, approvalCall(stub, "approve", fund, shares, cash));
-  return { issuer: me, shares, cash, fund, stub };
+  return { issuer: me, shares, cash, fund, stub, m2: true };
 }

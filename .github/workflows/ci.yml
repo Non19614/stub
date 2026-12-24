@@ -31,11 +31,30 @@ jobs:
       - name: Install Stellar CLI (official, ready-built)
         uses: stellar/stellar-cli@v30.1.0
 
+      # First, because the tests run the real holding contract.
+      - name: Contract build (wasm)
+        run: stellar contract build --locked
+
       - name: Unit tests
         run: cargo test --locked
 
-      - name: Contract build (wasm)
-        run: stellar contract build
+      # The demo is deployed from these exact files (see scripts/deploy.ts).
+      - name: The build matches contracts/linux.sha256
+        run: |
+          cd target/wasm32v1-none/release
+          sha256sum sale.wasm fund.wasm holder.wasm
+          sha256sum --check --strict ../../../linux.sha256 ||
+            { echo "::error::The contracts changed. Put the hashes above in contracts/linux.sha256."; exit 1; }
+
+      - name: Keep the built contracts, for deploying
+        uses: actions/upload-artifact@v4
+        with:
+          name: contracts-linux
+          path: |
+            contracts/target/wasm32v1-none/release/sale.wasm
+            contracts/target/wasm32v1-none/release/fund.wasm
+            contracts/target/wasm32v1-none/release/holder.wasm
+          if-no-files-found: error
 
       - name: Format check
         run: cargo fmt --check

@@ -15,6 +15,7 @@ The visitor is the **seller**. Our two **test buyers** bid. The visitor signs li
 - Title: **Both test buyers have bid.** Line: Your shares stay locked until the fund pays.
 - Sees: test buyer 1 at 75.00, test buyer 2 at 80.00. The interest rate and the seller's cash-out date are on the sale page.
 - Main action: **Accept 80.00 TUSD**
+- Bidding rules, shown under "How it works" and on an open sale's page once the live contract has them: each new bid must be at least 1% higher; for 24 hours after bidding closes only the seller can accept or cancel, then anyone can cancel; if the issuer takes the shares back after a sale the buyer bears the loss, and before a sale the bidder can leave at once.
 - Next: the visitor's wallet signs accept, then withdraw. 80.00 lands. The ticket tears and the stub stays.
 
 ## 3. Stub
@@ -37,6 +38,14 @@ The visitor is the **seller**. Our two **test buyers** bid. The visitor signs li
 - When the fund is open and interest still runs, the seller sees: "The fund is open. Interest is still running." Main action: **Stop interest** (`mark_payable`).
 - The seller of the sale can also open and shut our test fund here, to see both notices.
 - Cashing out shows the amount expected and sends it as `min_received`.
+
+## Sale page with the second contract
+
+- Open sale: "Before you bid" comes first, with who bears a clawback.
+- Frozen or missing shares: a red notice that says what it means for whom.
+- Owner of the stub: "Pass on the stub", an address field and "Offer it", then "Take the offer back".
+- Receiver: "You are offered the stub", with the live amount the buyer is owed and the shares still there above the button. The numbers refresh every 8 seconds, and the contract refuses if they get worse before the signature arrives.
+- Anyone with money waiting: "Collect".
 
 ## 6. Try to break it (`/break`)
 

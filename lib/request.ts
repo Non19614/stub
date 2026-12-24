@@ -6,7 +6,7 @@
 
 import deployment from "../deployment.json";
 
-export const STEPS = ["prepare", "bid1", "bid2", "open", "shut", "cashout"] as const;
+export const STEPS = ["prepare", "approve", "bid1", "bid2", "open", "shut", "cashout"] as const;
 export type StepName = (typeof STEPS)[number];
 
 /** A request is valid for this long after it is signed. */

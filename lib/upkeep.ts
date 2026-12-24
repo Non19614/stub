@@ -3,7 +3,7 @@
 // any time and as often as you like: it reads first and acts only when needed.
 
 import deployment from "../deployment.json";
-import { readCredit, saleCall, withdrawCall } from "./calls";
+import { readCredit, readOwed, saleCall, withdrawCall } from "./calls";
 import { UNIT } from "./demo";
 import { POOL_SIZE, buyerKey, issuerKey, poolKey, upkeepKey } from "./keys";
 import {
@@ -15,12 +15,12 @@ import {
   callOp,
   friendbotFor,
   i128,
+  patient,
   scValToNative,
   send,
   sendCall,
   server,
   u32,
-  view,
   xdr,
 } from "./stellar";
 
@@ -97,37 +97,36 @@ const saleSlot = (id: number): xdr.LedgerKey =>
     }),
   );
 
-interface Marked {
-  id: number;
-  fund: string;
-}
 /** Sold sales whose interest is stopped. Reads 200 sales per request. */
-async function stoppedSales(): Promise<Marked[]> {
-  const found: Marked[] = [];
+async function stoppedSales(): Promise<number[]> {
+  const found: number[] = [];
   for (let from = 1; ; from += 200) {
     const ids = Array.from({ length: 200 }, (_, i) => from + i);
-    const { entries } = await server.getLedgerEntries(...ids.map(saleSlot));
+    const { entries } = await patient(() => server.getLedgerEntries(...ids.map(saleSlot)));
     for (const e of entries) {
       if (e.val.type !== "contractData") continue;
       const s = scValToNative(e.val.contractData.val) as {
         stage: number;
         payable: boolean;
-        t: { fund: string };
       };
       const [, id] = scValToNative(e.val.contractData.key) as [string, number];
-      if (s.stage === 1 && s.payable) found.push({ id, fund: s.t.fund });
+      if (s.stage === 1 && s.payable) found.push(id);
     }
     if (entries.length === 0) return found;
   }
 }
 
-/** Call `mark_closed` on every sale whose fund has shut. Returns the sale ids. */
+/**
+ * Call `mark_closed` on every sale whose fund has shut, or whose shares the issuer
+ * has frozen. Returns the sale ids.
+ */
 export async function restartInterest(only?: number): Promise<number[]> {
   const sender: Keypair = upkeepKey();
   const done: number[] = [];
-  for (const { id, fund } of await stoppedSales()) {
+  for (const id of await stoppedSales()) {
     if (only !== undefined && id !== only) continue;
-    if (await view(fund, "is_open", u32(id))) continue;
+    const now = await readOwed(deployment.stub, id);
+    if (now.fundOpen && !now.frozen) continue;
     await sendCall(sender, saleCall(deployment.stub, "mark_closed", id));
     done.push(id);
   }

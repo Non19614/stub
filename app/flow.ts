@@ -3,6 +3,7 @@
 import deployment from "../deployment.json";
 import { readSale } from "../lib/calls";
 import { BIDS, money } from "../lib/demo";
+import { M2 } from "../lib/m2";
 import type { Plan, Steps } from "./steps";
 import * as me from "./wallet";
 
@@ -14,6 +15,12 @@ const words = (key: string, todo: string, doing: string, done: string): Plan => 
 });
 export const SAY = {
   shares: words("shares", "Get 100 test shares", "Getting 100 test shares", "You got 100 test shares"),
+  approve: words(
+    "approve",
+    "Test issuer approves your sale",
+    "The test issuer is approving your sale",
+    "The test issuer approved your sale's own holding contract",
+  ),
   list: words("list", "Lock your shares", "Locking your shares", "You locked your 100 shares"),
   bid: (n: 1 | 2): Plan =>
     words(
@@ -43,7 +50,8 @@ export async function soldSale(steps: Steps): Promise<number> {
     const s = await readSale(deployment.stub, id);
     if (s?.stage === "sold" && s.seller === me.address()) return id;
   }
-  await steps.run(SAY.shares, me.getShares);
+  await steps.run(SAY.shares, () => me.getShares(true));
+  if (M2) await steps.run(SAY.approve, me.approved);
   let id = 0;
   await steps.run(SAY.list, async () => {
     const r = await me.list();

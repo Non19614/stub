@@ -12,6 +12,7 @@ import {
   Operation,
   Transaction,
   TransactionBuilder,
+  authorizeEntry,
   nativeToScVal,
   scValToNative,
   rpc,
@@ -31,16 +32,20 @@ export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeou
 export const txLink = (hash: string): string =>
   `https://stellar.expert/explorer/testnet/tx/${hash}`;
 
-/** Try again when the network drops, never when the testnet gives an answer. */
-async function patient<T>(ask: () => Promise<T>): Promise<T> {
+/**
+ * Try again when the network drops, or the testnet is too busy to answer, never
+ * when it gives a real answer. Its own errors arrive as plain objects, and an empty
+ * reply makes the SDK say "Cannot convert undefined or null to object".
+ */
+export async function patient<T>(ask: () => Promise<T>): Promise<T> {
   for (let i = 0; ; i++) {
     try {
       return await ask();
     } catch (e) {
-      const text = e instanceof Error ? `${e.name} ${e.message}` : String(e);
+      const text = e instanceof Error ? `${e.name} ${e.message}` : json(e);
       const dropped =
-        /fetch|network|timed? ?out|abort|socket|ECONN|ENOTFOUND|EAI_AGAIN|terminated|load failed|status(?: code)? (?:429|5\d\d)/i;
-      if (i >= 3 || !dropped.test(text)) throw e;
+        /fetch|network|timed? ?out|abort|socket|ECONN|ENOTFOUND|EAI_AGAIN|terminated|load failed|status(?: code)? (?:429|5\d\d)|retry later|queue full|undefined or null to object/i;
+      if (i >= 4 || !dropped.test(text)) throw e instanceof Error ? e : new Error(text);
       await sleep(500 * (i + 1));
     }
   }
@@ -177,15 +182,76 @@ export async function submit(tx: Transaction): Promise<RealResult> {
   return no("", `no verdict for ${sent.hash} in time`);
 }
 
+let seen = { at: 0, ledger: 0 };
+/** A recent ledger number, at most ten minutes old: near enough for an end date. */
+async function recentLedger(): Promise<number> {
+  if (Date.now() - seen.at > 600_000) {
+    seen = { at: Date.now(), ledger: (await patient(() => server.getLatestLedger())).sequence };
+  }
+  return seen.ledger;
+}
+
+/**
+ * `signer`'s permission for one call, usable ONCE. The ledger refuses a number it
+ * has already seen until `until`, whoever sends it and from whichever server.
+ */
+export async function permitOnce(
+  signer: Keypair,
+  c: Call,
+  number: bigint,
+  ledgers: number,
+): Promise<xdr.SorobanAuthorizationEntry> {
+  const entry = new xdr.SorobanAuthorizationEntry({
+    credentials: xdr.SorobanCredentials.sorobanCredentialsAddress(
+      new xdr.SorobanAddressCredentials({
+        address: new Address(signer.publicKey()).toScAddress(),
+        nonce: number,
+        signatureExpirationLedger: 0,
+        signature: xdr.ScVal.scvVoid(),
+      }),
+    ),
+    rootInvocation: new xdr.SorobanAuthorizedInvocation({
+      function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(
+        new xdr.InvokeContractArgs({
+          contractAddress: new Address(c.contract).toScAddress(),
+          functionName: c.fn,
+          args: c.args,
+        }),
+      ),
+      subInvocations: [],
+    }),
+  });
+  return authorizeEntry(entry, signer, (await recentLedger()) + ledgers, NETWORK);
+}
+
+/** Simulation is sometimes a little short, so allow 15% more, and more bytes. */
+async function prepareWithRoom(tx: Transaction): Promise<Transaction> {
+  const sim = await patient(() => server.simulateTransaction(tx));
+  if (!rpc.Api.isSimulationSuccess(sim)) {
+    throw new Error("error" in sim ? sim.error : "simulation failed");
+  }
+  const used = sim.transactionData.build().resources;
+  sim.transactionData.setResources(
+    Math.ceil(Number(used.instructions) * 1.15),
+    Number(used.diskReadBytes),
+    Number(used.writeBytes) + 1000,
+  );
+  const fee = (BigInt(sim.minResourceFee) * 2n).toString(); // mostly refunded
+  sim.transactionData.setResourceFee(fee);
+  sim.minResourceFee = fee;
+  return rpc.assembleTransaction(tx, sim).build();
+}
+
 /** Build, prepare, sign, submit. Throws if it does not succeed. */
 export async function send(
   source: Keypair,
   ops: Op | Op[],
-  opts: { signers?: Keypair[]; soroban?: boolean } = {},
+  opts: { signers?: Keypair[]; soroban?: boolean; room?: boolean } = {},
 ): Promise<RealResult> {
-  const { signers = [source], soroban = true } = opts;
+  const { signers = [source], soroban = true, room = false } = opts;
   let tx = buildTx(await getAccount(source.publicKey()), ops);
-  if (soroban) tx = (await patient(() => server.prepareTransaction(tx))) as Transaction;
+  if (soroban && room) tx = await prepareWithRoom(tx);
+  else if (soroban) tx = (await patient(() => server.prepareTransaction(tx))) as Transaction;
   for (const s of signers) tx.sign(s);
   const r = await submit(tx);
   if (!r.ok) throw new Error(`transaction ${r.hash} failed: ${r.reason}`);
@@ -222,13 +288,13 @@ async function tryList(source: Keypair, c: Call, spare: number): Promise<RealRes
   );
   sim.transactionData.appendFootprint([], slots);
   // Loading them costs a little more than the simulation measured, and a named
-  // sale that lands first is counted again in full (836 bytes and 169,000 instructions on testnet).
+  // sale that lands first is counted again in full (1,000 bytes and 169,000 instructions on testnet).
   const used = sim.transactionData.build().resources;
   const more = (n: number): number => Math.ceil(Number(n) * 1.5);
   sim.transactionData.setResources(
     more(used.instructions) + spare * 200_000,
     more(used.diskReadBytes),
-    more(used.writeBytes) + spare * 1000,
+    more(used.writeBytes) + spare * 1500,
   );
   // Every named slot adds to the fee; what is not used is mostly refunded.
   const fee = (BigInt(sim.minResourceFee) * 6n).toString();
@@ -239,8 +305,8 @@ async function tryList(source: Keypair, c: Call, spare: number): Promise<RealRes
   return submit(tx);
 }
 
-export const sendCall = (source: Keypair, c: Call): Promise<RealResult> =>
-  send(source, callOp(c));
+export const sendCall = (source: Keypair, c: Call, room = false): Promise<RealResult> =>
+  send(source, callOp(c), { room });
 
 /** Simulate a call that must succeed as things stand now. */
 export async function simulate(
