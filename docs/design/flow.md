@@ -15,8 +15,8 @@ The visitor is the **seller**. Our two **test buyers** bid. The visitor signs li
 - Title: **Both test buyers have bid.** Line: Your shares stay locked until the fund pays.
 - Sees: test buyer 1 at 75.00, test buyer 2 at 80.00. The interest rate and the seller's cash-out date are on the sale page.
 - Main action: **Accept 80.00 TUSD**
-- Bidding rules, shown under "How it works" and on an open sale's page once the live contract has them: each new bid must be at least 1% higher; for 24 hours after bidding closes only the seller can accept or cancel, then anyone can cancel; if the issuer takes the shares back after a sale the buyer bears the loss, and before a sale the bidder can leave at once.
-- Next: the visitor's wallet signs accept, then withdraw. 80.00 lands. The ticket tears and the stub stays.
+- Bidding rules, shown under "How it works" and on an open sale's page: each new bid must be at least 1% higher; for 24 hours after bidding closes only the seller can accept or cancel, then anyone can cancel; if the issuer takes the shares back after a sale the buyer bears the loss, and before a sale the bidder can leave at once.
+- Next: the visitor's wallet signs accept, and 80.00 lands in the same transaction. The ticket tears and the stub stays.
 
 ## 3. Stub
 

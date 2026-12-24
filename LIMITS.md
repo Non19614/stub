@@ -54,8 +54,12 @@ every milestone by attacking our own work.
 
 ## M2: paying on accept, late bids, separate shares, passing on, exact money
 
-**The live site still runs the M1 contract.** What follows is in the source and
-proven on testnet with separate test contracts.
+**The demo runs the M2 contract**, at the addresses in `deployment.json`. What
+follows was proven on testnet with separate test contracts built from the same code.
+
+**Not yet proven on testnet:** that anyone can cancel once the seller's 24 hours are
+over, and that the bidder then gets their money back. Unit tests cover it, and the
+refusal during those 24 hours is proven. The rest needs a real day to pass.
 
 What changed:
 
@@ -186,14 +190,15 @@ Still weak:
 
 ## Checking the live contract against the source
 
-- **The live sale contract was built on a Mac, not Linux.** Its hash is
-  `ed076913…`; the same source gave `28e99f3b…` in CI. Both hold the same 62
+- **The first live sale contract (M1) was built on a Mac, not Linux.** Its hash was
+  `ed076913…`; the same source gave `28e99f3b…` in CI. Both held the same 62
   functions, but the Rust compiler for x86_64 Linux stores five of them in another
   order. macOS and ARM Linux agree with each other. We found where the files
   differ, not why that compiler chooses another order.
-- **From the next deployment on**, the demo uses only the files CI builds on
-  Linux, and `npm run check:live` compares the live contracts with
-  `contracts/linux.sha256`. It reports FAILED today, and that is correct.
+- **Since M2**, the demo uses only the files CI builds on Linux, and
+  `npm run check:live` compares the live contracts with `contracts/linux.sha256`.
+  It passed on 24 December 2026 for the sale contract, the holding contract code it
+  uses, the test fund and the fake fund.
 
 ## After the second review (3 problems fixed)
 
@@ -221,8 +226,8 @@ What is still weak:
   Time in between is lost to the buyer. If the fund shuts and reopens before
   anyone calls it, the whole gap is lost. The sale page warns the buyer as soon as
   the contract and the fund disagree, but somebody has to be looking.
-- **On the live M1 contract, accepting does not move the cash by itself.** It
-  reaches the seller with `withdraw`, a second transaction. Fixed in M2.
+- **On the first contract (M1), accepting did not move the cash by itself.** It
+  reached the seller with `withdraw`, a second transaction. Fixed in M2.
 - **Splitting a payout can round the stub down.** Each payout rounds the seller's
   share down by less than one unit (0.0000001 TUSD). A buyer could cash out one
   unit at a time to exploit this, at a network fee far larger than the gain.
@@ -294,9 +299,9 @@ Honest weaknesses found while attacking M1 (tracked for M2+):
 - **Simple, not compound, interest.** The buyer's claim grows by simple
   interest on unpaid principal (`accrue` in `contracts/sale/src/lib.rs`). Over
   long horizons this is below a compounding curve. Deliberate and documented; revisit if needed.
-- **On the live M1 contract, `cancel` after close is open to anyone**, including
-  the winner. Fixed in M2 with the seller's 24 hours. A third party can close a
-  sale the seller meant to accept late. Mitigation for now: accept before `bids_close`.
+- **On the first contract (M1), `cancel` after close was open to anyone**, including
+  the winner, so a third party could close a sale the seller meant to accept late.
+  Fixed in M2 with the seller's 24 hours.
 - **Shared desk cash pool (test stand-in).** The test fund desk sets the *rate*
   per sale but pays from one cash pool. Paying strictly from each sale's own
   money is not built. On testnet the desk is funded generously.
