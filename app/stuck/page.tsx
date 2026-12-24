@@ -156,7 +156,10 @@ export default function Page() {
             </li>
           ))}
         </ul>
-        <p>Count the same ledger yourself. It downloads about 5 GB.</p>
+        <p>
+          We counted this ledger again on GitHub with this command. All {RESULT.count.length} tokens matched. You can run it
+          once the code is public; it downloads about 5 GB.
+        </p>
         <pre className="num">{COMMAND}</pre>
         <p className="links">
           <a href="/measure/stuck.json">All results, with every bid and pool</a>

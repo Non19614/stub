@@ -373,13 +373,19 @@ const tally = (state: LedgerState, i: number) => {
   return { addresses: all.length, units: all.reduce((a, [, h]) => a + h.amount, 0n).toString() };
 };
 
-/** Counts our published ledger again and compares it with the file the website shows. */
-async function countedBefore(state: LedgerState, tokens: Token[], ledger: number): Promise<void> {
+/** The result on the website. Refuses another ledger, before anything big is downloaded. */
+async function published(ledger: number) {
   const saved = JSON.parse(await readText(SAVED, "utf8")) as {
     ledger: { number: number };
     count: { code: string; contract: string; addresses: number; units: string }[];
   };
   if (saved.ledger.number !== ledger) throw new Failed(`${SAVED} is for ledger ${saved.ledger.number}, not ${ledger}`);
+  return saved;
+}
+
+/** Counts our published ledger again and compares it with the file the website shows. */
+async function countedBefore(state: LedgerState, tokens: Token[], ledger: number): Promise<void> {
+  const saved = await published(ledger);
   let bad = 0;
   for (const s of saved.count) {
     const i = tokens.findIndex((t) => t.contract === s.contract);
@@ -395,6 +401,7 @@ async function countedBefore(state: LedgerState, tokens: Token[], ledger: number
 
 async function main(): Promise<void> {
   const started = Date.now();
+  if (AGAIN !== null) await published(AGAIN);
   const tokens = await tokensToday(new Date());
   console.log(`${tokens.length} tokens confirmed by their issuers`);
   const watched: Watched[] = [
