@@ -65,6 +65,21 @@ every milestone by attacking our own work.
 - **The page is not demand for Stub.** None of these issuers works with us.
 - **Redemption terms were read by hand** in the issuers' documents, not by the script.
 
+## The page "Real case"
+
+- **No Stub sale happened.** Stub did not exist in 2017. The bid and the split on the
+  page are the visitor's assumptions, and the page says so.
+- **It is worked out with hindsight.** Nobody knew then what the fund would pay.
+- **Stub makes no extra money.** What the seller gains, the buyer does not get, so a
+  buyer may bid less than one who buys outright.
+- **The first fund was not private credit** and is not on Stellar. It was chosen because
+  its outside offer and every payout are published, and it has finished.
+- **We found no closing date for the first offer.** Interest is counted from the date of
+  the fund's letter, 28 September 2017.
+- **The third fund's ending is not fully known.** Holders got a right to a possible later
+  payment. We found no source that says whether anything was paid.
+- Three funds are examples, not evidence of how often each ending happens.
+
 ## M2: paying on accept, late bids, separate shares, passing on, exact money
 
 **The demo runs the M2 contract**, at the addresses in `deployment.json`. What

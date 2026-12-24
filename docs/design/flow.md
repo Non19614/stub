@@ -60,6 +60,13 @@ Main action: **Try a test sale**, back to `/`.
 Below, folded: tokens with no published date, funds that take orders every business day, how we counted, and what we could not count.
 Every number comes from `public/measure/stuck.json`; `tests/unit/stuck-page.test.ts` fails if one has no source.
 
+## 8. Real case (`/real-case`)
+
+Sees: one real fund that has finished, with what people got who waited and who sold outright.
+Main action: set an assumed bid and split, and see the third ending on the ticket.
+Below: who got each payment, why Stub makes no extra money, and two funds that have not gone so well.
+Every amount comes from `lib/cases.ts` with its filing; `tests/unit/replay.test.ts` checks the sums against the contract's order of payment.
+
 ## States
 
 | State | What shows |
