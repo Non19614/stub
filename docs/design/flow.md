@@ -53,6 +53,13 @@ The visitor is the **seller**. Our two **test buyers** bid. The visitor signs li
 - Four actions: list a fake fund, grab a later payment, take the shares back early, cash out too soon.
 - Next: a red "Refused" with the reason in plain words and a link to the refused transaction.
 
+## 7. Who is stuck (`/stuck`)
+
+Sees: the two bonds that are locked until 2029, how many addresses hold each, and how much money is waiting to buy.
+Main action: **Try a test sale**, back to `/`.
+Below, folded: tokens with no published date, funds that take orders every business day, how we counted, and what we could not count.
+Every number comes from `public/measure/stuck.json`; `tests/unit/stuck-page.test.ts` fails if one has no source.
+
 ## States
 
 | State | What shows |
@@ -66,7 +73,7 @@ The visitor is the **seller**. Our two **test buyers** bid. The visitor signs li
 
 ## The 60 seconds
 
-Four presses: Sell, Accept, Fund pays, Collect. Behind them are 9 testnet transactions for a new visitor, which must run in order. To save time the test wallet is prepared once the visitor starts moving on the page, and the fund step and the buyer's cash-out share one press. If a measured run takes over 60 seconds, that is a failed pass condition and will be reported as one.
+Four presses: Sell, Accept, Fund pays, Collect. Behind them are 10 testnet transactions for a new visitor (`npx tsx tests/live/count.ts`): the wallet, the issuer's two approvals, the listing, two bids, accept, the fund opening, the buyer's cash-out and Collect. The page links 9 of them; the issuer's approval for the test cash is not shown. The approvals run while the wallet is made; the rest must run in order. To save time the test wallet is prepared once the visitor starts moving on the page, and the fund step and the buyer's cash-out share one press. If a measured run takes over 60 seconds, that is a failed pass condition and will be reported as one.
 
 Measured with `npm run test:time` (page on a laptop, real testnet, each button pressed the moment it is ready, so no reading time):
 

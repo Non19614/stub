@@ -52,6 +52,19 @@ every milestone by attacking our own work.
   import the standard version. The only offered fix is an older major version of
   the SDK, so it is not applied.
 
+## The page "Who is stuck"
+
+- **It is not every token on Stellar.** It covers issuers named in two published
+  sources whose address we could confirm. BENJI and WisdomTree's funds are missing,
+  because their sites refuse automated reads. The page lists what is missing.
+- **It is one moment:** ledger 66171263, on 24 December 2026. It does not update.
+- **An address is not a person.** Nobody knows how many of these holders want to sell.
+- **"Locked" means the holder has no date to be paid back before the term ends.** The
+  issuer of BB1 may repay early, once a year. Holders can still sell to each other
+  away from Stellar, which we cannot see.
+- **The page is not demand for Stub.** None of these issuers works with us.
+- **Redemption terms were read by hand** in the issuers' documents, not by the script.
+
 ## M2: paying on accept, late bids, separate shares, passing on, exact money
 
 **The demo runs the M2 contract**, at the addresses in `deployment.json`. What

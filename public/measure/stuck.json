@@ -1,0 +1,2150 @@
+{
+  "rule": "docs/measure/stuck-on-stellar.md",
+  "command": "npm run stuck",
+  "ledger": {
+    "number": 66171263,
+    "closedAt": "2026-12-24T21:29:06.000Z",
+    "hash": "0640c6e833ae41b7a91dd0145d837ea6b88c95334c3bf1d1bcdab5372b6b7791"
+  },
+  "measuredAt": "2026-12-24T21:31:21.035Z",
+  "commit": null,
+  "archive": {
+    "files": 42,
+    "bytes": 5040069436,
+    "records": 133858237
+  },
+  "check": [
+    {
+      "code": "USDY",
+      "archive": 714,
+      "horizon": 714,
+      "difference": 0,
+      "allowed": 3,
+      "same": 3475,
+      "wrong": 0,
+      "changed": 2,
+      "changedAllowed": 35,
+      "ok": true
+    },
+    {
+      "code": "CETES",
+      "archive": 393,
+      "horizon": 393,
+      "difference": 0,
+      "allowed": 3,
+      "same": 1436,
+      "wrong": 0,
+      "changed": 0,
+      "changedAllowed": 19,
+      "ok": true
+    },
+    {
+      "code": "BB1",
+      "archive": 1169,
+      "horizon": 1169,
+      "difference": 0,
+      "allowed": 5,
+      "same": 1807,
+      "wrong": 0,
+      "changed": 0,
+      "changedAllowed": 58,
+      "ok": true
+    }
+  ],
+  "rates": {
+    "source": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+    "day": "2026-12-24",
+    "xlmInDollars": "0.118077",
+    "xlmPool": "a468d41d8e9b8f3c7209651608b74b7db7ac9952dcae0cdf24871d1d9c7b0088"
+  },
+  "count": [
+    {
+      "code": "eurUSTBL",
+      "contract": "CCFIYXF32QI45KXO43J7XY3DMH6W6DKT7XFDEHA65UG4ONNPWBWR4YMA",
+      "addresses": 0,
+      "units": "0"
+    },
+    {
+      "code": "USTBL",
+      "contract": "CARUUX2FZNPH6DGJOEUFSIUQWYHNL5AVDV7PMVSHWL7OBYIBFC76F4TO",
+      "addresses": 452,
+      "units": "3384795503550"
+    },
+    {
+      "code": "EUTBL",
+      "contract": "CBGV2QFQBBGEQRUKUMCPO3SZOHDDYO6SCP5CH6TW7EALKVHCXTMWDDOF",
+      "addresses": 1737,
+      "units": "21678955750586"
+    },
+    {
+      "code": "SAFO",
+      "contract": "CDGSC6BA4TCAOVSFQCUEHDMOIIHYYVNYBT6YEARS4MX3ITAHUINVGQHX",
+      "addresses": 1250,
+      "units": "14977448866447"
+    },
+    {
+      "code": "SPKCC",
+      "contract": "CDS2GCAQTNQINSCJUJIVBJXILKBWP5PU7LOBGHMP3X47QCQBFKPMTCNT",
+      "addresses": 3,
+      "units": "37575643585"
+    },
+    {
+      "code": "UKTBL",
+      "contract": "CDT3KU6TQZNOHKNOHNAFFDQZDURVC3MSTL4ML7TUTZGNOPBZCLABP4FR",
+      "addresses": 277,
+      "units": "703035485077"
+    },
+    {
+      "code": "gbpSAFO",
+      "contract": "CAGYRRKPFSWKM6SJOE4QAAVYMOSHMDS5WOQ4T5A2E6XNCU7LZZKUNQKP",
+      "addresses": 490,
+      "units": "2917012687845"
+    },
+    {
+      "code": "eurSAFO",
+      "contract": "CBOOCGZSVRSZFRE4U2NWR2B4RXYVJWRCBTGOUD2JPI2TDJPWMTJX7FZP",
+      "addresses": 13149,
+      "units": "187332017101059"
+    },
+    {
+      "code": "chfSAFO",
+      "contract": "CAJD2IBSP7VO2VYJQUYJSOGPJINTUYV7MQITINXVPTIH3CCLCUENNMW4",
+      "addresses": 35,
+      "units": "515507037207"
+    },
+    {
+      "code": "eurUKTBL",
+      "contract": "CCPLGWIIZX6GUIV6JUWJBCGW3PB24ZTHKOVGQQNTTAZIJRRLFJ4PIUMZ",
+      "addresses": 0,
+      "units": "0"
+    },
+    {
+      "code": "eurSPKCC",
+      "contract": "CDWOB6T7SVSMMQN5V3P2OPTBAXOP7DAZHGVW3PYTZIKHVFKN6TBSXR6A",
+      "addresses": 21,
+      "units": "314137870764"
+    },
+    {
+      "code": "USTRY",
+      "contract": "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR",
+      "addresses": 327,
+      "units": "111682078110870"
+    },
+    {
+      "code": "CETES",
+      "contract": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+      "addresses": 424,
+      "units": "350212666464433"
+    },
+    {
+      "code": "TESOURO",
+      "contract": "CD6M4R2322BYCY2LNWM74PEBQAQ63SA3DUJLI3L4225U4ZVCLMSCBCIS",
+      "addresses": 100,
+      "units": "9338318649940"
+    },
+    {
+      "code": "EUROB",
+      "contract": "CCHXOH2JGL6KBO5VOHR6WD4ZQXI6CFMJ5F65XVSZ6P47Y7KVZSQIPN6J",
+      "addresses": 4,
+      "units": "1515000000"
+    },
+    {
+      "code": "KTB",
+      "contract": "CBAECV6UVDS6ZKPMC63MUYY4V7Q3KTHR7NLUFGVVGK7K3AQT475QTETP",
+      "addresses": 3,
+      "units": "1514581690870"
+    },
+    {
+      "code": "GILTS",
+      "contract": "CCQNEBGX5RJQGNLQ25C67DZLOSNM4NFQBANUS3ASALF2X552BSIQ6XCE",
+      "addresses": 3,
+      "units": "37083534330"
+    },
+    {
+      "code": "JTRSY",
+      "contract": "CBHOEKLWTB6HR2A3IXHIIMQG5FOXWXS6EG4Q5YJDRPMXPCX7M24CYR2O",
+      "addresses": 1,
+      "units": "4547091586899000000000000"
+    },
+    {
+      "code": "JAAA",
+      "contract": "CDV6U7OEVY6KUEJ4WNS63AYB6RFU3BAE7AZJOQ7LPH447C6NWUXEZZSO",
+      "addresses": 1,
+      "units": "4860312028809000000000000"
+    },
+    {
+      "code": "deJTRSY",
+      "contract": "CBI7UCH5KGSVQRO5H4SUCZUTZABCITZLRHQQZTWL2TK4RZ72TAR6IHRV",
+      "addresses": 338,
+      "units": "7562528802325514898508352"
+    },
+    {
+      "code": "deJAAA",
+      "contract": "CC64WBDGS6QQP22QTTIACYIXT3WF7BBQEYOQPLTP7GTKYY7PZ74QYGSL",
+      "addresses": 53,
+      "units": "17909652914833023142825366"
+    },
+    {
+      "code": "HYB",
+      "contract": "CBNT35PZXQBXKCNKPA6AL6TXHANGLAZMPE35TJUPI2BCO7OGHVKW3WYA",
+      "addresses": 0,
+      "units": "0"
+    },
+    {
+      "code": "JQQQ",
+      "contract": "CAQYPRTX2E6H6BM57QRBYZWP667FPDYDUHMOQXGXM2HA64KO6AISRFEK",
+      "addresses": 1,
+      "units": "5000001750000000000000000"
+    },
+    {
+      "code": "deHYB",
+      "contract": "CCRTH4IJKVIBU6VQLRHFKDQYWXBEBJJXKDFNWVETLKUJJ7U62HBAZOIH",
+      "addresses": 1,
+      "units": "10082600000000000000000"
+    },
+    {
+      "code": "deJQQQ",
+      "contract": "CDCUIB6AD6LEXI7CG52GMLDSRTDY2JSKHTQBDY26NGGBPIZFZJPSTJBZ",
+      "addresses": 2,
+      "units": "109368818759000000000000"
+    },
+    {
+      "code": "USDY",
+      "contract": "CB3YA656OYIHU57657I5KGSBRHE5I3OZU4VFC22PYAOANFZHEWNYGAGP",
+      "addresses": 742,
+      "units": "4697127583462757"
+    },
+    {
+      "code": "SPX",
+      "contract": "CBKNEK7R42VLLKUFQQKDTV4N3AL6TZY7VVVTX3BEXVHGQ2F7ZWAFJPHK",
+      "addresses": 101,
+      "units": "200000000000"
+    },
+    {
+      "code": "BB1",
+      "contract": "CA6EZRSYJDDGN2W6IQPBTT624I6VIS7SS6OR6GPJQOOQT7GRKK5UTDRL",
+      "addresses": 1169,
+      "units": "26679585886036"
+    },
+    {
+      "code": "USDM1",
+      "contract": "CAC743NYRBMS76L2DCPAXZTOEF6EJPKPVEC5OX2SXY7HOWNXISSLUE2C",
+      "addresses": 629,
+      "units": "10850315022442"
+    }
+  ],
+  "nobodyHolds": [
+    "eurUSTBL",
+    "eurUKTBL",
+    "HYB"
+  ],
+  "notConfirmed": [
+    {
+      "name": "Franklin Templeton: BENJI, gBENJI, sgBENJI, iBENJI",
+      "why": "its site refuses automated reads"
+    },
+    {
+      "name": "WisdomTree: 13 digital funds",
+      "why": "its site refuses automated reads"
+    },
+    {
+      "name": "Realiz: VuMe Bond 2030 (TPT30)",
+      "why": "we found no address published by the issuer"
+    },
+    {
+      "name": "ABN AMRO: APOCBOND",
+      "why": "we found no address published by the issuer"
+    },
+    {
+      "name": "Mercado Bitcoin: credit notes",
+      "why": "we found no address published by the issuer"
+    }
+  ],
+  "tokens": [
+    {
+      "code": "eurUSTBL",
+      "name": "Spiko T-Bills Dollar (EUR)",
+      "issuedBy": "Spiko",
+      "issuer": null,
+      "contract": "CCFIYXF32QI45KXO43J7XY3DMH6W6DKT7XFDEHA65UG4ONNPWBWR4YMA",
+      "confirmedBy": "https://public-api.spiko.io/v0/share-classes/",
+      "holders": {
+        "accounts": 0,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 0
+      },
+      "notMeasured": null,
+      "tokens": "0",
+      "price": {
+        "value": "1.078747",
+        "currency": "EUR",
+        "at": "2026-12-23",
+        "published": "2026-12-23T16:19:29Z",
+        "source": "https://public-api.spiko.io/v0/net-asset-values/eurUSTBL/latest"
+      },
+      "value": null,
+      "redemption": {
+        "kind": "schedule",
+        "date": "2026-12-28",
+        "text": "Orders every business day until 11:30, Paris time",
+        "source": "https://cdn.spiko.finance/legal_docs/EN/KID_eurUSTBL_EN.pdf"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "USTBL",
+      "name": "Spiko T-Bills Dollar",
+      "issuedBy": "Spiko",
+      "issuer": null,
+      "contract": "CARUUX2FZNPH6DGJOEUFSIUQWYHNL5AVDV7PMVSHWL7OBYIBFC76F4TO",
+      "confirmedBy": "https://public-api.spiko.io/v0/share-classes/",
+      "holders": {
+        "accounts": 452,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 194
+      },
+      "notMeasured": null,
+      "tokens": "33847955.03550",
+      "price": {
+        "value": "1.107415",
+        "currency": "USD",
+        "at": "2026-12-23",
+        "published": "2026-12-23T16:19:29Z",
+        "source": "https://public-api.spiko.io/v0/net-asset-values/USTBL/latest"
+      },
+      "value": "37483733.13",
+      "redemption": {
+        "kind": "schedule",
+        "date": "2026-12-28",
+        "text": "Orders every business day until 11:30, Paris time",
+        "source": "https://cdn.spiko.finance/legal_docs/EN/KID_USTBL_EN.pdf"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "EUTBL",
+      "name": "Spiko T-Bills Euro",
+      "issuedBy": "Spiko",
+      "issuer": null,
+      "contract": "CBGV2QFQBBGEQRUKUMCPO3SZOHDDYO6SCP5CH6TW7EALKVHCXTMWDDOF",
+      "confirmedBy": "https://public-api.spiko.io/v0/share-classes/",
+      "holders": {
+        "accounts": 1737,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 672
+      },
+      "notMeasured": null,
+      "tokens": "216789557.50586",
+      "price": {
+        "value": "1.066012",
+        "currency": "EUR",
+        "at": "2026-12-27",
+        "published": "2026-12-24T15:02:25Z",
+        "source": "https://public-api.spiko.io/v0/net-asset-values/EUTBL/latest"
+      },
+      "value": "231100269.78",
+      "redemption": {
+        "kind": "schedule",
+        "date": "2026-12-28",
+        "text": "Orders every business day until 11:30, Paris time",
+        "source": "https://cdn.spiko.finance/legal_docs/EN/KID_EUTBL_EN.pdf"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "SAFO",
+      "name": "Spiko Dollar",
+      "issuedBy": "Spiko",
+      "issuer": null,
+      "contract": "CDGSC6BA4TCAOVSFQCUEHDMOIIHYYVNYBT6YEARS4MX3ITAHUINVGQHX",
+      "confirmedBy": "https://public-api.spiko.io/v0/share-classes/",
+      "holders": {
+        "accounts": 1250,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 93
+      },
+      "notMeasured": null,
+      "tokens": "149774488.66447",
+      "price": {
+        "value": "1.032833",
+        "currency": "USD",
+        "at": "2026-12-23",
+        "published": "2026-12-23T17:53:36Z",
+        "source": "https://public-api.spiko.io/v0/net-asset-values/SAFO/latest"
+      },
+      "value": "154692034.45",
+      "redemption": {
+        "kind": "schedule",
+        "date": "2026-12-28",
+        "text": "Orders every business day until 15:00, Paris time",
+        "source": "https://cdn.spiko.finance/legal_docs/EN/KID_SAFO_EN.pdf"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "SPKCC",
+      "name": "Spiko Cash & Carry Dollar",
+      "issuedBy": "Spiko",
+      "issuer": null,
+      "contract": "CDS2GCAQTNQINSCJUJIVBJXILKBWP5PU7LOBGHMP3X47QCQBFKPMTCNT",
+      "confirmedBy": "https://public-api.spiko.io/v0/share-classes/",
+      "holders": {
+        "accounts": 3,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 0
+      },
+      "notMeasured": null,
+      "tokens": "375756.43585",
+      "price": {
+        "value": "1.033573",
+        "currency": "USD",
+        "at": "2026-12-23",
+        "published": "2026-12-24T13:39:27Z",
+        "source": "https://public-api.spiko.io/v0/net-asset-values/SPKCC/latest"
+      },
+      "value": "388371.71",
+      "redemption": {
+        "kind": "schedule",
+        "date": "2026-12-29",
+        "text": "Orders every business day until 11:00, Paris time",
+        "source": "https://cdn.spiko.finance/legal_docs/EN/KID_SPKCC_EN.pdf"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "UKTBL",
+      "name": "Spiko T-Bills Pound",
+      "issuedBy": "Spiko",
+      "issuer": null,
+      "contract": "CDT3KU6TQZNOHKNOHNAFFDQZDURVC3MSTL4ML7TUTZGNOPBZCLABP4FR",
+      "confirmedBy": "https://public-api.spiko.io/v0/share-classes/",
+      "holders": {
+        "accounts": 277,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 171
+      },
+      "notMeasured": null,
+      "tokens": "7030354.85077",
+      "price": {
+        "value": "1.040388",
+        "currency": "GBP",
+        "at": "2026-12-23",
+        "published": "2026-12-23T16:19:41Z",
+        "source": "https://public-api.spiko.io/v0/net-asset-values/UKTBL/latest"
+      },
+      "value": "7314296.82",
+      "redemption": {
+        "kind": "schedule",
+        "date": "2026-12-29",
+        "text": "Orders every business day until 11:30, Paris time",
+        "source": "https://cdn.spiko.finance/legal_docs/EN/KID_UKTBL_EN.pdf"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "gbpSAFO",
+      "name": "Spiko Pound",
+      "issuedBy": "Spiko",
+      "issuer": null,
+      "contract": "CAGYRRKPFSWKM6SJOE4QAAVYMOSHMDS5WOQ4T5A2E6XNCU7LZZKUNQKP",
+      "confirmedBy": "https://public-api.spiko.io/v0/share-classes/",
+      "holders": {
+        "accounts": 490,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 69
+      },
+      "notMeasured": null,
+      "tokens": "29170126.87845",
+      "price": {
+        "value": "1.032773",
+        "currency": "GBP",
+        "at": "2026-12-23",
+        "published": "2026-12-23T17:53:36Z",
+        "source": "https://public-api.spiko.io/v0/net-asset-values/gbpSAFO/latest"
+      },
+      "value": "30126119.45",
+      "redemption": {
+        "kind": "schedule",
+        "date": "2026-12-28",
+        "text": "Orders every business day until 15:00, Paris time",
+        "source": "https://cdn.spiko.finance/legal_docs/EN/KID_gbpSAFO_EN.pdf"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "eurSAFO",
+      "name": "Spiko Euro",
+      "issuedBy": "Spiko",
+      "issuer": null,
+      "contract": "CBOOCGZSVRSZFRE4U2NWR2B4RXYVJWRCBTGOUD2JPI2TDJPWMTJX7FZP",
+      "confirmedBy": "https://public-api.spiko.io/v0/share-classes/",
+      "holders": {
+        "accounts": 13149,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 2781
+      },
+      "notMeasured": null,
+      "tokens": "1873320171.01059",
+      "price": {
+        "value": "1.020324",
+        "currency": "EUR",
+        "at": "2026-12-23",
+        "published": "2026-12-23T17:53:36Z",
+        "source": "https://public-api.spiko.io/v0/net-asset-values/eurSAFO/latest"
+      },
+      "value": "1911393530.17",
+      "redemption": {
+        "kind": "schedule",
+        "date": "2026-12-28",
+        "text": "Orders every business day until 15:00, Paris time",
+        "source": "https://cdn.spiko.finance/legal_docs/EN/KID_eurSAFO_EN.pdf"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "chfSAFO",
+      "name": "Spiko Franc",
+      "issuedBy": "Spiko",
+      "issuer": null,
+      "contract": "CAJD2IBSP7VO2VYJQUYJSOGPJINTUYV7MQITINXVPTIH3CCLCUENNMW4",
+      "confirmedBy": "https://public-api.spiko.io/v0/share-classes/",
+      "holders": {
+        "accounts": 35,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 0
+      },
+      "notMeasured": null,
+      "tokens": "5155070.37207",
+      "price": {
+        "value": "1.000592",
+        "currency": "CHF",
+        "at": "2026-12-23",
+        "published": "2026-12-23T17:53:36Z",
+        "source": "https://public-api.spiko.io/v0/net-asset-values/chfSAFO/latest"
+      },
+      "value": "5158122.17",
+      "redemption": {
+        "kind": "schedule",
+        "date": "2026-12-28",
+        "text": "Orders every business day until 15:00, Paris time",
+        "source": "https://cdn.spiko.finance/legal_docs/EN/KID_chfSAFO_EN.pdf"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "eurUKTBL",
+      "name": "Spiko T-Bills Pound (EUR)",
+      "issuedBy": "Spiko",
+      "issuer": null,
+      "contract": "CCPLGWIIZX6GUIV6JUWJBCGW3PB24ZTHKOVGQQNTTAZIJRRLFJ4PIUMZ",
+      "confirmedBy": "https://public-api.spiko.io/v0/share-classes/",
+      "holders": {
+        "accounts": 0,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 0
+      },
+      "notMeasured": null,
+      "tokens": "0",
+      "price": {
+        "value": "1.084604",
+        "currency": "EUR",
+        "at": "2026-12-23",
+        "published": "2026-12-23T16:19:41Z",
+        "source": "https://public-api.spiko.io/v0/net-asset-values/eurUKTBL/latest"
+      },
+      "value": null,
+      "redemption": {
+        "kind": "schedule",
+        "date": "2026-12-29",
+        "text": "Orders every business day until 11:30, Paris time",
+        "source": "https://cdn.spiko.finance/legal_docs/EN/KID_eurUKTBL_EN.pdf"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "eurSPKCC",
+      "name": "Spiko Cash & Carry Euro",
+      "issuedBy": "Spiko",
+      "issuer": null,
+      "contract": "CDWOB6T7SVSMMQN5V3P2OPTBAXOP7DAZHGVW3PYTZIKHVFKN6TBSXR6A",
+      "confirmedBy": "https://public-api.spiko.io/v0/share-classes/",
+      "holders": {
+        "accounts": 21,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 2
+      },
+      "notMeasured": null,
+      "tokens": "3141378.70764",
+      "price": {
+        "value": "1.004132",
+        "currency": "EUR",
+        "at": "2026-12-23",
+        "published": "2026-12-24T13:39:27Z",
+        "source": "https://public-api.spiko.io/v0/net-asset-values/eurSPKCC/latest"
+      },
+      "value": "3154358.88",
+      "redemption": {
+        "kind": "schedule",
+        "date": "2026-12-29",
+        "text": "Orders every business day until 11:00, Paris time",
+        "source": "https://cdn.spiko.finance/legal_docs/EN/KID_eurSPKCC_EN.pdf"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "USTRY",
+      "name": "US Treasury Notes",
+      "issuedBy": "Etherfuse",
+      "issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+      "contract": "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR",
+      "confirmedBy": "https://etherfuse.com/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 283,
+        "contracts": 41,
+        "pools": 48,
+        "archived": 4
+      },
+      "notMeasured": null,
+      "tokens": "11169087.6330018",
+      "price": {
+        "value": "1.084667",
+        "currency": "USD",
+        "at": "2026-12-24T21:24:15Z",
+        "source": "https://api.etherfuse.com/lookup/stablebonds"
+      },
+      "value": "12114740.78",
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Through the Etherfuse app, no date given",
+        "source": "https://etherfuse.com/.well-known/stellar.toml"
+      },
+      "market": {
+        "result": "yes",
+        "dollarsInBids": "266462.57",
+        "dollarsInPools": "1146273.09",
+        "bids": 7,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [
+            {
+              "address": "CCX2TYR4AQTPPMTZOIMP3YIBHAYLLSTXVP47PAGTL753PCQFSKV32MIA",
+              "kind": "contract",
+              "tokens": "1015110.7154248",
+              "dollars": "1099619.98"
+            },
+            {
+              "address": "CDIXSYDR7S5OLT56JM7G5Y5LHH6NEFINZOE2YG2TJEXHHYWKLV3FDCCU",
+              "kind": "contract",
+              "tokens": "42954.5081762",
+              "dollars": "46528.57"
+            },
+            {
+              "address": "54111f0a14be039184cb23f5d01c1409d3ca5b1044604a2f24647c5be193c261",
+              "kind": "classic",
+              "tokens": "96.7793166",
+              "dollars": "105.14"
+            },
+            {
+              "address": "27480d0483c8320ba4a707797526ffd67118e841491e0cbeb66db697bb66cccb",
+              "kind": "classic",
+              "tokens": "15.3031135",
+              "dollars": "16.56"
+            },
+            {
+              "address": "CACX5646BHTJ3CMNDPDTQURAP5REOCUIICJWWQ26DVO3YYYG2UCKKWVY",
+              "kind": "contract",
+              "tokens": "2.6244857",
+              "dollars": "2.83"
+            }
+          ],
+          "bids": [
+            {
+              "by": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+              "dollars": "5284.68",
+              "dollarsPerToken": "1.08439"
+            },
+            {
+              "by": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+              "dollars": "53746.48",
+              "dollarsPerToken": "1.08412"
+            },
+            {
+              "by": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+              "dollars": "207275.91",
+              "dollarsPerToken": "1.08309"
+            },
+            {
+              "by": "GBLKUBEVO32TVGPMCOVD4YC3CYXRSAELNHFUZNBDKC2UAMMCKPACRYFJ",
+              "dollars": "0.07",
+              "dollarsPerToken": "1.07610"
+            },
+            {
+              "by": "GD3EXP7GTMP7UFHPOR4O24EUH7S6VDKT7UAC4GDGPNFOBU3SAOFCPVTH",
+              "dollars": "0.44",
+              "dollarsPerToken": "1.07423"
+            },
+            {
+              "by": "GD3EXP7GTMP7UFHPOR4O24EUH7S6VDKT7UAC4GDGPNFOBU3SAOFCPVTH",
+              "dollars": "56.95",
+              "dollarsPerToken": "1.06700"
+            },
+            {
+              "by": "GDJTPPRH3SWEYKZPV7556W2L2TISIGX7Y4HWR5A36D7BQONJG432SQIW",
+              "dollars": "98.05",
+              "dollarsPerToken": "1.03586"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "code": "CETES",
+      "name": "Mexican CETES Bonds",
+      "issuedBy": "Etherfuse",
+      "issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+      "contract": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+      "confirmedBy": "https://etherfuse.com/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 393,
+        "contracts": 27,
+        "pools": 56,
+        "archived": 11
+      },
+      "notMeasured": null,
+      "tokens": "35033708.2346605",
+      "price": {
+        "value": "1.198627",
+        "currency": "MXN",
+        "at": "2026-12-24T21:24:15Z",
+        "source": "https://api.etherfuse.com/lookup/stablebonds"
+      },
+      "value": "41992348.60",
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Through the Etherfuse app, no date given",
+        "source": "https://etherfuse.com/.well-known/stellar.toml"
+      },
+      "market": {
+        "result": "yes",
+        "dollarsInBids": "273784.54",
+        "dollarsInPools": "1115270.65",
+        "bids": 9,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [
+            {
+              "address": "CCKGQSQG5JLZBMYMB4HT6M4H7FUC3NK5C75MIHN6627LRAY5B2SYL2AD",
+              "kind": "contract",
+              "tokens": "18451284.8559955",
+              "dollars": "1115118.86"
+            },
+            {
+              "address": "CCXRRORTOXXP53HEKJ6RCG7CDRWZAJHIS4N7PDL32PUNMNN7VWPJVQWS",
+              "kind": "contract",
+              "tokens": "2170.1022201",
+              "dollars": "84.14"
+            },
+            {
+              "address": "42b17d04a3545f42f096ded1ea5a74e2393316ff1e20f3644258dbf15d37d837",
+              "kind": "classic",
+              "tokens": "712.6448808",
+              "dollars": "43.13"
+            },
+            {
+              "address": "c941868b109249b0659e4e52799039f8486529c9d0a531e1b6b5816a37cdb940",
+              "kind": "classic",
+              "tokens": "229.1641617",
+              "dollars": "13.82"
+            },
+            {
+              "address": "CBLPZUFE6WJ7FNOTZINEWFDFKHGDSQZOLVCYLGTAX4JC6OABNRWAFTI5",
+              "kind": "contract",
+              "tokens": "176.9552654",
+              "dollars": "10.64"
+            },
+            {
+              "address": "CAQJUHO6KIBTEDT53DKDPHFMQ32KDWU5MDCAZE2MXT4ECBMTDQQF5FGB",
+              "kind": "contract",
+              "tokens": "0.9238628",
+              "dollars": "0.06"
+            }
+          ],
+          "bids": [
+            {
+              "by": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+              "dollars": "5556.91",
+              "dollarsPerToken": "0.0604326"
+            },
+            {
+              "by": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+              "dollars": "51903.54",
+              "dollarsPerToken": "0.0604024"
+            },
+            {
+              "by": "GA2SMPYMB725OXPHOALPMTDOP6DZAKW4SI5I6CEU7MHEAG3MML7MM2TP",
+              "dollars": "12.04",
+              "dollarsPerToken": "0.0603945"
+            },
+            {
+              "by": "GAIPS6D3DNGRI23IOACVN7LXLJ2GI52NXENURHCJ7CAIFS3XJX7RLMWK",
+              "dollars": "0.03",
+              "dollarsPerToken": "0.0603774"
+            },
+            {
+              "by": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+              "dollars": "215850.27",
+              "dollarsPerToken": "0.0603511"
+            },
+            {
+              "by": "GD3EXP7GTMP7UFHPOR4O24EUH7S6VDKT7UAC4GDGPNFOBU3SAOFCPVTH",
+              "dollars": "61.88",
+              "dollarsPerToken": "0.0599500"
+            },
+            {
+              "by": "GD3EXP7GTMP7UFHPOR4O24EUH7S6VDKT7UAC4GDGPNFOBU3SAOFCPVTH",
+              "dollars": "173.46",
+              "dollarsPerToken": "0.0596200"
+            },
+            {
+              "by": "GBLKUBEVO32TVGPMCOVD4YC3CYXRSAELNHFUZNBDKC2UAMMCKPACRYFJ",
+              "dollars": "118.46",
+              "dollarsPerToken": "0.0592311"
+            },
+            {
+              "by": "GDJTPPRH3SWEYKZPV7556W2L2TISIGX7Y4HWR5A36D7BQONJG432SQIW",
+              "dollars": "107.96",
+              "dollarsPerToken": "0.0588802"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "code": "TESOURO",
+      "name": "Brazilian Tesouro Bonds",
+      "issuedBy": "Etherfuse",
+      "issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+      "contract": "CD6M4R2322BYCY2LNWM74PEBQAQ63SA3DUJLI3L4225U4ZVCLMSCBCIS",
+      "confirmedBy": "https://etherfuse.com/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 93,
+        "contracts": 5,
+        "pools": 11,
+        "archived": 1
+      },
+      "notMeasured": null,
+      "tokens": "933975.1030967",
+      "price": {
+        "value": "1.296086",
+        "currency": "BRL",
+        "at": "2026-12-24T21:24:15Z",
+        "source": "https://api.etherfuse.com/lookup/stablebonds"
+      },
+      "value": "1210512.06",
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Through the Etherfuse app, no date given",
+        "source": "https://etherfuse.com/.well-known/stellar.toml"
+      },
+      "market": {
+        "result": "yes",
+        "dollarsInBids": "52336.45",
+        "dollarsInPools": "56594.12",
+        "bids": 5,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [
+            {
+              "address": "CDPF7GMA3OLVUBLEVKNKXKEFSS3EQAXN75RHT7DR4SYIHFS5LH5JOTD7",
+              "kind": "contract",
+              "tokens": "247095.2751055",
+              "dollars": "56574.73"
+            },
+            {
+              "address": "bd5f863bbaecf5f9831dd68794308521566df827db3e4fbf1861f76045ef292f",
+              "kind": "classic",
+              "tokens": "84.1221843",
+              "dollars": "19.34"
+            },
+            {
+              "address": "CCRKQ2RHBWB5ZCHOSBSYEC2QNVSU3MGVUF56BWWKJMJIJ3ZF2A6W7KEC",
+              "kind": "contract",
+              "tokens": "65.1698728",
+              "dollars": "0.06"
+            }
+          ],
+          "bids": [
+            {
+              "by": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+              "dollars": "5143.25",
+              "dollarsPerToken": "0.229329"
+            },
+            {
+              "by": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+              "dollars": "21343.98",
+              "dollarsPerToken": "0.229291"
+            },
+            {
+              "by": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+              "dollars": "25739.40",
+              "dollarsPerToken": "0.229096"
+            },
+            {
+              "by": "GBLKUBEVO32TVGPMCOVD4YC3CYXRSAELNHFUZNBDKC2UAMMCKPACRYFJ",
+              "dollars": "6.91",
+              "dollarsPerToken": "0.212360"
+            },
+            {
+              "by": "GDJTPPRH3SWEYKZPV7556W2L2TISIGX7Y4HWR5A36D7BQONJG432SQIW",
+              "dollars": "102.92",
+              "dollarsPerToken": "0.212262"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "code": "EUROB",
+      "name": "European Government Bonds",
+      "issuedBy": "Etherfuse",
+      "issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+      "contract": "CCHXOH2JGL6KBO5VOHR6WD4ZQXI6CFMJ5F65XVSZ6P47Y7KVZSQIPN6J",
+      "confirmedBy": "https://etherfuse.com/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 4,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 0
+      },
+      "notMeasured": null,
+      "tokens": "151.5000000",
+      "price": {
+        "value": "1.035356",
+        "currency": "EUR",
+        "at": "2026-12-24T21:24:15Z",
+        "source": "https://api.etherfuse.com/lookup/stablebonds"
+      },
+      "value": "156.86",
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Through the Etherfuse app, no date given",
+        "source": "https://etherfuse.com/.well-known/stellar.toml"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "KTB",
+      "name": "Korean Treasury Bonds",
+      "issuedBy": "Etherfuse",
+      "issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+      "contract": "CBAECV6UVDS6ZKPMC63MUYY4V7Q3KTHR7NLUFGVVGK7K3AQT475QTETP",
+      "confirmedBy": "https://etherfuse.com/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 3,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 0
+      },
+      "notMeasured": null,
+      "tokens": "151458.1690870",
+      "price": {
+        "value": "1.022101",
+        "currency": "KRW",
+        "at": "2026-12-24T21:24:15Z",
+        "source": "https://api.etherfuse.com/lookup/stablebonds"
+      },
+      "value": "154805.55",
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Through the Etherfuse app, no date given",
+        "source": "https://etherfuse.com/.well-known/stellar.toml"
+      },
+      "market": {
+        "result": "thin",
+        "dollarsInBids": "2.60",
+        "dollarsInPools": "0.00",
+        "bids": 3,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": [
+            {
+              "by": "GBHAX4JGYQMS2USR6JWQXHCX7DQ437ACD4ZLYGWDV7NYQGKN6V7PF57F",
+              "dollars": "0.24",
+              "dollarsPerToken": "0.0118077"
+            },
+            {
+              "by": "GDIZB76ZGVW2NJAC3KTEHWRJHY47R6UXGMWOIYRZOSAINM6CTCI5LHLZ",
+              "dollars": "1.18",
+              "dollarsPerToken": "0.0118077"
+            },
+            {
+              "by": "GDIZB76ZGVW2NJAC3KTEHWRJHY47R6UXGMWOIYRZOSAINM6CTCI5LHLZ",
+              "dollars": "1.18",
+              "dollarsPerToken": "0.00118077"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "code": "GILTS",
+      "name": "UK Gilts",
+      "issuedBy": "Etherfuse",
+      "issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+      "contract": "CCQNEBGX5RJQGNLQ25C67DZLOSNM4NFQBANUS3ASALF2X552BSIQ6XCE",
+      "confirmedBy": "https://etherfuse.com/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 3,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 0
+      },
+      "notMeasured": null,
+      "tokens": "3708.3534330",
+      "price": {
+        "value": "1.078712",
+        "currency": "GBP",
+        "at": "2026-12-24T21:24:15Z",
+        "source": "https://api.etherfuse.com/lookup/stablebonds"
+      },
+      "value": "4000.25",
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Through the Etherfuse app, no date given",
+        "source": "https://etherfuse.com/.well-known/stellar.toml"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "JTRSY",
+      "name": "US Treasury Bills (JanusHendersonAnemoyTreasuryFund)",
+      "issuedBy": "Centrifuge",
+      "issuer": null,
+      "contract": "CBHOEKLWTB6HR2A3IXHIIMQG5FOXWXS6EG4Q5YJDRPMXPCX7M24CYR2O",
+      "confirmedBy": "https://centrifuge.io/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 1,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 0
+      },
+      "notMeasured": null,
+      "tokens": "4547091.586899000000000000",
+      "price": {
+        "value": "1.125133062",
+        "currency": "USD",
+        "at": "2026-12-11T12:00:00Z",
+        "source": "https://api.centrifuge.io/"
+      },
+      "value": "5116083.08",
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Contact Centrifuge, no date given",
+        "source": "https://centrifuge.io/.well-known/stellar.toml"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "JAAA",
+      "name": "AAA CLO (JanusHendersonAnemoyAAACLOFund)",
+      "issuedBy": "Centrifuge",
+      "issuer": null,
+      "contract": "CDV6U7OEVY6KUEJ4WNS63AYB6RFU3BAE7AZJOQ7LPH447C6NWUXEZZSO",
+      "confirmedBy": "https://centrifuge.io/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 1,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 0
+      },
+      "notMeasured": null,
+      "tokens": "4860312.028809000000000000",
+      "price": {
+        "value": "1.060721376",
+        "currency": "USD",
+        "at": "2026-12-11T12:00:00Z",
+        "source": "https://api.centrifuge.io/"
+      },
+      "value": "5155436.86",
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Contact Centrifuge, no date given",
+        "source": "https://centrifuge.io/.well-known/stellar.toml"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "deJTRSY",
+      "name": "US Treasury Bills (deJTRSY)",
+      "issuedBy": "Centrifuge",
+      "issuer": null,
+      "contract": "CBI7UCH5KGSVQRO5H4SUCZUTZABCITZLRHQQZTWL2TK4RZ72TAR6IHRV",
+      "confirmedBy": "https://centrifuge.io/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 330,
+        "contracts": 6,
+        "pools": 2,
+        "archived": 21
+      },
+      "notMeasured": null,
+      "tokens": "7562528.802325514898508352",
+      "price": {
+        "value": "1.046163613",
+        "currency": "USD",
+        "at": "2026-12-22T12:00:00Z",
+        "source": "https://api.centrifuge.io/"
+      },
+      "value": "7911642.46",
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Contact Centrifuge, no date given",
+        "source": "https://centrifuge.io/.well-known/stellar.toml"
+      },
+      "market": {
+        "result": "yes",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "2005304.79",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [
+            {
+              "address": "CDMJRRH5MAJLB7T5SQAWQOOL7UJ3BABGTURSVKIE6AEDSXESDDJIBVCT",
+              "kind": "contract",
+              "tokens": "1948045.212077399590463660",
+              "dollars": "2005304.79"
+            },
+            {
+              "address": "CBOLCGXDSRU22SLUIJMFCJBOOURQLZHX5ZFIFJBYK2VAB3AEK5M2T5GM",
+              "kind": "contract",
+              "tokens": "0.000000000000000001",
+              "dollars": "0.00"
+            }
+          ],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "deJAAA",
+      "name": "AAA CLO (deJAAA)",
+      "issuedBy": "Centrifuge",
+      "issuer": null,
+      "contract": "CC64WBDGS6QQP22QTTIACYIXT3WF7BBQEYOQPLTP7GTKYY7PZ74QYGSL",
+      "confirmedBy": "https://centrifuge.io/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 48,
+        "contracts": 4,
+        "pools": 1,
+        "archived": 31
+      },
+      "notMeasured": null,
+      "tokens": "17909652.914833023142825366",
+      "price": {
+        "value": "1.060708612",
+        "currency": "USD",
+        "at": "2026-12-23T12:00:00Z",
+        "source": "https://api.centrifuge.io/"
+      },
+      "value": "18996923.08",
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Contact Centrifuge, no date given",
+        "source": "https://centrifuge.io/.well-known/stellar.toml"
+      },
+      "market": {
+        "result": "yes",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "2166166.53",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [
+            {
+              "address": "CD7ZJUQEJODTJXWJMDJRV7UHCANOBX3FC6KXJV3DMIFX3JXUWMF3U3T5",
+              "kind": "contract",
+              "tokens": "1773059.003912760844228055",
+              "dollars": "2166166.53"
+            }
+          ],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "HYB",
+      "name": "US High Yield Bonds (NYLIMUSHighYieldBondFund)",
+      "issuedBy": "Centrifuge",
+      "issuer": null,
+      "contract": "CBNT35PZXQBXKCNKPA6AL6TXHANGLAZMPE35TJUPI2BCO7OGHVKW3WYA",
+      "confirmedBy": "https://centrifuge.io/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 0,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 0
+      },
+      "notMeasured": null,
+      "tokens": "0",
+      "price": {
+        "value": "0.994121847",
+        "currency": "USD",
+        "at": "2026-12-09T12:00:00Z",
+        "source": "https://api.centrifuge.io/"
+      },
+      "value": null,
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Contact Centrifuge, no date given",
+        "source": "https://centrifuge.io/.well-known/stellar.toml"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "JQQQ",
+      "name": "NASDAQ-100 Index (JanusHendersonNASDAQ-100IndexFund)",
+      "issuedBy": "Centrifuge",
+      "issuer": null,
+      "contract": "CAQYPRTX2E6H6BM57QRBYZWP667FPDYDUHMOQXGXM2HA64KO6AISRFEK",
+      "confirmedBy": "https://centrifuge.io/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 1,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 0
+      },
+      "notMeasured": null,
+      "tokens": "5000001.750000000000000000",
+      "price": {
+        "value": "0.920748907",
+        "currency": "USD",
+        "at": "2026-12-02T12:00:00Z",
+        "source": "https://api.centrifuge.io/"
+      },
+      "value": "4603746.15",
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Contact Centrifuge, no date given",
+        "source": "https://centrifuge.io/.well-known/stellar.toml"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "deHYB",
+      "name": "US High Yield Bonds (HYB deRWA)",
+      "issuedBy": "Centrifuge",
+      "issuer": null,
+      "contract": "CCRTH4IJKVIBU6VQLRHFKDQYWXBEBJJXKDFNWVETLKUJJ7U62HBAZOIH",
+      "confirmedBy": "https://centrifuge.io/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 1,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 0
+      },
+      "notMeasured": null,
+      "tokens": "10082.600000000000000000",
+      "price": {
+        "value": "0.989571847",
+        "currency": "USD",
+        "at": "2026-12-09T12:00:00Z",
+        "source": "https://api.centrifuge.io/"
+      },
+      "value": "9977.46",
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Contact Centrifuge, no date given",
+        "source": "https://centrifuge.io/.well-known/stellar.toml"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "deJQQQ",
+      "name": "NASDAQ-100 Index (JQQQ deRWA)",
+      "issuedBy": "Centrifuge",
+      "issuer": null,
+      "contract": "CDCUIB6AD6LEXI7CG52GMLDSRTDY2JSKHTQBDY26NGGBPIZFZJPSTJBZ",
+      "confirmedBy": "https://centrifuge.io/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 2,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 0
+      },
+      "notMeasured": null,
+      "tokens": "109368.818759000000000000",
+      "price": null,
+      "value": null,
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Contact Centrifuge, no date given",
+        "source": "https://centrifuge.io/.well-known/stellar.toml"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": true,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "USDY",
+      "name": "Ondo US Dollar Yield",
+      "issuedBy": "Ondo",
+      "issuer": "GAJMPX5NBOG6TQFPQGRABJEEB2YE7RFRLUKJDZAZGAD5GFX4J7TADAZ6",
+      "contract": "CB3YA656OYIHU57657I5KGSBRHE5I3OZU4VFC22PYAOANFZHEWNYGAGP",
+      "confirmedBy": "https://ondo.finance/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 714,
+        "contracts": 22,
+        "pools": 52,
+        "archived": 6
+      },
+      "notMeasured": null,
+      "tokens": "469713327.1747649",
+      "price": {
+        "value": "1.157912",
+        "currency": "USD",
+        "at": "2026-12-24T21:25:20Z",
+        "source": "https://etherscan.io/address/0x87b126e5518b6a1Bb8465779b4607C45C643DF90#readContract"
+      },
+      "value": "543886698.10",
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Requests on Stellar are reviewed one by one, no date given",
+        "source": "https://docs.ondo.finance/general-access-products/usdy/minting-and-redeeming"
+      },
+      "market": {
+        "result": "yes",
+        "dollarsInBids": "59.30",
+        "dollarsInPools": "1325608.60",
+        "bids": 8,
+        "anyPriceCounts": false,
+        "evidence": {
+          "pools": [
+            {
+              "address": "CAFHLHGZXOVNCGFJ7DOXL7JDNMBCEZKDI3LS5NRQH3GXC7CSIMQZHUSM",
+              "kind": "contract",
+              "tokens": "886698.3842825",
+              "dollars": "1021640.04"
+            },
+            {
+              "address": "CA75VVHLWSM7W6ULNQI7ZJYDFOMQCCPKIDDDHBAL5KOKHWWKWQ5S7MHO",
+              "kind": "contract",
+              "tokens": "306228.2529144",
+              "dollars": "297758.52"
+            },
+            {
+              "address": "CCV2X5THRWCT7HCGJU42DMOVYLAARVIPEDG2LQOVVA2WGONF2MZY2OX6",
+              "kind": "contract",
+              "tokens": "3935.8901053",
+              "dollars": "5920.94"
+            },
+            {
+              "address": "df5c60237c22adde42e9bdadd6c8d266785bc4e5604f66ff6425a5a7c58c7ee0",
+              "kind": "classic",
+              "tokens": "245.1780740",
+              "dollars": "283.01"
+            },
+            {
+              "address": "ba62580e8a868a2ad0701aba6114d230672988c038be9632f59538dee1610672",
+              "kind": "classic",
+              "tokens": "3.1066829",
+              "dollars": "3.57"
+            },
+            {
+              "address": "CA53URIS7E2LIWASEH7IACBU6FB3EBUYPNW5IRKZBHALRNXLZ3DE7XTP",
+              "kind": "contract",
+              "tokens": "2.0652975",
+              "dollars": "2.37"
+            },
+            {
+              "address": "CAWR3CM74VNXM5MRIPILDSTW5S4ZNB47DYBEVE6565UC573L7OFZF7FH",
+              "kind": "contract",
+              "tokens": "307.6010155",
+              "dollars": "0.16"
+            },
+            {
+              "address": "CAHRPBD4SOU5U3RLW3DCMYRGKYEONATK5UU7FPIGE5VVFBMNKR2YNNCT",
+              "kind": "contract",
+              "tokens": "0.0000004",
+              "dollars": "0.00"
+            }
+          ],
+          "bids": [
+            {
+              "by": "GBWTST3UQUN352Q4PD2VRAOCEG7YSXXL3M5AJAWLTJFJUYEMMAQIQL4Z",
+              "dollars": "0.55",
+              "dollarsPerToken": "1.15050"
+            },
+            {
+              "by": "GD264CWF6352J7XOTFSDAGSN5Z3IBSDLM554AFGJZR5UGJCM5KZ62WQM",
+              "dollars": "28.75",
+              "dollarsPerToken": "1.15000"
+            },
+            {
+              "by": "GBWTST3UQUN352Q4PD2VRAOCEG7YSXXL3M5AJAWLTJFJUYEMMAQIQL4Z",
+              "dollars": "1.00",
+              "dollarsPerToken": "1.15000"
+            },
+            {
+              "by": "GA6H7KUNUTSKIE2RYMGLOOEKJMKIS7UTR2T6LIKSIUMNMJXOKXYGX5SQ",
+              "dollars": "25.00",
+              "dollarsPerToken": "1.14960"
+            },
+            {
+              "by": "GBWTST3UQUN352Q4PD2VRAOCEG7YSXXL3M5AJAWLTJFJUYEMMAQIQL4Z",
+              "dollars": "1.00",
+              "dollarsPerToken": "1.14900"
+            },
+            {
+              "by": "GBWTST3UQUN352Q4PD2VRAOCEG7YSXXL3M5AJAWLTJFJUYEMMAQIQL4Z",
+              "dollars": "1.00",
+              "dollarsPerToken": "1.14800"
+            },
+            {
+              "by": "GBWTST3UQUN352Q4PD2VRAOCEG7YSXXL3M5AJAWLTJFJUYEMMAQIQL4Z",
+              "dollars": "1.00",
+              "dollarsPerToken": "1.14700"
+            },
+            {
+              "by": "GBWTST3UQUN352Q4PD2VRAOCEG7YSXXL3M5AJAWLTJFJUYEMMAQIQL4Z",
+              "dollars": "1.00",
+              "dollarsPerToken": "1.14500"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "code": "SPX",
+      "name": "SpaceX bond",
+      "issuedBy": "Cometum",
+      "issuer": "GCYVGZHMNWII6F3JHBPERKFCRSPS7NOMKOCFXDP2QD62ZE3JKF3465FL",
+      "contract": "CBKNEK7R42VLLKUFQQKDTV4N3AL6TZY7VVVTX3BEXVHGQ2F7ZWAFJPHK",
+      "confirmedBy": "https://de000a4argt1.register.nyala.de/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 101,
+        "contracts": 0,
+        "pools": 0,
+        "archived": 0
+      },
+      "notMeasured": null,
+      "tokens": "20000.0000000",
+      "price": null,
+      "value": null,
+      "redemption": {
+        "kind": "locked",
+        "date": "2029-01-30",
+        "text": "Its term ends then. The issuer may extend it by a year at a time, to 30 January 2031 at the latest",
+        "source": "https://de000a4argt1.register.nyala.de/Anleihebedingungen_SpaceX_Token_ISIN_DE000A4ARGT1.pdf"
+      },
+      "market": {
+        "result": "none",
+        "dollarsInBids": "0.00",
+        "dollarsInPools": "0.00",
+        "bids": 0,
+        "anyPriceCounts": true,
+        "evidence": {
+          "pools": [],
+          "bids": []
+        }
+      }
+    },
+    {
+      "code": "BB1",
+      "name": "Bitbond Finance bond 1",
+      "issuedBy": "Bitbond",
+      "issuer": "GD5J6HLF5666X4AZLTFTXLY46J5SW7EXRKBLEYPJP33S33MXZGV6CWFN",
+      "contract": "CA6EZRSYJDDGN2W6IQPBTT624I6VIS7SS6OR6GPJQOOQT7GRKK5UTDRL",
+      "confirmedBy": "https://bitbondsto.com/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 1169,
+        "contracts": 0,
+        "pools": 13,
+        "archived": 0
+      },
+      "notMeasured": null,
+      "tokens": "2668350.0379984",
+      "price": null,
+      "value": null,
+      "redemption": {
+        "kind": "locked",
+        "date": "2029-07-01",
+        "text": "It matures then. Only the issuer may repay it earlier, once a year",
+        "source": "https://bitbondsto.com/.well-known/stellar.toml"
+      },
+      "market": {
+        "result": "thin",
+        "dollarsInBids": "431.69",
+        "dollarsInPools": "31.93",
+        "bids": 72,
+        "anyPriceCounts": true,
+        "evidence": {
+          "pools": [
+            {
+              "address": "6a1801abe09a2851912e597a5e21b1babc6845fd13a4ebe0166f528cd02a53a9",
+              "kind": "classic",
+              "tokens": "64.8594436",
+              "dollars": "31.86"
+            },
+            {
+              "address": "0c31b9e6740ba713f491dcec02779826db307a30ebf7d3c71a18bfc5bee2340e",
+              "kind": "classic",
+              "tokens": "0.1560459",
+              "dollars": "0.08"
+            }
+          ],
+          "bids": [
+            {
+              "by": "GBWYEZRTMJ4H7NTCGWNBW5YECIQR6JFYY34OYEZE7TQXDCP7S2IYYK3V",
+              "dollars": "11.17",
+              "dollarsPerToken": "0.446000"
+            },
+            {
+              "by": "GBE6PUUPWELXW4EZVBIHL6YIVYZ777ERNDQPTDVSOD3SQ72RMWT2PIIU",
+              "dollars": "0.12",
+              "dollarsPerToken": "0.413271"
+            },
+            {
+              "by": "GAODAOOQGPAEIFFYSKOAUEI3IW6SZIMOV6DWWG5IJF7JCEPAM6725ZB2",
+              "dollars": "31.30",
+              "dollarsPerToken": "0.413271"
+            },
+            {
+              "by": "GBWYEZRTMJ4H7NTCGWNBW5YECIQR6JFYY34OYEZE7TQXDCP7S2IYYK3V",
+              "dollars": "2.97",
+              "dollarsPerToken": "0.400000"
+            },
+            {
+              "by": "GBWYEZRTMJ4H7NTCGWNBW5YECIQR6JFYY34OYEZE7TQXDCP7S2IYYK3V",
+              "dollars": "1.12",
+              "dollarsPerToken": "0.400000"
+            },
+            {
+              "by": "GBWYEZRTMJ4H7NTCGWNBW5YECIQR6JFYY34OYEZE7TQXDCP7S2IYYK3V",
+              "dollars": "21.55",
+              "dollarsPerToken": "0.400000"
+            },
+            {
+              "by": "GC72QN3NG64OXFUU6XMVMCSRFT3CCGJ6NUIUIEK7T346VSD336OHQWHY",
+              "dollars": "0.12",
+              "dollarsPerToken": "0.366040"
+            },
+            {
+              "by": "GBWYEZRTMJ4H7NTCGWNBW5YECIQR6JFYY34OYEZE7TQXDCP7S2IYYK3V",
+              "dollars": "25.92",
+              "dollarsPerToken": "0.300000"
+            },
+            {
+              "by": "GBWYEZRTMJ4H7NTCGWNBW5YECIQR6JFYY34OYEZE7TQXDCP7S2IYYK3V",
+              "dollars": "3.00",
+              "dollarsPerToken": "0.300000"
+            },
+            {
+              "by": "GBWYEZRTMJ4H7NTCGWNBW5YECIQR6JFYY34OYEZE7TQXDCP7S2IYYK3V",
+              "dollars": "2.36",
+              "dollarsPerToken": "0.236155"
+            },
+            {
+              "by": "GAGWK5L2LNSXHWTYADWB2TBNUF4DETRH2PZ6EYZ2SV35LQ47AJ3VYAXZ",
+              "dollars": "2.68",
+              "dollarsPerToken": "0.118195"
+            },
+            {
+              "by": "GCRYEJFLELHG4DFXVO5NG43U3T7DHTA7DDFJIUTK3J6JUMNRS2VE4FHK",
+              "dollars": "0.59",
+              "dollarsPerToken": "0.118077"
+            },
+            {
+              "by": "GBURAIECQVQPK5VTFQYUDH4CU3BVDUHZUPIEALDXAZW2WEW3EDF6VGGP",
+              "dollars": "5.90",
+              "dollarsPerToken": "0.118077"
+            },
+            {
+              "by": "GAGWK5L2LNSXHWTYADWB2TBNUF4DETRH2PZ6EYZ2SV35LQ47AJ3VYAXZ",
+              "dollars": "2.68",
+              "dollarsPerToken": "0.0633479"
+            },
+            {
+              "by": "GDFKYE6EPK2F52KW6K3GVKSRGPN7QNSWMQTJMNUH42SZNISYGTMMGURO",
+              "dollars": "1.34",
+              "dollarsPerToken": "0.0633479"
+            },
+            {
+              "by": "GDD2XGAEHP77NGE6434DHH7MGGZH4CRFWY3NRZXBRUQJALUPFPBXU3WF",
+              "dollars": "18.95",
+              "dollarsPerToken": "0.0631643"
+            },
+            {
+              "by": "GCOH3K5VUGDQTDER5U4SMTL3JRQEUFDM4ZGFJZMO6LWVMHFBIG43EILU",
+              "dollars": "0.63",
+              "dollarsPerToken": "0.0626400"
+            },
+            {
+              "by": "GCOH3K5VUGDQTDER5U4SMTL3JRQEUFDM4ZGFJZMO6LWVMHFBIG43EILU",
+              "dollars": "3.76",
+              "dollarsPerToken": "0.0625928"
+            },
+            {
+              "by": "GBWYEZRTMJ4H7NTCGWNBW5YECIQR6JFYY34OYEZE7TQXDCP7S2IYYK3V",
+              "dollars": "0.35",
+              "dollarsPerToken": "0.0625810"
+            },
+            {
+              "by": "GCOH3K5VUGDQTDER5U4SMTL3JRQEUFDM4ZGFJZMO6LWVMHFBIG43EILU",
+              "dollars": "3.00",
+              "dollarsPerToken": "0.0624661"
+            },
+            {
+              "by": "GDWZW6JDYHHUDPRSOK6EF3LK4MMF6ECHAAWDOOYXK5LWER5EWTHQWBTK",
+              "dollars": "0.46",
+              "dollarsPerToken": "0.0624627"
+            },
+            {
+              "by": "GCNXC6SQ7XFFFPMNU3LQCOFSZNWVCAHNB7C47SVHFECLFODQRKHV5B53",
+              "dollars": "1.87",
+              "dollarsPerToken": "0.0624607"
+            },
+            {
+              "by": "GBWYEZRTMJ4H7NTCGWNBW5YECIQR6JFYY34OYEZE7TQXDCP7S2IYYK3V",
+              "dollars": "0.41",
+              "dollarsPerToken": "0.0590387"
+            },
+            {
+              "by": "GCNXC6SQ7XFFFPMNU3LQCOFSZNWVCAHNB7C47SVHFECLFODQRKHV5B53",
+              "dollars": "1.77",
+              "dollarsPerToken": "0.0590266"
+            },
+            {
+              "by": "GAGWK5L2LNSXHWTYADWB2TBNUF4DETRH2PZ6EYZ2SV35LQ47AJ3VYAXZ",
+              "dollars": "5.35",
+              "dollarsPerToken": "0.0356776"
+            },
+            {
+              "by": "GDD2XGAEHP77NGE6434DHH7MGGZH4CRFWY3NRZXBRUQJALUPFPBXU3WF",
+              "dollars": "17.84",
+              "dollarsPerToken": "0.0356776"
+            },
+            {
+              "by": "GABIEHAY4QLUQT5TXTKDHH3HAWE25R5RCKY4Q4KMVUNEMA5DIVRFDY4I",
+              "dollars": "21.26",
+              "dollarsPerToken": "0.0354345"
+            },
+            {
+              "by": "GCHLUHYUYKUUX2JSKL3TFX37BA3FWMP2CJLTAUYGLXIRW4NJ2KCJLPDG",
+              "dollars": "0.68",
+              "dollarsPerToken": "0.0342462"
+            },
+            {
+              "by": "GBBE2CL5TCFMD45APMBBB4ECTKMQL4RZOSEGLBNDHWY6UU2RSUOHFHEG",
+              "dollars": "0.31",
+              "dollarsPerToken": "0.0342449"
+            },
+            {
+              "by": "GAVDLLIZ4RAZJBUBIOPI5PNUGHSV4YFJTYBREPL3M7CLXWKLT7ASBDMR",
+              "dollars": "4.11",
+              "dollarsPerToken": "0.0342437"
+            },
+            {
+              "by": "GAKHAELDMPUA6PKSBCDJJHPBBPLTX3GR4IT5PHFIQLSN5QA2YTICKGRT",
+              "dollars": "13.70",
+              "dollarsPerToken": "0.0342424"
+            },
+            {
+              "by": "GAVDLLIZ4RAZJBUBIOPI5PNUGHSV4YFJTYBREPL3M7CLXWKLT7ASBDMR",
+              "dollars": "11.34",
+              "dollarsPerToken": "0.0283384"
+            },
+            {
+              "by": "GAVDLLIZ4RAZJBUBIOPI5PNUGHSV4YFJTYBREPL3M7CLXWKLT7ASBDMR",
+              "dollars": "13.58",
+              "dollarsPerToken": "0.0271578"
+            },
+            {
+              "by": "GBWYEZRTMJ4H7NTCGWNBW5YECIQR6JFYY34OYEZE7TQXDCP7S2IYYK3V",
+              "dollars": "0.24",
+              "dollarsPerToken": "0.0230170"
+            },
+            {
+              "by": "GBWYEZRTMJ4H7NTCGWNBW5YECIQR6JFYY34OYEZE7TQXDCP7S2IYYK3V",
+              "dollars": "0.12",
+              "dollarsPerToken": "0.0207153"
+            },
+            {
+              "by": "GCMADGSSOMRMPQV64B3TPSS46LZCTBA2CZBUZYEEREBEXCHOL6SVDP7Q",
+              "dollars": "1.19",
+              "dollarsPerToken": "0.0141699"
+            },
+            {
+              "by": "GCM745T3ZNSSL7QWOSW6ERWYBBPB3YE7GIN5JZAMXLJUCAYPZXCXJUR3",
+              "dollars": "7.08",
+              "dollarsPerToken": "0.0141693"
+            },
+            {
+              "by": "GCT3UVMI2F53VFHZZYH6IQ7CHOTRJYPDZ7Y3IYJPQTYHU3NHZPPPPXDX",
+              "dollars": "1.48",
+              "dollarsPerToken": "0.0118077"
+            },
+            {
+              "by": "GCOH3K5VUGDQTDER5U4SMTL3JRQEUFDM4ZGFJZMO6LWVMHFBIG43EILU",
+              "dollars": "2.83",
+              "dollarsPerToken": "0.00944619"
+            },
+            {
+              "by": "GDFE3P6RSJTHZL6RUJJNFNCBX74YQFKU3NS4LNYJME65BCUEIRNYSFZW",
+              "dollars": "16.60",
+              "dollarsPerToken": "0.00664043"
+            },
+            {
+              "by": "GCHLUHYUYKUUX2JSKL3TFX37BA3FWMP2CJLTAUYGLXIRW4NJ2KCJLPDG",
+              "dollars": "0.19",
+              "dollarsPerToken": "0.00485380"
+            },
+            {
+              "by": "GAVDLLIZ4RAZJBUBIOPI5PNUGHSV4YFJTYBREPL3M7CLXWKLT7ASBDMR",
+              "dollars": "3.39",
+              "dollarsPerToken": "0.00484944"
+            },
+            {
+              "by": "GDM4FIIG4O2SPCZ4FCPLJE4O5UJ2BBIYZSNUZ3HAZGMNTM5BUUR3X7TA",
+              "dollars": "58.18",
+              "dollarsPerToken": "0.00473030"
+            },
+            {
+              "by": "GDFE3P6RSJTHZL6RUJJNFNCBX74YQFKU3NS4LNYJME65BCUEIRNYSFZW",
+              "dollars": "22.85",
+              "dollarsPerToken": "0.00456912"
+            },
+            {
+              "by": "GBBPAISOKUDHKMOLA2PN3EG7ICWHTH7F2UOW2IKCRHQXHPWIFCEVNHC7",
+              "dollars": "21.30",
+              "dollarsPerToken": "0.00354917"
+            },
+            {
+              "by": "GDL2E3E7OPMT6XZFNCKZ2TP2FLDXOCZ4EJ5GFBMYWNLSW2JPCSRC7DBK",
+              "dollars": "0.44",
+              "dollarsPerToken": "0.00236276"
+            },
+            {
+              "by": "GCBWT3CHH5VGZBXUGUOXCPETVFNUKZCZ3447ZLEGOCUNDODP5NN65DRW",
+              "dollars": "11.65",
+              "dollarsPerToken": "0.00236155"
+            },
+            {
+              "by": "GDD2XGAEHP77NGE6434DHH7MGGZH4CRFWY3NRZXBRUQJALUPFPBXU3WF",
+              "dollars": "13.98",
+              "dollarsPerToken": "0.00174754"
+            },
+            {
+              "by": "GCM745T3ZNSSL7QWOSW6ERWYBBPB3YE7GIN5JZAMXLJUCAYPZXCXJUR3",
+              "dollars": "2.36",
+              "dollarsPerToken": "0.00120439"
+            },
+            {
+              "by": "GAAR35XU2VAMLU7MUYBWDJJW2IDC3LDVVRVMCETAGKRHILXBNH5EES2R",
+              "dollars": "1.54",
+              "dollarsPerToken": "0.00106376"
+            },
+            {
+              "by": "GCARQWYGOEQPJ3LLLTAYZZ4VRYT4CKSQ2DEEVJOAEFUPJLULV2M2N46N",
+              "dollars": "1.18",
+              "dollarsPerToken": "0.000708464"
+            },
+            {
+              "by": "GDFE3P6RSJTHZL6RUJJNFNCBX74YQFKU3NS4LNYJME65BCUEIRNYSFZW",
+              "dollars": "16.86",
+              "dollarsPerToken": "0.000281024"
+            },
+            {
+              "by": "GDL2E3E7OPMT6XZFNCKZ2TP2FLDXOCZ4EJ5GFBMYWNLSW2JPCSRC7DBK",
+              "dollars": "0.25",
+              "dollarsPerToken": "0.000249143"
+            },
+            {
+              "by": "GAOIUOS2FWF7M54Z67G4GLOYCUHNV4KXQ6MCBTZFYSQEMRXD46PLFQE5",
+              "dollars": "0.12",
+              "dollarsPerToken": "0.000118077"
+            },
+            {
+              "by": "GDFKYE6EPK2F52KW6K3GVKSRGPN7QNSWMQTJMNUH42SZNISYGTMMGURO",
+              "dollars": "0.19",
+              "dollarsPerToken": "0.000110981"
+            },
+            {
+              "by": "GAVDLLIZ4RAZJBUBIOPI5PNUGHSV4YFJTYBREPL3M7CLXWKLT7ASBDMR",
+              "dollars": "0.67",
+              "dollarsPerToken": "0.000110839"
+            },
+            {
+              "by": "GCOH3K5VUGDQTDER5U4SMTL3JRQEUFDM4ZGFJZMO6LWVMHFBIG43EILU",
+              "dollars": "4.90",
+              "dollarsPerToken": "0.0000815914"
+            },
+            {
+              "by": "GCARQWYGOEQPJ3LLLTAYZZ4VRYT4CKSQ2DEEVJOAEFUPJLULV2M2N46N",
+              "dollars": "1.18",
+              "dollarsPerToken": "0.0000708464"
+            },
+            {
+              "by": "GCARQWYGOEQPJ3LLLTAYZZ4VRYT4CKSQ2DEEVJOAEFUPJLULV2M2N46N",
+              "dollars": "1.18",
+              "dollarsPerToken": "0.00000708464"
+            },
+            {
+              "by": "GCARQWYGOEQPJ3LLLTAYZZ4VRYT4CKSQ2DEEVJOAEFUPJLULV2M2N46N",
+              "dollars": "1.18",
+              "dollarsPerToken": "7.08464e-7"
+            },
+            {
+              "by": "GBEA2B5L54J23SW75P233HSRU5SOKE72AQBGG7XMQNT3K7NI4XDTI4XA",
+              "dollars": "1.18",
+              "dollarsPerToken": "5.90387e-7"
+            },
+            {
+              "by": "GADQ5BZMEOPAXNUV7TXP36MTI4OGAKZUVNM25RFTBMWHIKIRGJESC4ZI",
+              "dollars": "0.12",
+              "dollarsPerToken": "1.18077e-7"
+            },
+            {
+              "by": "GAGWK5L2LNSXHWTYADWB2TBNUF4DETRH2PZ6EYZ2SV35LQ47AJ3VYAXZ",
+              "dollars": "0.59",
+              "dollarsPerToken": "1.18077e-8"
+            },
+            {
+              "by": "GCWDJGLHL67FKIGXNNZ3IMB257HUFHGHLTUSTOECOWOXHQOVWIV6EA35",
+              "dollars": "0.00",
+              "dollarsPerToken": "1.18077e-8"
+            },
+            {
+              "by": "GBDQEMCWLBQUND3JEQYDRCYOXNPOZ7G6CPEYV33CQ6LS6KUH2HI4JADP",
+              "dollars": "1.18",
+              "dollarsPerToken": "1.18077e-8"
+            },
+            {
+              "by": "GBXU2M2LZ5XEBOZDABKSKMNPPYQOBZCMG4FYDMYUASP6OPPTIPJFCL24",
+              "dollars": "0.12",
+              "dollarsPerToken": "1.18077e-8"
+            },
+            {
+              "by": "GC2NPKFDU6UHLKQTX6KA2ZB3SJZFSYXSFTB6CITMLGCJTCTNVKUJMONL",
+              "dollars": "0.12",
+              "dollarsPerToken": "1.18077e-8"
+            },
+            {
+              "by": "GC2NPKFDU6UHLKQTX6KA2ZB3SJZFSYXSFTB6CITMLGCJTCTNVKUJMONL",
+              "dollars": "0.12",
+              "dollarsPerToken": "1.18077e-8"
+            },
+            {
+              "by": "GAGWK5L2LNSXHWTYADWB2TBNUF4DETRH2PZ6EYZ2SV35LQ47AJ3VYAXZ",
+              "dollars": "0.59",
+              "dollarsPerToken": "5.90387e-11"
+            },
+            {
+              "by": "GBEA2B5L54J23SW75P233HSRU5SOKE72AQBGG7XMQNT3K7NI4XDTI4XA",
+              "dollars": "2.36",
+              "dollarsPerToken": "5.90387e-11"
+            },
+            {
+              "by": "GDMVWM6HIGUUSBTXSVSXBCZF4YYTD2ABE3KUSBU6OWIQWXLFUNLDU7MV",
+              "dollars": "0.00",
+              "dollarsPerToken": "5.49840e-11"
+            },
+            {
+              "by": "GDMVWM6HIGUUSBTXSVSXBCZF4YYTD2ABE3KUSBU6OWIQWXLFUNLDU7MV",
+              "dollars": "0.00",
+              "dollarsPerToken": "5.49840e-11"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "code": "USDM1",
+      "name": "Marshall Islands sovereign bond",
+      "issuedBy": "Marshall Islands",
+      "issuer": "GDM5QWWXCMDTQMZAKMYTCI52LA7FWBHAZMU5NJLMIFHDJISJRP2ZWPKC",
+      "contract": "CAC743NYRBMS76L2DCPAXZTOEF6EJPKPVEC5OX2SXY7HOWNXISSLUE2C",
+      "confirmedBy": "https://usdm1.com/.well-known/stellar.toml",
+      "holders": {
+        "accounts": 25,
+        "contracts": 603,
+        "pools": 2,
+        "archived": 417
+      },
+      "notMeasured": null,
+      "tokens": "1085032.7153108",
+      "price": null,
+      "value": null,
+      "redemption": {
+        "kind": "open",
+        "date": null,
+        "text": "Redeemed at par on request, no date given",
+        "source": "https://usdm1.com"
+      },
+      "market": {
+        "result": "yes",
+        "dollarsInBids": "96.63",
+        "dollarsInPools": "999641.81",
+        "bids": 5,
+        "anyPriceCounts": true,
+        "evidence": {
+          "pools": [
+            {
+              "address": "CCJ3XJR5VODGJHH6BQHRUVOA3FWMQRQOPLUZNKLSKFKYELZF767P2DOR",
+              "kind": "contract",
+              "tokens": "995216.8927905",
+              "dollars": "999640.57"
+            },
+            {
+              "address": "f8a8a09560e4cd140e0cadf78d6953b42439751713dcc69262cfea10f3902246",
+              "kind": "classic",
+              "tokens": "1.2130666",
+              "dollars": "1.23"
+            }
+          ],
+          "bids": [
+            {
+              "by": "GAUUNG3AOJOEGHVKCT2RY6MJNSUXANY22R76Z742AXK4CKLXENYT2XW3",
+              "dollars": "94.62",
+              "dollarsPerToken": "0.900000"
+            },
+            {
+              "by": "GDXZVBDHILJBFF6RIMCIPWZZGEZ2QIXMFH2YTGHUAYJM5YZP53ETC7QM",
+              "dollars": "0.35",
+              "dollarsPerToken": "0.00000118077"
+            },
+            {
+              "by": "GDXVMNLNFIEI725DNK6U7FZFZLY4TZIYHM7XY2XK3MCO3XHCIFREVADU",
+              "dollars": "1.18",
+              "dollarsPerToken": "0.00000118077"
+            },
+            {
+              "by": "GDXZVBDHILJBFF6RIMCIPWZZGEZ2QIXMFH2YTGHUAYJM5YZP53ETC7QM",
+              "dollars": "0.35",
+              "dollarsPerToken": "1.18077e-8"
+            },
+            {
+              "by": "GBQ6OPMCJ5RPGM5YTKBOHYQXDTGMFXILQTDYVGXHDNMO4D5PO5GLE77G",
+              "dollars": "0.12",
+              "dollarsPerToken": "1.18077e-8"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

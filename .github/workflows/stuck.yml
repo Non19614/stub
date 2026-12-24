@@ -1,0 +1,50 @@
+# Counts who holds each fund and bond token on Stellar mainnet, from the public
+# history archive. Started by hand only. It reads, and saves one file to download.
+# It has no secrets, cannot write to the repository, and does not commit.
+name: Stuck on Stellar
+
+on:
+  workflow_dispatch:
+    inputs:
+      ledger:
+        description: "Count this ledger again and compare it with the website. Empty: measure a new one."
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20.20.2
+
+      - run: npm ci
+
+      - name: Tests of the counting rules
+        run: npm run test:unit
+
+      - name: Count
+        run: set -o pipefail; npm run -s stuck -- ${LEDGER:+--ledger "$LEDGER"} 2>&1 | tee stuck.log
+        shell: bash
+        env:
+          LEDGER: ${{ inputs.ledger }}
+          NODE_OPTIONS: --max-old-space-size=6144
+
+      - name: Save the results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: stuck-on-stellar
+          path: |
+            results/stuck-*.json
+            stuck.log
+          if-no-files-found: error

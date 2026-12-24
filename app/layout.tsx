@@ -25,6 +25,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           </Link>
           <nav aria-label="Main">
             <Link href="/">Sell</Link>
+            <Link href="/stuck">Who is stuck</Link>
             <Link href="/break">Try to break it</Link>
           </nav>
           <span className="label">Testnet demo. Test money only.</span>
