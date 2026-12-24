@@ -1,0 +1,19 @@
+[workspace]
+members = ["sale", "fund"]
+resolver = "2"
+
+[workspace.dependencies]
+soroban-sdk = "30.1.0"
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+panic = "abort"
+lto = true
+codegen-units = 1
+strip = "symbols"
+
+# Reproducible, smaller test builds
+[profile.release-with-logs]
+inherits = "release"
+debug-assertions = true

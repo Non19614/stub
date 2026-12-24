@@ -1,0 +1,8 @@
+target/
+node_modules/
+.env*
+test_snapshots/
+.next/
+next-env.d.ts
+.vercel/
+.DS_Store

@@ -1,0 +1,15 @@
+[package]
+name = "sale"
+version = "0.1.0"
+edition = "2021"
+description = "Stub: get cash today for locked fund shares, and keep a share of what pays later. Testnet demo."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+fund = { path = "../fund", features = ["testutils"] }
