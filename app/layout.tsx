@@ -1,0 +1,36 @@
+import type { Metadata, Viewport } from "next";
+import { Archivo, Spline_Sans_Mono } from "next/font/google";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import "../docs/design/tokens.css";
+import "./globals.css";
+
+// Downloaded when the site is built and served from it, never from Google.
+const text = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--archivo" });
+const number = Spline_Sans_Mono({ subsets: ["latin"], variable: "--spline" });
+
+export const metadata: Metadata = {
+  title: "Stub: cash today, and a share of what your fund pays later",
+  description: "Testnet demo. Sell locked fund shares for cash now and keep a stub.",
+};
+export const viewport: Viewport = { themeColor: "#eef2f6" };
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={`${text.variable} ${number.variable}`}>
+      <body>
+        <header>
+          <Link href="/" className="brand">
+            Stub
+          </Link>
+          <nav aria-label="Main">
+            <Link href="/">Sell</Link>
+            <Link href="/break">Try to break it</Link>
+          </nav>
+          <span className="label">Testnet demo. Test money only.</span>
+        </header>
+        <main>{children}</main>
+      </body>
+    </html>
+  );
+}

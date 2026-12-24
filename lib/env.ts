@@ -12,7 +12,8 @@ import {
   withdrawCall,
   type Terms,
 } from "./calls";
-import { CASH_CODE, SHARE_CODE, deployContracts, deployWasm, type Deployment } from "./deploy";
+import { CASH_CODE, SHARE_CODE } from "./demo";
+import { deployContracts, deployWasm, type Deployment } from "./deploy";
 import {
   Asset,
   Keypair,

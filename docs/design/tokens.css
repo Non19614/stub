@@ -1,0 +1,68 @@
+/* Stub design tokens, direction A (Ticket). The app imports this file. */
+:root {
+  --page: #eef2f6;
+  --surface: #ffffff;
+  --stub: #dce6ff;
+  --ink: #10203a;
+  --muted: #51607a;
+  --line: #cbd5e1;
+  --field-line: #76859c;
+  --tear: #8ca3d9;
+  --maybe: #51607a;
+  --accent: #1f4fd8;
+  --accent-press: #173daa;
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --danger-surface: #fdecea;
+
+  --font-text: var(--archivo), system-ui, sans-serif;
+  --font-number: var(--spline), ui-monospace, monospace;
+  --title-width: 112%;
+
+  --size-title: 56px;
+  --size-amount: 72px;
+  --size-ending: 40px;
+  --size-section: 24px;
+  --size-lead: 20px;
+  --size-text: 16px;
+  --size-label: 15px;
+  --line-title: 1.05;
+  --line-text: 1.45;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --content: 1120px;
+  --control: 52px;
+
+  --corner-ticket: 14px;
+  --notch: 20px;
+  --hole: 5px;
+  --hole-gap: 18px;
+  --corner-control: 8px;
+  --shadow-ticket: 0 2px 3px rgb(16 32 58 / 13%);
+  --focus: 3px solid var(--accent);
+  --focus-gap: 2px;
+
+  --quick: 150ms;
+  --tear-time: 400ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+@media (max-width: 600px) {
+  :root {
+    --size-title: 38px;
+    --size-amount: 60px;
+    --size-lead: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --quick: 0ms;
+    --tear-time: 0ms;
+  }
+}

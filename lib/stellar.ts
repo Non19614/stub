@@ -8,10 +8,10 @@ import {
   Contract,
   Keypair,
   Networks,
+  StrKey,
   Operation,
   Transaction,
   TransactionBuilder,
-  authorizeEntry,
   nativeToScVal,
   scValToNative,
   rpc,
@@ -20,7 +20,8 @@ import {
 
 export const NETWORK = Networks.TESTNET;
 export const RPC_URL = "https://soroban-testnet.stellar.org";
-export const server = new rpc.Server(RPC_URL);
+/** A dropped connection must end, not wait for ever. */
+export const server = new rpc.Server(RPC_URL, { timeout: 12_000 });
 /** Fee offered on top of the resource fee, in stroops of test XLM. */
 const FEE = "2000000";
 /** A well-formed account that is never used, for read-only simulations. */
@@ -29,6 +30,22 @@ const NOBODY = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 export const txLink = (hash: string): string =>
   `https://stellar.expert/explorer/testnet/tx/${hash}`;
+
+/** Try again when the network drops, never when the testnet gives an answer. */
+async function patient<T>(ask: () => Promise<T>): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await ask();
+    } catch (e) {
+      const text = e instanceof Error ? `${e.name} ${e.message}` : String(e);
+      const dropped =
+        /fetch|network|timed? ?out|abort|socket|ECONN|ENOTFOUND|EAI_AGAIN|terminated|load failed|status(?: code)? (?:429|5\d\d)/i;
+      if (i >= 3 || !dropped.test(text)) throw e;
+      await sleep(500 * (i + 1));
+    }
+  }
+}
+export const getAccount = (pub: string): Promise<Account> => patient(() => server.getAccount(pub));
 
 export type Op = xdr.Operation;
 
@@ -57,21 +74,35 @@ export async function friendbot(): Promise<Keypair> {
   return kp;
 }
 
-export async function accountExists(pub: string): Promise<boolean> {
-  try {
-    await server.getAccount(pub);
-    return true;
-  } catch {
-    return false;
+/** The accounts that exist, with their XLM. Up to 200 in one request. */
+export async function accountsOf(pubs: string[]): Promise<Map<string, { xlm: number }>> {
+  const keys = pubs.map((p) =>
+    xdr.LedgerKey.account(
+      new xdr.LedgerKeyAccount({ accountId: Keypair.fromPublicKey(p).xdrPublicKey() }),
+    ),
+  );
+  const names = new Map(keys.map((k, i) => [k.toXDR("base64"), pubs[i]!]));
+  const { entries } = await patient(() => server.getLedgerEntries(...keys));
+  const found = new Map<string, { xlm: number }>();
+  for (const e of entries) {
+    const pub = names.get(e.key.toXDR("base64"));
+    if (pub && e.val.type === "account") {
+      found.set(pub, { xlm: Number(e.val.account.balance) / 1e7 });
+    }
   }
+  return found;
 }
+export const accountExists = async (pub: string): Promise<boolean> =>
+  (await accountsOf([pub])).has(pub);
 
-export function callOp(c: Call, auth?: xdr.SorobanAuthorizationEntry[]): Op {
+/** `actor` authorises the call when it is not the account sending the transaction. */
+export function callOp(c: Call, auth?: xdr.SorobanAuthorizationEntry[], actor?: string): Op {
   return Operation.invokeContractFunction({
     contract: c.contract,
     function: c.fn,
     args: c.args,
     ...(auth ? { auth } : {}),
+    ...(actor ? { source: actor } : {}),
   });
 }
 
@@ -95,6 +126,11 @@ export interface RealResult {
   at: number;
 }
 
+async function numberUsed(tx: Transaction): Promise<boolean> {
+  const now = await getAccount(tx.source).catch(() => null);
+  return now !== null && BigInt(now.sequenceNumber()) >= BigInt(tx.sequence);
+}
+
 /** Submit a signed transaction and wait for the ledger's verdict. */
 export async function submit(tx: Transaction): Promise<RealResult> {
   const no = (hash: string, reason: string, at = 0): RealResult => ({
@@ -105,17 +141,18 @@ export async function submit(tx: Transaction): Promise<RealResult> {
     value: undefined,
     at,
   });
-  let sent = await server.sendTransaction(tx);
+  // Sending the same transaction twice is safe: the second is a duplicate.
+  let sent = await patient(() => server.sendTransaction(tx));
   for (let i = 0; i < 5 && sent.status === "TRY_AGAIN_LATER"; i++) {
     await sleep(2000);
-    sent = await server.sendTransaction(tx);
+    sent = await patient(() => server.sendTransaction(tx));
   }
   if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") {
     // Refused at the door: it has a hash, but it is not on the ledger.
     return no("", `${sent.status}: ${json(sent.errorResult)}`);
   }
   for (let i = 0; i < 170; i++) {
-    const got = await server.getTransaction(sent.hash);
+    const got = await patient(() => server.getTransaction(sent.hash));
     if (got.status === "SUCCESS") {
       return {
         ok: true,
@@ -130,6 +167,11 @@ export async function submit(tx: Transaction): Promise<RealResult> {
       const why = `${json(got.resultXdr)} | ${json(got.diagnosticEventsXdr)}`;
       return no(sent.hash, why, Number(got.createdAt));
     }
+    // Lost: another transaction from the same account used this number first.
+    if (i % 5 === 4 && got.status === "NOT_FOUND" && (await numberUsed(tx))) {
+      const last = await patient(() => server.getTransaction(sent.hash));
+      if (last.status === "NOT_FOUND") return no("", "replaced by another transaction");
+    }
     await sleep(700);
   }
   return no("", `no verdict for ${sent.hash} in time`);
@@ -142,41 +184,72 @@ export async function send(
   opts: { signers?: Keypair[]; soroban?: boolean } = {},
 ): Promise<RealResult> {
   const { signers = [source], soroban = true } = opts;
-  let tx = buildTx(await server.getAccount(source.publicKey()), ops);
-  if (soroban) tx = (await server.prepareTransaction(tx)) as Transaction;
+  let tx = buildTx(await getAccount(source.publicKey()), ops);
+  if (soroban) tx = (await patient(() => server.prepareTransaction(tx))) as Transaction;
   for (const s of signers) tx.sign(s);
   const r = await submit(tx);
   if (!r.ok) throw new Error(`transaction ${r.hash} failed: ${r.reason}`);
   return r;
 }
 
+/**
+ * List a sale when others may be listing in the same moment. A transaction may
+ * only touch storage it named beforehand, and the sale number is not known until
+ * it runs, so this names the next few sale numbers as well.
+ */
+export async function sendList(source: Keypair, c: Call, spare = 15): Promise<RealResult> {
+  const r = await tryList(source, c, spare);
+  // Refused on the ledger means nothing moved, so it is safe to list again.
+  const last = r.ok || !r.hash ? r : await tryList(source, c, spare);
+  if (!last.ok) throw new Error(`transaction ${last.hash} failed: ${last.reason}`);
+  return last;
+}
+
+async function tryList(source: Keypair, c: Call, spare: number): Promise<RealResult> {
+  const [account, sim] = await Promise.all([
+    getAccount(source.publicKey()),
+    simulate(source.publicKey(), c),
+  ]);
+  const next = Number(scValToNative(sim.result!.retval));
+  const slots = Array.from({ length: spare }, (_, i) =>
+    xdr.LedgerKey.contractData(
+      new xdr.LedgerKeyContractData({
+        contract: new Address(c.contract).toScAddress(),
+        key: xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Sale"), u32(next + 1 + i)]),
+        durability: xdr.ContractDataDurability.persistent,
+      }),
+    ),
+  );
+  sim.transactionData.appendFootprint([], slots);
+  // Loading them costs a little more than the simulation measured, and a named
+  // sale that lands first is counted again in full (836 bytes and 169,000 instructions on testnet).
+  const used = sim.transactionData.build().resources;
+  const more = (n: number): number => Math.ceil(Number(n) * 1.5);
+  sim.transactionData.setResources(
+    more(used.instructions) + spare * 200_000,
+    more(used.diskReadBytes),
+    more(used.writeBytes) + spare * 1000,
+  );
+  // Every named slot adds to the fee; what is not used is mostly refunded.
+  const fee = (BigInt(sim.minResourceFee) * 6n).toString();
+  sim.transactionData.setResourceFee(fee);
+  sim.minResourceFee = fee;
+  const tx = rpc.assembleTransaction(buildTx(account, callOp(c)), sim).build();
+  tx.sign(source);
+  return submit(tx);
+}
+
 export const sendCall = (source: Keypair, c: Call): Promise<RealResult> =>
   send(source, callOp(c));
-
-/**
- * Like `sendCall`, but `authorizer` signs the contract call while `source` pays
- * and supplies the sequence number. The authorizer's own account sequence is
- * never touched, so many of these can run at once without clashing.
- */
-export async function sendAuthorizedBy(
-  source: Keypair,
-  authorizer: Keypair,
-  c: Call,
-): Promise<RealResult> {
-  const sim = await simulate(source.publicKey(), c);
-  const until = (await server.getLatestLedger()).sequence + 60;
-  const auth = await Promise.all(
-    (sim.result?.auth ?? []).map((a) => authorizeEntry(a, authorizer, until, NETWORK)),
-  );
-  return send(source, callOp(c, auth));
-}
 
 /** Simulate a call that must succeed as things stand now. */
 export async function simulate(
   source: string,
   c: Call,
 ): Promise<rpc.Api.SimulateTransactionSuccessResponse> {
-  const sim = await server.simulateTransaction(buildTx(new Account(source, "0"), callOp(c)));
+  const sim = await patient(() =>
+    server.simulateTransaction(buildTx(new Account(source, "0"), callOp(c))),
+  );
   if (!rpc.Api.isSimulationSuccess(sim)) {
     throw new Error("error" in sim ? sim.error : "simulation failed");
   }
@@ -209,7 +282,17 @@ export async function forceTx(
       subInvocations: like.result?.auth[0]?.rootInvocation.subInvocations ?? [],
     }),
   });
-  const raw = buildTx(await server.getAccount(source.publicKey()), callOp(c, [signedCall]));
+  // `like` is only similar, so leave room for the call to reach its refusal.
+  const used = like.transactionData.build().resources;
+  like.transactionData.setResources(
+    Number(used.instructions) * 3 + 2_000_000,
+    Number(used.diskReadBytes) * 3,
+    Number(used.writeBytes) * 3,
+  );
+  const fee = (BigInt(like.minResourceFee) * 4n).toString();
+  like.transactionData.setResourceFee(fee);
+  like.minResourceFee = fee;
+  const raw = buildTx(await getAccount(source.publicKey()), callOp(c, [signedCall]));
   const tx = rpc.assembleTransaction(raw, like).build();
   tx.sign(source);
   return submit(tx);
@@ -254,6 +337,7 @@ export {
   Contract,
   Keypair,
   Operation,
+  StrKey,
   Transaction,
   TransactionBuilder,
   nativeToScVal,

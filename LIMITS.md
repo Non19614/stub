@@ -14,6 +14,41 @@ every milestone by attacking our own work.
 - If the fund never pays above the buyer's protected amount, the stub is worth
   nothing. That is the honest downside, not a bug.
 
+## The demo page
+
+- **The visitor limit is per network address.** One address can make 20 new test
+  wallets a day, and each wallet gets 40 server steps, about 8 sales. Clearing browser data does not
+  reset it: every new wallet uses up a testnet account that can only be created
+  once, so the ledger does the counting. People who share one address (an office,
+  a conference) share the 20. Someone with many addresses can still get past it.
+  The address comes from a header that Vercel sets itself. On a host that lets
+  visitors set it, this limit would not hold.
+- **Every request to our server is signed by the visitor's wallet**, for one step,
+  sale and percent, and runs out after 60 seconds. Within that time,
+  somebody who got hold of the whole request could send it again: hand the same
+  wallet another 100 test shares, or open or shut the test fund for that sale
+  again. A bid or a cash-out does nothing the second time. It cannot change the
+  step, sale, percent or wallet.
+- **The automatic interest check is not constant.** Our server restarts the
+  buyer's interest after a fund shuts, but only once a day and while somebody has
+  a sale page open. Anyone can press "Restart interest" sooner.
+- **Test accounts are refilled by our server** after a sale is cashed out, and once
+  a day. If the testnet faucet is down for long, new sales will stop.
+- **The test wallet's key is kept in the visitor's browser storage.** That is fine
+  for test money and wrong for real money. Passkeys replace it in M4.
+- **The seller waits for our server.** Our server holds the issuer's, test fund's and
+  test buyers' keys. If it stops, a demo sale waits; it can do nothing with the
+  visitor's own wallet.
+- **Many people listing in the same few seconds.** A listing names the next 16
+  sale numbers in advance, and is tried twice. Six at once was tested; more than
+  that was not. Anyone calling `list` without this can be refused when somebody
+  else lists first, because the contract numbers sales one after another. No
+  shares move when that happens.
+- **Known package warning.** `npm audit` reports `axios`, which
+  `@stellar/stellar-sdk` 17.5.0 installs for its separate `/axios` version. We
+  import the standard version. The only offered fix is an older major version of
+  the SDK, so it is not applied.
+
 ## After the second review (3 problems fixed)
 
 Each was written as a failing test first (names start `r1`, `r2`, `r3`, `r4`).

@@ -5,26 +5,58 @@
 // Run: npm run contracts:build && npm run deploy   (add -- --force to replace)
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { Keypair } from "@stellar/stellar-sdk";
-import { deployContracts, type Deployment } from "../lib/deploy";
-import { friendbotFor } from "../lib/stellar";
+import type { Keypair } from "@stellar/stellar-sdk";
+import { deployContracts, deployWasm, type Deployment } from "../lib/deploy";
+import { BIDS, CASH_CODE } from "../lib/demo";
+import { POOL_SIZE, buyerKey, issuerKey, poolKey, upkeepKey } from "../lib/keys";
+import { Asset, Operation, addr, friendbotFor, send } from "../lib/stellar";
 
 const OUT = "deployment.json";
 
+/** A second desk that is never approved, for the "list a fake fund" attack. */
+async function addFakeFund(issuer: Keypair, d: Deployment): Promise<void> {
+  const args = [addr(issuer.publicKey()), addr(d.shares), addr(d.cash)];
+  const fakeFund = await deployWasm(issuer, "fund", args);
+  writeFileSync(OUT, `${JSON.stringify({ ...d, fakeFund }, null, 2)}\n`);
+}
+
 async function main(): Promise<void> {
   if (!process.env.ISSUER_SECRET && existsSync(".env")) process.loadEnvFile(".env");
-  const secret = process.env.ISSUER_SECRET;
-  if (!secret) throw new Error("ISSUER_SECRET is not set. Run: npm run key:issuer");
-  const issuer = Keypair.fromSecret(secret);
+  const issuer = issuerKey();
+
+  // The issuer, our two test buyers, and the accounts that create visitors.
+  const buyers = [buyerKey(1), buyerKey(2)];
+  const pool = Array.from({ length: POOL_SIZE }, (_, i) => poolKey(i));
+  const fund = async (keys: Keypair[]): Promise<void> => {
+    for (let i = 0; i < keys.length; i += 10) {
+      await Promise.all(keys.slice(i, i + 10).map((k) => friendbotFor(k.publicKey())));
+    }
+  };
 
   const old = JSON.parse(readFileSync(OUT, "utf8")) as Deployment;
   if (old.stub && !process.argv.includes("--force")) {
-    throw new Error(`${OUT} already has a deployment. Add "-- --force" to replace it.`);
+    await fund([...pool, upkeepKey()]);
+    if (!old.fakeFund) await addFakeFund(issuer, old);
+    console.log(`${OUT} already has a deployment; it was kept, and all setup accounts exist.`);
+    console.log('Add "-- --force" to deploy new contracts.');
+    return;
   }
-  await friendbotFor(issuer.publicKey());
+  await fund([issuer, upkeepKey(), ...buyers, ...pool]);
   console.log("Deploying to Stellar testnet…");
   const d = await deployContracts(issuer);
-  writeFileSync(OUT, `${JSON.stringify(d, null, 2)}\n`);
+  const cash = new Asset(CASH_CODE, issuer.publicKey());
+  // Enough test money for a thousand runs each.
+  const ops = buyers.flatMap((b, i) => {
+    const source = b.publicKey();
+    const amount = ((BIDS[i]! * 1000n) / 10_000_000n).toString();
+    return [
+      Operation.changeTrust({ asset: cash, source }),
+      Operation.setTrustLineFlags({ trustor: source, asset: cash, flags: { authorized: true } }),
+      Operation.payment({ destination: source, asset: cash, amount }),
+    ];
+  });
+  await send(issuer, ops, { soroban: false, signers: [issuer, ...buyers] });
+  await addFakeFund(issuer, d);
   console.log(`Wrote ${OUT}:`, d);
 }
 

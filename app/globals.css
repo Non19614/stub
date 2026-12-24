@@ -1,0 +1,204 @@
+/* All values come from docs/design/tokens.css. */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: var(--size-text) / var(--line-text) var(--font-text);
+}
+header, main { max-width: calc(var(--content) + 2 * var(--s5)); margin: 0 auto; padding: 0 var(--s5); }
+main { padding-bottom: var(--s8); }
+p { margin: 0; max-width: 68ch; text-wrap: pretty; }
+a { color: var(--accent); text-underline-offset: 3px; }
+h1, h2 { font-stretch: var(--title-width); letter-spacing: -0.015em; text-wrap: balance; }
+h1 { font-size: var(--size-title); line-height: var(--line-title); font-weight: 700; margin: var(--s7) 0 var(--s4); }
+h2 { font-size: var(--size-section); line-height: 1.2; font-weight: 700; margin: 0 0 var(--s3); }
+main section { margin-top: var(--s8); }
+.lead { font-size: var(--size-lead); color: var(--muted); margin-bottom: var(--s6); }
+.small { font-size: var(--size-label); color: var(--muted); }
+.num { font-family: var(--font-number); }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:focus-visible { outline: var(--focus); outline-offset: var(--focus-gap); border-radius: 2px; }
+
+/* --- top of the page --- */
+header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); padding-top: var(--s4); }
+.brand { font-size: var(--size-section); font-weight: 700; font-stretch: 118%; color: var(--ink); text-decoration: none; }
+nav { display: flex; gap: var(--s5); }
+nav a, .brand { display: inline-flex; align-items: center; min-height: 44px; }
+nav a { color: var(--ink); text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+.label {
+  margin-left: auto; padding: var(--s1) var(--s3); font-size: var(--size-label); color: var(--ink);
+  background: var(--line); border-radius: 99px;
+}
+
+/* --- buttons --- */
+button {
+  min-height: var(--control); padding: 0 var(--s5); font: inherit; font-weight: 600;
+  color: var(--accent); background: var(--surface); border: 1px solid var(--accent);
+  border-radius: var(--corner-control); cursor: pointer; transition: background var(--quick);
+}
+button:hover { background: var(--stub); }
+button.main { color: var(--on-accent); background: var(--accent); }
+button.main:hover { background: var(--accent-press); }
+button:disabled { color: var(--muted); background: var(--page); border-color: var(--line); cursor: default; }
+.choices { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
+
+/* --- the ticket: notches cut at the tear line, and a row of holes --- */
+.ticket {
+  display: grid; grid-template-columns: 1.45fr 1fr; margin: 0 !important;
+  filter: drop-shadow(var(--shadow-ticket));
+}
+.half { padding: var(--s6); transition: transform var(--tear-time) var(--ease), background-color var(--tear-time); }
+.half > .main, .half > .small, .half > .rows { margin-top: var(--s4); }
+.what { font-weight: 500; }
+.cash {
+  background: var(--surface); border-radius: var(--corner-ticket) 0 0 var(--corner-ticket);
+  mask: radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000) intersect,
+    radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000) intersect,
+    radial-gradient(circle var(--hole) at 100% 50%, #0000 90%, #000) 0 50% / 100% var(--hole-gap);
+}
+.stub {
+  background: var(--stub); border-radius: 0 var(--corner-ticket) var(--corner-ticket) 0;
+  mask: radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000) intersect,
+    radial-gradient(circle var(--notch) at 0 100%, #0000 97%, #000) intersect,
+    radial-gradient(circle var(--hole) at 0 50%, #0000 90%, #000) 0 50% / 100% var(--hole-gap);
+}
+.amount { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s3); margin-top: var(--s2); line-height: 1.1; }
+.amount .num { font-size: var(--size-amount); font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; }
+.unit { font-size: var(--size-lead); font-weight: 600; }
+.ticket[data-stub="maybe"] .stub .amount { color: var(--maybe); }
+.ticket[data-stub="maybe"] .stub .num { font-weight: 300; }
+.ticket[data-stub="nothing"] .stub { background-color: var(--line); }
+.ticket[data-stub="nothing"] .stub .small { color: var(--ink); }
+.ticket[data-torn="true"] .stub { transform: translateX(var(--s4)) rotate(1.2deg); transform-origin: 0 100%; }
+.ticket[data-torn="true"] { margin-right: var(--s5) !important; }
+/* The moment the stub is paid: it becomes the strongest thing on the page. */
+.ticket[data-stub="paid"] .stub { background-color: var(--accent); color: var(--on-accent); animation: land var(--tear-time) var(--ease); }
+.ticket[data-stub="paid"] .stub .small { color: var(--on-accent); }
+.ticket[data-stub="paid"] .stub .main { color: var(--accent); background: var(--surface); border-color: var(--surface); }
+.ticket[data-stub="paid"] .stub .main:disabled { color: var(--on-accent); background: var(--accent-press); border-color: var(--accent-press); }
+@keyframes land { from { transform: translateX(var(--s4)) rotate(1.2deg) scale(0.94); } }
+
+/* A thin ring round each hole, so the perforation shows on both halves. */
+.ticket { --ring: #0000 calc(var(--hole) - 0.5px), var(--tear) var(--hole) calc(var(--hole) + 1.5px), #0000 calc(var(--hole) + 2px); }
+.ticket[data-stub="paid"], .ticket[data-stub="nothing"] { --tear: transparent; }
+.cash { background-image: radial-gradient(circle at 100% 50%, var(--ring)); background-size: 100% var(--hole-gap); background-position: 0 50%; }
+.stub { background-image: radial-gradient(circle at 0 50%, var(--ring)); background-size: 100% var(--hole-gap); background-position: 0 50%; }
+.ticket .progress { margin-top: var(--s4); }
+.ticket[data-stub="paid"] .stub .progress li { color: var(--on-accent); }
+.ticket[data-stub="paid"] .stub .dot { border-color: var(--on-accent); border-right-color: var(--accent); }
+
+/* --- lists and tables --- */
+ul, ol, dl { list-style: none; margin: 0; padding: 0; }
+.rows li, .fold li {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--s4);
+  padding: var(--s3) 0; border-top: 1px solid var(--line);
+}
+.progress { display: grid; gap: var(--s3); margin-top: var(--s5); }
+.progress li { display: flex; align-items: center; gap: var(--s3); color: var(--muted); }
+.progress li[data-state="doing"] { color: var(--ink); font-weight: 600; }
+.progress li[data-state="done"] { color: var(--ink); }
+.dot { flex: none; width: 20px; height: 20px; border: 2px solid var(--field-line); border-radius: 50%; }
+[data-state="doing"] .dot { border-color: var(--accent); border-right-color: var(--stub); animation: turn 0.9s linear infinite; }
+[data-state="failed"] .dot { border-color: currentColor; background: currentColor; }
+.progress li[data-state="failed"] { color: var(--danger); font-weight: 600; }
+[data-state="done"] .dot {
+  border-color: var(--accent);
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2.5' d='m4 8.5 2.7 2.7L12 5.5'/%3E%3C/svg%3E") center / 16px;
+}
+@keyframes turn { to { transform: rotate(1turn); } }
+.fold { margin-top: var(--s6); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.fold summary { display: flex; align-items: center; gap: var(--s2); min-height: var(--control); cursor: pointer; }
+.fold summary::after { content: "Show"; margin-left: auto; color: var(--accent); }
+.fold[open] summary::after { content: "Hide"; }
+.fold li a { display: inline-flex; align-items: center; min-height: 44px; }
+.fold li { padding: 0; min-height: var(--control); }
+.after { margin-top: var(--s4); }
+.after a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.outcomes { display: grid; grid-template-columns: 1fr 1.45fr; column-gap: var(--s8); align-items: start; }
+.outcomes .small { margin-top: var(--s3); }
+table { width: 100%; border-collapse: collapse; }
+thead th { padding-top: 0; }
+th, td { text-align: right; padding: var(--s3) 0; border-bottom: 1px solid var(--line); font-weight: 400; }
+thead th { color: var(--muted); font-size: var(--size-label); }
+th:first-child { text-align: left; }
+td { color: var(--muted); }
+td[data-more="true"] { color: var(--ink); font-weight: 600; }
+
+/* --- the problem, and how it works --- */
+.problem h2 { font-size: var(--size-ending); line-height: 1.1; max-width: 22ch; margin-bottom: var(--s5); }
+.facts a { white-space: nowrap; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); margin-bottom: var(--s4); }
+.how { counter-reset: n; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s6); }
+.how li { counter-increment: n; border-top: 2px solid var(--ink); padding-top: var(--s3); }
+.how li::before { content: counter(n); font: 500 var(--size-section) var(--font-number); }
+.how b, .how span { display: block; }
+.how span { color: var(--muted); }
+
+/* --- notices: red only when refused, wrong, or losing money --- */
+.notice { margin-top: var(--s4); padding: var(--s4) var(--s5); background: var(--stub); border-radius: var(--corner-control); }
+.notice button { margin-top: var(--s4); }
+.notice a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
+.notice.error { color: var(--danger); background: var(--danger-surface); }
+
+/* --- try to break it --- */
+.attacks > li {
+  display: grid; grid-template-columns: 1fr auto; gap: var(--s3) var(--s6); align-items: center;
+  padding: var(--s5) 0; border-top: 1px solid var(--line);
+}
+.attacks h2 { margin-bottom: var(--s1); }
+.attacks .wide { grid-column: 1 / -1; }
+.attacks .wide:empty { display: none; }
+.attacks .notice { margin-top: 0; }
+.attacks button { min-width: 200px; }
+.attacks .progress { margin: 0 0 var(--s4); }
+
+/* --- one sale --- */
+.facts-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s7); margin-top: var(--s6); }
+.facts-list > div { display: flex; justify-content: space-between; gap: var(--s4); padding: var(--s3) 0; border-top: 1px solid var(--line); }
+.facts-list dt { color: var(--muted); }
+.facts-list dd { margin: 0; text-align: right; }
+.facts-list [data-strong="true"] { grid-column: 1 / -1; align-items: baseline; }
+.facts-list [data-strong="true"] dd { font-size: var(--size-ending); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  .ticket { --size-amount: 58px; grid-template-columns: 1.1fr 1fr; }
+  .half { padding: var(--s5); }
+  .outcomes { grid-template-columns: 1fr; row-gap: var(--s5); }
+}
+@media (max-width: 700px) {
+  header, main { padding-left: var(--s4); padding-right: var(--s4); }
+  .label { margin-left: 0; order: 3; }
+  nav { margin-left: auto; gap: var(--s4); }
+  h1 { margin-top: var(--s6); }
+  button.main { width: 100%; }
+  .ticket { --size-amount: 60px; grid-template-columns: 1fr; }
+  .half { padding: var(--s5); }
+  .cash {
+    border-radius: var(--corner-ticket) var(--corner-ticket) 0 0;
+    mask: radial-gradient(circle var(--notch) at 0 100%, #0000 97%, #000) intersect,
+      radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000) intersect,
+      radial-gradient(circle var(--hole) at 50% 100%, #0000 90%, #000) 50% 0 / var(--hole-gap) 100%;
+  }
+  .stub {
+    border-radius: 0 0 var(--corner-ticket) var(--corner-ticket);
+    mask: radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000) intersect,
+      radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000) intersect,
+      radial-gradient(circle var(--hole) at 50% 0, #0000 90%, #000) 50% 0 / var(--hole-gap) 100%;
+  }
+  .cash { background-image: radial-gradient(circle at 50% 100%, var(--ring)); background-size: var(--hole-gap) 100%; background-position: 50% 0; }
+  .stub { background-image: radial-gradient(circle at 50% 0, var(--ring)); background-size: var(--hole-gap) 100%; background-position: 50% 0; }
+  .ticket[data-torn="true"] { margin-right: 0 !important; margin-bottom: var(--s4) !important; }
+  .ticket[data-torn="true"] .stub { transform: translateY(var(--s3)); }
+  .facts, .how, .facts-list, .attacks > li { grid-template-columns: 1fr; }
+  .facts, .how { gap: var(--s5); }
+  .attacks button, .choices button { width: 100%; }
+  .facts-list [data-strong="true"] { display: block; }
+  .facts-list [data-strong="true"] dd { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -54,5 +54,5 @@ jobs:
       - run: npm ci
       - name: TypeScript check (strict)
         run: npm run typecheck
-      # The app build, and its check for secret keys in the browser bundle, are
-      # added together with the page.
+      - name: App build, fails if a secret key reaches the browser
+        run: npm run build

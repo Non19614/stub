@@ -1,0 +1,121 @@
+"use client";
+
+// Progress of the current press, and the folded list of every transaction.
+
+import { useCallback, useRef, useState } from "react";
+import { txLink } from "../lib/stellar";
+
+export interface Plan {
+  key: string;
+  /** Before, during and after, in plain words. */
+  todo: string;
+  doing: string;
+  done: string;
+}
+export interface Step extends Plan {
+  state: "todo" | "doing" | "done" | "failed";
+  hash: string;
+  ms: number;
+}
+
+/** Long messages are raw network output, which helps nobody. */
+const plain = (e: unknown): string => {
+  // What every browser's fetch throws when there is no answer, in its own words.
+  if (e instanceof TypeError) return "Could not reach the network. Nothing was lost.";
+  const text = e instanceof Error ? e.message : "";
+  return text && text.length < 120 ? text : "That step did not go through. Nothing was lost.";
+};
+
+export function useSteps() {
+  const [now, setNow] = useState<Step[]>([]);
+  const [past, setPast] = useState<Step[]>([]);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const again = useRef<() => void>(() => {});
+
+  const plan = useCallback((list: Plan[]) => {
+    setNow(list.map((p) => ({ ...p, state: "todo", hash: "", ms: 0 })));
+  }, []);
+  const run = useCallback(async (p: Plan, act: () => Promise<string>) => {
+    const mark = (s: Partial<Step>) =>
+      setNow((all) => all.map((x) => (x.key === p.key ? { ...x, ...s } : x)));
+    setBusy(p.doing);
+    mark({ state: "doing" });
+    const from = performance.now();
+    const hash = await act();
+    const done = { state: "done" as const, hash, ms: Math.round(performance.now() - from) };
+    mark(done);
+    // A repeated press may pass a step that is already listed.
+    setPast((all) => (all.some((s) => s.hash === hash) ? all : [...all, { ...p, ...done }]));
+  }, []);
+  /** Run a press. If it fails, "Try again" repeats it; finished parts are skipped. */
+  const press = useCallback(async (work: () => Promise<void>): Promise<void> => {
+    setError("");
+    setBusy("Starting");
+    again.current = () => void press(work);
+    try {
+      await work();
+      setNow([]);
+    } catch (e) {
+      setError(plain(e));
+      setNow((all) => all.map((s) => (s.state === "doing" ? { ...s, state: "failed" } : s)));
+    } finally {
+      setBusy("");
+    }
+  }, []);
+  const clear = useCallback(() => {
+    setNow([]);
+    setPast([]);
+    setError("");
+  }, []);
+  return { now, past, busy, error, setBusy, setError, plan, run, press, clear, again };
+}
+export type Steps = ReturnType<typeof useSteps>;
+
+export function Progress({ steps }: { steps: Steps }) {
+  return (
+    <>
+      {steps.now.length > 0 && (
+        <ol className="progress" aria-live="polite">
+          {steps.now.map((s) => (
+            <li key={s.key} data-state={s.state}>
+              <span className="dot" aria-hidden="true" />
+              {s.state === "failed" ? `${s.todo}: failed` : s[s.state]}
+            </li>
+          ))}
+        </ol>
+      )}
+      {steps.error && (
+        <div className="notice error" role="alert">
+          <p>{steps.error}</p>
+          <button onClick={() => steps.again.current()}>Try again</button>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function Transactions({ steps }: { steps: Steps }) {
+  const sent = steps.past.filter((s) => s.hash);
+  if (sent.length === 0) return null;
+  return (
+    <details className="fold">
+      <summary>
+        <span className="num">{sent.length}</span>{" "}
+        {sent.length === 1 ? "testnet transaction" : "testnet transactions"}
+      </summary>
+      <ol>
+        {steps.past.map((s, i) => (
+          <li key={i} data-step={s.done} data-ms={s.ms}>
+            <span>{s.done}</span>
+            {s.hash && (
+              <a href={txLink(s.hash)} target="_blank" rel="noreferrer">
+                View<span className="hidden"> transaction: {s.done}</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}

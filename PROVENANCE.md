@@ -18,10 +18,13 @@ were written fresh, not copied from it.
 | TypeScript | 5.9.3 | Strict-mode app, scripts and live tests | https://www.typescriptlang.org |
 | `tsx` | 4.23.16 | Run TypeScript directly (no plain JS) | https://www.npmjs.com/package/tsx |
 | `@types/node` | 20.19.43 | Node type definitions (matches Node 20) | https://www.npmjs.com/package/@types/node |
-| `next` (planned for the page, not installed yet) | 16.5.3 | The web app and its server functions | https://www.npmjs.com/package/next |
-| `react`, `react-dom` (planned for the page, not installed yet) | 19.3.1 | The web app | https://www.npmjs.com/package/react |
-| `@types/react`, `@types/react-dom` (planned for the page, not installed yet) | 19.3.4, 19.3.0 | React type definitions | https://www.npmjs.com/package/@types/react |
-| `server-only` (planned for the page, not installed yet) | 0.0.1 | Build error if server code is imported by the browser | https://www.npmjs.com/package/server-only |
+| `next` | 16.5.3 | The web app and its server functions | https://www.npmjs.com/package/next |
+| `react`, `react-dom` | 19.3.1 | The web app | https://www.npmjs.com/package/react |
+| `@types/react`, `@types/react-dom` | 19.3.4, 19.3.0 | React type definitions | https://www.npmjs.com/package/@types/react |
+| `playwright-core` | 1.66.1 | Drive a real browser for the timing and screenshot scripts | https://www.npmjs.com/package/playwright-core |
+| `server-only` | 0.0.1 | Build error if server code is imported by the browser | https://www.npmjs.com/package/server-only |
+| Archivo | downloaded by `next/font` at build time | Font for words, SIL Open Font License 1.1 | https://fonts.google.com/specimen/Archivo |
+| Spline Sans Mono | downloaded by `next/font` at build time | Font for numbers, SIL Open Font License 1.1 | https://fonts.google.com/specimen/Spline+Sans+Mono |
 
 TypeScript tooling is pinned to the stable 5.x line (not the brand-new 7.x /
 Node-26 types) for compatibility with the Next.js app that M1's page uses.

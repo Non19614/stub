@@ -6,6 +6,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { approvalCall } from "./calls";
+import { CASH_CODE, SHARE_CODE } from "./demo";
 import {
   Address,
   Asset,
@@ -25,9 +26,6 @@ const FLAG_REQUIRED = 1;
 const FLAG_REVOCABLE = 2;
 const FLAG_CLAWBACK = 8;
 
-export const SHARE_CODE = "TFUND";
-export const CASH_CODE = "TUSD";
-
 /** Public addresses only. */
 export interface Deployment {
   issuer: string;
@@ -35,6 +33,8 @@ export interface Deployment {
   cash: string;
   fund: string;
   stub: string;
+  /** Never approved. Only the demo deployment has one. */
+  fakeFund?: string;
 }
 
 export async function deployWasm(

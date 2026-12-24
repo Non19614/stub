@@ -1,0 +1,69 @@
+# Flow
+
+The visitor is the **seller**. Our two **test buyers** bid. The visitor signs list, accept and withdraw with a test wallet made in their browser. The server signs only for the issuer, the test fund and the test buyers. "Testnet demo. Test money only." is on every screen at every size.
+
+## 1. Start (`/`)
+
+- Title, on two lines: **Stuck in a fund?** / **Get cash today.** Line: Keep a share of what it pays later.
+- Sees: the ticket (80.00 TUSD cash now, +10.00 TUSD stub, lighter, only if the fund pays 100%), the line **"Two test buyers will bid. Both are ours, and so is the test fund."**, then Waited against Sold with Stub at 100, 85, 70 and 38%, with "If the fund pays more than 80%, waiting gets you more."
+- Lower half: the real problem with its number and source, then how it works in 3 steps.
+- Main action: **Sell 100 test shares**
+- Next: the wallet is made, gets test shares, and signs the listing. Four steps are ticked off one by one: "You got 100 test shares", "You locked your 100 shares", "Test buyer 1 bid 75.00", "Test buyer 2 bid 80.00".
+
+## 2. Offers (same page, the ticket changes in place)
+
+- Title: **Both test buyers have bid.** Line: Your shares stay locked until the fund pays.
+- Sees: test buyer 1 at 75.00, test buyer 2 at 80.00. The interest rate and the seller's cash-out date are on the sale page.
+- Main action: **Accept 80.00 TUSD**
+- Next: the visitor's wallet signs accept, then withdraw. 80.00 lands. The ticket tears and the stub stays.
+
+## 3. Stub
+
+- Title: **The cash is yours. So is the stub.** Line: The fund has not paid yet.
+- Main action: **Fund pays 100%** (labelled: test fund, pressed by you for the demo)
+- Next: the server opens the test fund for this sale only, and test buyer 2 cashes out, because only the buyer can at this point.
+
+## 4. Paid
+
+- Title: **The fund paid. So did your stub.** The stub turns solid blue and shows the real amount from the contract: 9.99, with "A few seconds of interest went to the buyer."
+- Main action: **Collect** it. The visitor signs withdraw.
+- Then: **You ended with 89.99 TUSD.** The ticket stays, with the transactions folded into one line, and **What if it pays less?** with 85%, 70% and 38%. Each starts a new sale. At 70% and 38% it says plainly: "Your stub pays nothing this time" and "You keep the 80.00 TUSD you already have."
+
+## 5. Sale page (`/sale/[id]`), for either side
+
+- Sees: who is owed what, read live from the contract's `owed`, never worked out in the page after a payout.
+- Both sides see the date from which the seller may cash out.
+- **When the fund has shut but interest is still stopped** (`payable` is true and `fund_open` is false), the buyer sees: "The fund has shut. Your interest is still stopped." Main action: **Restart interest** (`mark_closed`, anyone may press it). A server check also calls `mark_closed` when a fund shuts; the button stays, so nobody has to rely on our server.
+- When the fund is open and interest still runs, the seller sees: "The fund is open. Interest is still running." Main action: **Stop interest** (`mark_payable`).
+- The seller of the sale can also open and shut our test fund here, to see both notices.
+- Cashing out shows the amount expected and sends it as `min_received`.
+
+## 6. Try to break it (`/break`)
+
+- Title: **Try to take money that is not yours.**
+- Four actions: list a fake fund, grab a later payment, take the shares back early, cash out too soon.
+- Next: a red "Refused" with the reason in plain words and a link to the refused transaction.
+
+## States
+
+| State | What shows |
+|---|---|
+| Loading | The step in words ("Locking your shares") and a grey block the size of the coming number, so nothing jumps |
+| Empty | Sale page with no such sale: "There is no such sale." and a link to start |
+| Error | What happened and one retry button. A retry first reads the sale, so a step is never done twice |
+| Refused | Red, the contract's reason in plain words, the transaction link |
+| Success | The new amount, and the transaction link |
+| Limit reached | "Your network has used its new test wallets for today. Please come back tomorrow." |
+
+## The 60 seconds
+
+Four presses: Sell, Accept, Fund pays, Collect. Behind them are 9 testnet transactions for a new visitor, which must run in order. To save time the test wallet is prepared once the visitor starts moving on the page, and the fund step and the buyer's cash-out share one press. If a measured run takes over 60 seconds, that is a failed pass condition and will be reported as one.
+
+Measured with `npm run test:time` (page on a laptop, real testnet, each button pressed the moment it is ready, so no reading time):
+
+| When | Seconds |
+|---|---|
+| 24 December 2026, plain page | 45.7, 44.5, 53.4, 43.9, 50.2 |
+| 24 December 2026, final design with signed requests | 49.2, 53.1, 50.2, 48.0, 57.9 |
+
+The slowest run is 2.1 seconds under the limit. Its extra time was in opening the test fund (8.2 s) and the last withdrawal (8.2 s), which usually take 4 to 6.

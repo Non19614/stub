@@ -10,13 +10,24 @@
     "contracts:test": "cd contracts && cargo test",
     "deploy": "tsx scripts/deploy.ts",
     "test:live": "tsx tests/live/m1.ts",
-    "key:issuer": "tsx scripts/create-issuer-key.ts"
+    "key:issuer": "tsx scripts/create-issuer-key.ts",
+    "dev": "next dev",
+    "build": "next build && tsx scripts/check-bundle.ts",
+    "start": "next start",
+    "test:time": "tsx tests/live/time.ts"
   },
   "dependencies": {
-    "@stellar/stellar-sdk": "17.5.0"
+    "@stellar/stellar-sdk": "17.5.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@types/node": "20.19.43",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "playwright-core": "1.66.1",
     "tsx": "4.23.16",
     "typescript": "5.9.3"
   }
