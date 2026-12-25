@@ -1,11 +1,13 @@
-# A robot uses the live site as a new visitor, four times a day, and writes down what
-# happened on the branch "proof", failures included. See scripts/visit.ts.
+# A robot uses the live site as a new visitor, about every five hours, and writes down
+# what happened on the branch "proof", failures included. See scripts/visit.ts.
+# GitHub skips many scheduled starts, so it is asked every 20 minutes, and the first job
+# stops there unless five hours have passed since the last visit.
 # No secrets: it is a visitor like any other.
 name: Robot visitor
 
 on:
   schedule:
-    - cron: "23 1,7,13,19 * * *"
+    - cron: "7,27,47 * * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -14,8 +16,40 @@ concurrency:
   group: robot
 
 jobs:
+  due:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      go: ${{ steps.last.outputs.go }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        continue-on-error: true
+        with:
+          ref: proof
+          persist-credentials: false
+      - id: last
+        name: Has it been five hours since the last visit?
+        env:
+          BY_HAND: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_OUTPUT"
+          import datetime, json, os
+          hours = 99.0  # nothing readable on record: visit
+          try:
+              at = json.load(open("visits.json"))[-1]["at"]
+              last = datetime.datetime.fromisoformat(at.replace("Z", "+00:00"))
+              hours = (datetime.datetime.now(datetime.timezone.utc) - last).total_seconds() / 3600
+          except (OSError, ValueError, LookupError):
+              pass
+          print("go=" + ("true" if os.environ["BY_HAND"] == "true" or hours >= 5 else "false"))
+          PY
+
   # Opens the site and runs our packages. It cannot write to the repository.
   visit:
+    needs: due
+    if: needs.due.outputs.go == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
@@ -38,8 +72,8 @@ jobs:
 
   # Writes the record. It installs nothing and opens nothing.
   record:
-    needs: visit
-    if: always()
+    needs: [due, visit]
+    if: always() && needs.due.outputs.go == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

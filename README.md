@@ -165,7 +165,7 @@ npm run breaks           # breaks the contracts on purpose, needs cargo-nextest
 
 - **121 contract tests**, including random sequences of every action.
 - **112 bugs planted on purpose**, such as deleting "the seller must sign". The tests notice 111. The last one changes nothing.
-- **A robot visits the live site four times a day** and [writes down every result](https://github.com/Non19614/stub/tree/proof), failures included.
+- **A robot uses the live site as a new visitor**, about every five hours when GitHub starts it on time, and [writes down every result](https://github.com/Non19614/stub/tree/proof), failures included.
 
 ## What it does not do
 

@@ -146,7 +146,8 @@ every milestone by attacking our own work.
 - **It is ours, not a customer.** `scripts/visit.ts` sells, buys, and buys with USDC from Arc on
   the live site, in a real browser. It asks the contract, not the page, whether it worked.
   It does not use the fingerprint wallet or a visitor's own wallet on Arc.
-- **It is scheduled four times a day on GitHub**, which can start late or skip a turn. So it
+- **It should run about every five hours on GitHub**, which often starts late or skips a turn. Its
+  first scheduled turn, on 25 December, was skipped. GitHub is now asked every 20 minutes. It
   can miss a fault that lasts a few hours. A skipped turn leaves no line in the record.
 - **Faults stay in the record.** The robot does not try again, and `scripts/record.ts` shows every
   fault it has. The record is a branch of our own repository, so we could rewrite it. The
