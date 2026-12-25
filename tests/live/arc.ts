@@ -31,6 +31,7 @@ async function main(): Promise<void> {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`${URL}/buy`, { waitUntil: "networkidle" });
+  await page.getByRole("radio", { name: "USDC From Arc" }).check();
   await page.getByRole("button", { name: "Bid 0.08 USDC from Arc" }).click();
   await at(page, "bought");
   const id = Number(await page.locator("[data-sale]").getAttribute("data-sale"));

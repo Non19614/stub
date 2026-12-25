@@ -36,12 +36,21 @@ const gain = (n: bigint, m: Money): string => (n < 0n ? `−${m.show(-n)}` : `+$
 const back = (bid: bigint, percent: number, seconds: number, m: Money): bigint =>
   quote(bid, RATE_BPS, SELLER_BPS, seconds, (m.shares * BigInt(percent)) / 100n).buyer;
 
+/** The ways to pay, all in view at once. */
+type Way = "cash" | "arc" | "mine";
+const WAYS: { way: Way; name: string; note: string }[] = [
+  { way: "cash", name: "Test cash", note: "Quickest" },
+  { way: "arc", name: "USDC", note: "From Arc" },
+  { way: "mine", name: "MetaMask", note: "Your USDC" },
+];
+
 export function Buy({ children }: { children: React.ReactNode }) {
   const steps = useSteps();
   const { plan, run, press, busy, setBusy, setError } = steps;
   const [phase, setPhase] = useState<Phase>("start");
   const [bid, setBid] = useState(BigInt(MY_BID.first) * UNIT);
   const [cur, setCur] = useState<Money>(TUSD);
+  const [way, setWay] = useState<Way>("cash");
   const [owed, setOwed] = useState<bigint | null>(null);
   const [got, setGot] = useState(0n);
   const [percent, setPercent] = useState(100);
@@ -54,10 +63,19 @@ export function Buy({ children }: { children: React.ReactNode }) {
   /** The transaction on Arc, so that a second try never sends twice. */
   const onArc = useRef("");
 
+  function choose(w: Way): void {
+    setWay(w);
+    setCur(w === "cash" ? TUSD : FROM_ARC);
+    setBid(w === "cash" ? BigInt(MY_BID.first) * UNIT : ARC_BID);
+  }
+
   // Pick up a purchase that was left half-way, from what the contract says.
   useEffect(() => {
     const old = me.resume("bought_sale");
-    setSent(me.onItsWay() !== "");
+    if (me.onItsWay()) {
+      setSent(true);
+      choose("mine");
+    }
     if (!old) return;
     setBusy("Finding your purchase");
     Promise.all([readSale(deployment.stub, old), readBest(deployment.stub, old)])
@@ -112,8 +130,6 @@ export function Buy({ children }: { children: React.ReactNode }) {
   /** The same purchase, paid with USDC that comes from another chain. */
   const buyFromArc = () => {
     me.use(me.address() ? me.kind() : "instant");
-    setCur(FROM_ARC);
-    setBid(ARC_BID);
     return press(async () => {
       from.current ||= performance.now();
       const all = [SAY.cash, SAY.offer(FROM_ARC), SAY.burn, SAY.arrive, SAY.bid(ARC_BID, FROM_ARC), SAY.accept];
@@ -138,8 +154,6 @@ export function Buy({ children }: { children: React.ReactNode }) {
   /** The same again, with USDC from the visitor's own wallet on Arc. */
   const buyWithMine = () => {
     me.use("instant");
-    setCur(FROM_ARC);
-    setBid(ARC_BID);
     return press(async () => {
       from.current ||= performance.now();
       const arc = await import("../arc-wallet");
@@ -220,8 +234,7 @@ export function Buy({ children }: { children: React.ReactNode }) {
     from.current = 0;
     onArc.current = "";
     setOwed(null);
-    setCur(TUSD);
-    setBid(BigInt(MY_BID.first) * UNIT);
+    choose(me.onItsWay() ? "mine" : "cash");
     setPhase("start");
     steps.clear();
     window.scrollTo({ top: 0 });
@@ -243,10 +256,22 @@ export function Buy({ children }: { children: React.ReactNode }) {
       <div className="locked">
         <article>
           <h2>{phase === "start" ? "You pay now" : "You paid"}</h2>
+          {phase === "start" && !working && HAS_ARC && (
+            <fieldset className="ways">
+              <legend>Pay with</legend>
+              {WAYS.map((w) => (
+                <label key={w.way} data-on={way === w.way}>
+                  <input type="radio" name="way" checked={way === w.way} onChange={() => choose(w.way)} disabled={busy !== ""} />
+                  <b>{w.name}</b>
+                  <span>{w.note}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <p className="figure">
             <span className="num">{cur.show(bid)}</span> {cur.code} for {count(cur).replace(" share", " test share")}
           </p>
-          {phase === "start" && !working && cur === TUSD && (
+          {phase === "start" && !working && way === "cash" && (
             <div className="set one">
               <label>
                 Your bid
@@ -267,23 +292,64 @@ export function Buy({ children }: { children: React.ReactNode }) {
               <Progress steps={steps} />
             ) : (
               <>
-                <button className="main" onClick={() => void buy("instant")} disabled={busy !== ""}>
-                  {busy || `Bid ${amount(bid, cur)}`}
+                {way === "mine" && (
+                  <p>
+                    {sent ? (
+                      <>
+                        <b>Your USDC left Arc in an earlier visit.</b> It is still yours. Finish the bid with it.
+                      </>
+                    ) : (
+                      <>
+                        You need MetaMask, or another wallet in this browser, with{" "}
+                        <a href="https://faucet.circle.com" target="_blank" rel="noreferrer">
+                          free test USDC on Arc
+                        </a>
+                        . Use an account with no real money in it.
+                      </>
+                    )}
+                  </p>
+                )}
+                {way === "arc" && <p>Our test buyer on Arc sends it to you over Circle&apos;s bridge. You need no wallet.</p>}
+                <button
+                  className="main"
+                  onClick={() => void (way === "cash" ? buy("instant") : way === "arc" ? buyFromArc() : buyWithMine())}
+                  disabled={busy !== ""}
+                >
+                  {busy ||
+                    (way === "mine"
+                      ? sent
+                        ? "Finish my bid"
+                        : `Connect wallet and bid ${amount(bid, cur)}`
+                      : `Bid ${amount(bid, cur)}${way === "arc" ? " from Arc" : ""}`)}
                 </button>
-                {passkey && (
+                {passkey && way === "cash" && (
                   <button onClick={() => void buy("passkey")} disabled={busy !== ""}>
                     Bid with your fingerprint or face
                   </button>
                 )}
               </>
             ))}
-          {phase === "start" && (
-            <p className="small">The seller and the fund are ours. The seller takes any bid you can choose here.</p>
+          {phase === "start" && steps.error !== "" && (
+            <button onClick={steps.clear}>Choose another way to pay</button>
+          )}
+          {phase === "start" && !working && (
+            <p className="small">
+              {way === "mine"
+                ? "Your wallet asks before anything is sent. The seller and the fund are ours."
+                : way === "arc"
+                  ? "It is test USDC. The buyer on Arc, the seller and the fund are ours."
+                  : "The seller and the fund are ours. The seller takes any bid you can choose here."}
+            </p>
           )}
           {phase !== "start" && (
             <p className="small links">
               <Link href={`/sale/${id.current}`}>See sale {id.current} as the contract sees it</Link>
             </p>
+          )}
+          {phase === "bought" && !working && (
+            <button onClick={again} disabled={busy !== ""}>
+              Make another bid
+            </button>
           )}
         </article>
         <article>
@@ -323,43 +389,6 @@ export function Buy({ children }: { children: React.ReactNode }) {
         </article>
       </div>
       <Transactions steps={steps} />
-      {phase === "start" && !working && HAS_ARC && (
-        <section className="abroad">
-          <h2>Or pay from another chain</h2>
-          <p>
-            Our test buyer sends {amount(ARC_BID, FROM_ARC)} from Arc. Circle&apos;s bridge brings it to your test wallet on
-            Stellar, and you bid with it. You need no other wallet.
-          </p>
-          <button onClick={() => void buyFromArc()} disabled={busy !== ""}>
-            Bid {amount(ARC_BID, FROM_ARC)} from Arc
-          </button>
-          <p className="small">Test USDC on both sides. The buyer on Arc is ours.</p>
-          <details className="fold" open={sent}>
-            <summary>Use your own wallet instead</summary>
-            <div className="own">
-              {sent ? (
-                <p>
-                  <b>Your USDC left Arc in an earlier visit.</b> It is still yours. Finish the bid with it.
-                </p>
-              ) : (
-                <p>
-                  With MetaMask or another browser wallet, and free test USDC on Arc from{" "}
-                  <a href="https://faucet.circle.com" rel="noreferrer">
-                    faucet.circle.com
-                  </a>
-                  . Use an account with no real money in it.
-                </p>
-              )}
-              <button onClick={() => void buyWithMine()} disabled={busy !== ""}>
-                {sent ? "Finish my bid" : "Connect my wallet"}
-              </button>
-              <p className="small">
-                Your wallet will ask twice: to let Circle&apos;s bridge take {amount(ARC_BID, FROM_ARC)}, and to send it.
-              </p>
-            </div>
-          </details>
-        </section>
-      )}
       <Outcomes bid={bid} cur={cur} />
       {phase === "start" && children}
     </div>

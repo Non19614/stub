@@ -67,10 +67,10 @@ const OURS = `window.ethereum = { on() {}, removeListener() {}, request: async (
   return r.ok;
 } };`;
 
+const GO = "Connect wallet and bid 0.08 USDC";
 const press = async (page: Page, name: string): Promise<void> => {
-  const b = page.getByRole("button", { name, exact: true });
-  if (!(await b.isVisible())) await page.getByText("Use your own wallet instead").click();
-  await b.click();
+  await page.getByRole("radio", { name: "MetaMask" }).check();
+  await page.getByRole("button", { name, exact: true }).click();
 };
 const says = async (page: Page): Promise<string> => {
   const e = page.locator("[role=alert].error p").first();
@@ -100,17 +100,19 @@ async function main(): Promise<void> {
   };
 
   const none = await open(false);
-  await press(none, "Connect my wallet");
+  await press(none, GO);
   let t = await says(none);
   check(`no wallet in the browser: ${t}`, t.includes("no wallet in this browser"));
+  await none.getByRole("button", { name: "Choose another way to pay" }).click();
+  check("then another way to pay is one press away", await none.getByRole("radio", { name: "Test cash" }).isVisible());
 
   const page = await open(true);
   const again = async (): Promise<void> => {
     await page.reload({ waitUntil: "networkidle" });
-    await press(page, "Connect my wallet");
+    await press(page, GO);
   };
   w.no = "eth_requestAccounts";
-  await press(page, "Connect my wallet");
+  await press(page, GO);
   t = await says(page);
   check(`"no" to connecting: ${t}`, t.includes("You said no"));
   w.no = "wallet_addEthereumChain";
@@ -168,7 +170,7 @@ async function main(): Promise<void> {
     return r.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "The test made this fail." }) });
   });
   const began = Date.now();
-  await press(fresh, "Connect my wallet");
+  await press(fresh, GO);
   t = await says(fresh);
   check(`the last step fails: ${t}`, broken);
   const before = w.asked.length;
@@ -185,10 +187,8 @@ async function main(): Promise<void> {
 
   // A bid that is finished is not a bid that is paid: the next one must be paid for again.
   await fresh.reload({ waitUntil: "networkidle" });
-  await fresh.getByRole("button", { name: "Fund pays 100%" }).click();
-  await fresh.waitForSelector('[data-phase="paid"][data-busy="false"]', { timeout: 60_000 });
-  await fresh.getByRole("button", { name: "Try another bid" }).click();
-  await press(fresh, "Connect my wallet");
+  await fresh.getByRole("button", { name: "Make another bid" }).click(); // without waiting for the fund
+  await press(fresh, GO);
   const three = await bought(fresh);
   check(`sale ${three} is a new one, paid for again`, three !== two && burns().length === 3);
 

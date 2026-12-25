@@ -84,11 +84,14 @@ The main button stays the instant start: nobody needs a passkey to finish. `test
 
 ## A bid from another chain (on `/buy`)
 
-A section under the two cards, with one button: **Bid 0.08 USDC from Arc**. It is hidden if the site has no USDC fund.
+The pay card opens with **Pay with** and three choices, all in view: **Test cash**, **USDC** from Arc, and **MetaMask**. The amount, the text and the one main button follow the choice. Without a USDC fund only test cash is left, and the choices are hidden.
+It was first a section under the cards, half of it folded away. The builder could not find it on the live site, so it moved.
 The same screens as the usual purchase, in USDC, with two more steps: the USDC leaves Arc, and Circle's bridge delivers it to the visitor's wallet. Each has its own link, one on Arc's explorer.
 `npm run usdc` sets it up. `tests/live/arc.ts` walks it.
 
-Under the button, folded away: **Use your own wallet instead**. The visitor's wallet joins Arc's test network, lets the bridge take one bid's worth, and sends it. If they leave halfway, the page opens this part on the next visit and offers **Finish my bid**. `tests/live/own-wallet.ts` walks it, with a "no" at each question.
+With **MetaMask**, the visitor's own wallet joins Arc's test network, lets the bridge take one bid's worth, and sends it. If they leave halfway, the next visit starts on this choice and offers **Finish my bid**. `tests/live/own-wallet.ts` walks it, with a "no" at each question.
+
+No dead ends: an error also offers **Choose another way to pay**, and a purchase that waits for the fund offers **Make another bid**.
 
 ## The pages together
 

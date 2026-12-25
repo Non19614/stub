@@ -280,5 +280,19 @@ pre { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); borde
   .half > button, .locked button, .notice button { width: 100%; }
   .half > button + button { margin-left: 0; }
 }
-.abroad button { margin: var(--s4) 0 var(--s3); }
-.own { padding: 0 0 var(--s4); }
+/* --- how to pay: three choices, side by side --- */
+.ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin: 0; padding: 0; border: 0; }
+.ways legend { padding: 0; margin-bottom: var(--s2); }
+.ways label {
+  position: relative; display: grid; align-content: center; min-height: 64px; padding: var(--s2) var(--s3);
+  border: 1px solid var(--field-line); border-radius: var(--corner-control); cursor: pointer;
+}
+.ways label:hover { background: var(--page); }
+.ways label[data-on="true"] { background: var(--stub); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.ways label:has(:focus-visible) { outline: var(--focus); outline-offset: var(--focus-gap); }
+.ways input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ways span { font-size: var(--size-label); color: var(--muted); }
+.ways label[data-on="true"] span { color: var(--ink); }
+@media (max-width: 700px) {
+  .ways label { padding: var(--s2); }
+}
