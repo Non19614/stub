@@ -12,6 +12,7 @@
     "check:live": "tsx scripts/check-live.ts",
     "test:live": "tsx tests/live/m1.ts",
     "key:issuer": "tsx scripts/create-issuer-key.ts",
+    "demo": "tsx scripts/demo.ts",
     "dev": "next dev",
     "build": "next build && tsx scripts/check-bundle.ts",
     "start": "next start",

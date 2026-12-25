@@ -5,9 +5,10 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { server } from "./stellar";
 
 const HASHES = "contracts/linux.sha256";
 
@@ -26,6 +27,16 @@ export function checkBuild(dir: string): void {
     const got = createHash("sha256").update(readFileSync(join(dir, name))).digest("hex");
     if (got !== want) throw new Error(`${name} is ${got}, but ${HASHES} says ${want}.`);
   }
+}
+
+/** The same files, read from testnet, where the demo's code already is. Needs no GitHub or Rust. */
+export async function ledgerBuild(): Promise<string> {
+  const dir = mkdtempSync(join(tmpdir(), "stub-contracts-"));
+  for (const [name, hash] of linuxHashes()) {
+    writeFileSync(join(dir, name), await server.getContractWasmByHash(hash, "hex"));
+  }
+  checkBuild(dir);
+  return dir;
 }
 
 /** Downloads the build of the current commit and returns its folder. */

@@ -25,4 +25,4 @@ appendFileSync(FILE, `${gap}${NAME}=${key.secret()}\n`, { mode: 0o600 });
 chmodSync(FILE, 0o600);
 console.log(`Wrote ${NAME} to ${FILE} (testnet only).`);
 console.log(`Public address: ${key.publicKey()}`);
-console.log(`Next: npm run contracts:build && npm run deploy`);
+console.log(`Next: npm run deploy (npm run demo does it for you)`);

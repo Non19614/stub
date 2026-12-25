@@ -14,6 +14,12 @@ If you are stuck, somebody may offer you cash at a discount. But then everything
 
 Those funds are not on Stellar. Stub is for the ones that are, and for those that come next.
 
+## Who it is for
+
+- **People who hold a fund or bond token they cannot cash in yet**, and need money now.
+- **Buyers who can wait**, and want to be paid first for doing so.
+- **Issuers**, who can let holders leave early without selling what the fund owns.
+
 ## What Stub does
 
 You sell the ticket and keep the stub.
@@ -47,7 +53,7 @@ Each step on the site links to its transaction.
 
 ## What I measured on Stellar mainnet
 
-I counted 29 fund and bond tokens at one ledger, [66171263](https://stub-puce.vercel.app/stuck). Two of the locked ones:
+I counted 29 fund and bond tokens at one ledger, [66171263](https://stub-puce.vercel.app/stuck). Only two of them are locked until a date, so this is a small market today:
 
 | Token | Addresses that hold it | Term ends | Money waiting to buy it on Stellar |
 |---|---|---|---|
@@ -92,19 +98,29 @@ flowchart LR
 
 `npm run check:live` reads their code from testnet and compares it with what CI built from this repository.
 
-## How to run it
+## How to run
 
-You need Node 20.20 or newer. None of this needs a key.
+You need Node 20.20 or newer and git. One command gives you your own working copy on testnet:
 
 ```
 git clone https://github.com/Non19614/stub.git && cd stub && npm ci
+npm run demo
+```
+
+Then open http://localhost:3000. The first start takes two to three minutes: it makes a throwaway test issuer, copies the live contracts' code from testnet, deploys it for you and builds the site. No Rust, no wallet, no key of yours. USDC from Arc is left out of your copy, because it needs test USDC from a faucet. It works on the [live site](https://stub-puce.vercel.app/buy).
+
+| Environment variable | Needed? | What it is |
+|---|---|---|
+| `ISSUER_SECRET` | `npm run demo` makes it, in `.env` | The key of the throwaway test issuer. Testnet only |
+| `NEW_VISITORS_PER_ADDRESS` | No, 20 if left out | New test wallets a day for one network address |
+
+Checks that need no key and use the live contracts (run `git checkout deployment.json` first if you ran the demo):
+
+```
 npm run test:unit        # 61 tests of the app
 npm run check:live       # the live contracts are this source
 npm run visit            # a robot sells and buys on the live site (needs Chrome)
-npm run build && npm start   # the site at localhost:3000
 ```
-
-On your own copy every page opens, but Sell and Buy need a test issuer: `npm run key:issuer` makes one, and [`scripts/deploy.ts`](scripts/deploy.ts) sets up its contracts. The live site is the easy way.
 
 The contracts need Rust and [Stellar CLI](https://github.com/stellar/stellar-cli) 30.1.0:
 

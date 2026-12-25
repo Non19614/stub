@@ -6,21 +6,23 @@
 // computer's build, so anyone can match the live contracts to the source.
 //
 // Run, once CI has passed on GitHub: npm run deploy   (add -- --force to replace)
+// With --from-ledger it copies the same files from testnet instead: see scripts/demo.ts.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { Keypair } from "@stellar/stellar-sdk";
 import { deployContracts, deployWasm, type Deployment } from "../lib/deploy";
-import { linuxBuild } from "../lib/linux-build";
+import { ledgerBuild, linuxBuild } from "../lib/linux-build";
 import { BIDS, CASH_CODE } from "../lib/demo";
 import { POOL_SIZE, buyerKey, issuerKey, poolKey, upkeepKey } from "../lib/keys";
 import { Asset, Operation, addr, friendbotFor, send } from "../lib/stellar";
 
 const OUT = "deployment.json";
+const build = async (): Promise<string> => (process.argv.includes("--from-ledger") ? ledgerBuild() : linuxBuild());
 
 /** A second desk that is never approved, for the "list a fake fund" attack. */
 async function addFakeFund(issuer: Keypair, d: Deployment): Promise<void> {
   const args = [addr(issuer.publicKey()), addr(d.shares), addr(d.cash)];
-  const fakeFund = await deployWasm(issuer, "fund", args, linuxBuild());
+  const fakeFund = await deployWasm(issuer, "fund", args, await build());
   writeFileSync(OUT, `${JSON.stringify({ ...d, fakeFund }, null, 2)}\n`);
 }
 
@@ -45,7 +47,7 @@ async function main(): Promise<void> {
     console.log('Add "-- --force" to deploy new contracts.');
     return;
   }
-  const files = linuxBuild(); // first, so that nothing is sent if it is refused
+  const files = await build(); // first, so that nothing is sent if it is refused
   await fund([issuer, upkeepKey(), ...buyers, ...pool]);
   console.log("Deploying to Stellar testnet…");
   const d = await deployContracts(issuer, files);
