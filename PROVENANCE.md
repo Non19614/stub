@@ -23,6 +23,9 @@ it.
 | `react`, `react-dom` | 19.3.1 | The web app | https://www.npmjs.com/package/react |
 | `@types/react`, `@types/react-dom` | 19.3.4, 19.3.0 | React type definitions | https://www.npmjs.com/package/@types/react |
 | `playwright-core` | 1.66.1 | Drive a real browser for the timing and screenshot scripts | https://www.npmjs.com/package/playwright-core |
+| `smart-account-kit` | 0.11.1 | The fingerprint wallet, on OpenZeppelin's smart account contract | https://www.npmjs.com/package/smart-account-kit |
+| `viem` | 2.58.15 | Talk to Arc and to a visitor's own wallet there | https://www.npmjs.com/package/viem |
+| `cargo-mutants`, `cargo-nextest` | not in the app | Break the contracts on purpose (`LIMITS.md`, M6) | https://crates.io/crates/cargo-mutants, https://crates.io/crates/cargo-nextest |
 | `server-only` | 0.0.1 | Build error if server code is imported by the browser | https://www.npmjs.com/package/server-only |
 | Archivo | downloaded by `next/font` at build time | Font for words, SIL Open Font License 1.1 | https://fonts.google.com/specimen/Archivo |
 | Spline Sans Mono | downloaded by `next/font` at build time | Font for numbers, SIL Open Font License 1.1 | https://fonts.google.com/specimen/Spline+Sans+Mono |
@@ -36,6 +39,10 @@ Node-26 types) for compatibility with the Next.js app that M1's page uses.
 |---|---|---|
 | Stellar **testnet** Soroban RPC | Deploy and call contracts | free, no real money |
 | Friendbot | Create and fund testnet accounts | free, testnet only |
+| Circle CCTP and its sandbox attestation service | Move test USDC from Arc to Stellar | free, testnet only |
+| Arc **testnet** RPC, Circle's faucet | Test USDC and its transactions | free, testnet only |
+| Stellar mainnet history archive, Horizon and RPC | Read only, for the count in `scripts/stuck.ts` | free |
+| Vercel, GitHub Actions | Host the site; build, test and run the robot | free plan |
 
-New dependencies will be added to this table as milestones need them (e.g.
-Circle CCTP in M5). Nothing proprietary, nothing from another entrant.
+Nothing proprietary, nothing from another entrant. The code was written with AI
+assistants (Claude and Claude Code), directed and tested by the builder.

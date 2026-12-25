@@ -78,7 +78,7 @@ Arc. It checks the result with the contract, not the page. A failed visit is not
 again and not removed. Everything is on test networks, and the robot is ours: these are
 not customers.
 
-**${runs.length} visits, ${runs.length - failed.length} without any fault, ${failed.length} with one.** First ${when(runs[0]!.at)}, last ${when(runs.at(-1)!.at)} UTC.
+**${runs.length} ${runs.length === 1 ? "visit" : "visits"}, ${runs.length - failed.length} without any fault, ${failed.length} with one.** First ${when(runs[0]!.at)}, last ${when(runs.at(-1)!.at)} UTC.
 
 | What it does | Tried | Worked | Failed | Usual time |
 |---|---|---|---|---|
