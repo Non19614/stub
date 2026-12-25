@@ -15,7 +15,7 @@ import {
 } from "../../../lib/calls";
 import { M2 } from "../../../lib/m2";
 import { BID_RULES, UNIT, money } from "../../../lib/demo";
-import { sendCall, u32, view } from "../../../lib/stellar";
+import { u32, view } from "../../../lib/stellar";
 import { Progress, Transactions, useSteps, type Plan } from "../../steps";
 import * as me from "../../wallet";
 import { Pass } from "./pass";
@@ -273,7 +273,7 @@ export function SaleView({ id }: { id: number }) {
                 act(step("settle", "Cashing out", "You cashed the shares out"), async () => {
                   // Refuse anything below what this page shows.
                   const call = settleBySellerCall(deployment.stub, id, there, pays);
-                  return (await sendCall(me.wallet(), call)).hash;
+                  return (await me.act(call)).hash;
                 }),
               )}
           </div>

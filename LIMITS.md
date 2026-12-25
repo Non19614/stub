@@ -35,7 +35,7 @@ every milestone by attacking our own work.
 - **Test accounts are refilled by our server** after a sale is cashed out, and once
   a day. If the testnet faucet is down for long, new sales will stop.
 - **The test wallet's key is kept in the visitor's browser storage.** That is fine
-  for test money and wrong for real money. Passkeys replace it in M4.
+  for test money and wrong for real money. Visitors can choose a passkey wallet instead.
 - **The seller waits for our server.** Our server holds the issuer's, test fund's and
   test buyers' keys. If it stops, a demo sale waits; it can do nothing with the
   visitor's own wallet.
@@ -51,6 +51,27 @@ every milestone by attacking our own work.
   `@stellar/stellar-sdk` 17.5.0 installs for its separate `/axios` version. We
   import the standard version. The only offered fix is an older major version of
   the SDK, so it is not applied.
+
+## The passkey wallet
+
+- **The kit is not audited.** We use Stellar's Smart Account Kit 0.11.1 and
+  OpenZeppelin's smart account contract. The kit's own notice says its code has had no
+  outside review, and that the contracts are later versions than the audited ones.
+- **Tested with a simulated fingerprint reader** in Chrome (`tests/live/passkey.ts`), and
+  not yet on real phones.
+- **The wallet's key in the browser is not the passkey.** It only signs requests to our
+  server. With it, somebody could open the test fund for this wallet's own sale. They
+  could not sell, bid, or move money: only the passkey signs for that.
+- **Clear the browser's data and we do not find the wallet again.** The passkey stays on
+  the device, but the site makes a new wallet. The same on a second device.
+- **A passkey belongs to one web address.** If this site moves, these wallets stay behind.
+- **Our server pays for two things only:** making this one kind of wallet, and calls to
+  the Stub contract that the visitor's own wallet has signed. `lib/passkey-wallet.ts`
+  decides, and `tests/unit/passkey-wallet.test.ts` tries to get past it.
+- **A visitor who chooses it uses two of the day's places**, because the instant wallet
+  is prepared as soon as somebody moves on the page.
+- **"Try to break it" always uses the plain key.** Its attacks skip the usual checks,
+  which the passkey route does not allow.
 
 ## The page "Who is stuck"
 

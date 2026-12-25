@@ -55,7 +55,7 @@ button:disabled { color: var(--muted); background: var(--page); border-color: va
   filter: drop-shadow(var(--shadow-ticket));
 }
 .half { padding: var(--s6); transition: transform var(--tear-time) var(--ease), background-color var(--tear-time); }
-.half > .main, .half > .small, .half > .rows { margin-top: var(--s4); }
+.half > button, .half > .small, .half > .rows { margin-top: var(--s4); }
 .what { font-weight: 500; }
 .cash {
   background: var(--surface); border-radius: var(--corner-ticket) 0 0 var(--corner-ticket);
@@ -273,3 +273,10 @@ pre { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); borde
 .set.one { grid-template-columns: 1fr; margin: 0; }
 .risks li::before { content: none; }
 .more { margin-top: var(--s4); }
+
+/* --- a second way in, beside the main button --- */
+.half > button + button { margin-left: var(--s3); }
+@media (max-width: 700px) {
+  .half > button, .locked button, .notice button { width: 100%; }
+  .half > button + button { margin-left: 0; }
+}

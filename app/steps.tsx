@@ -2,9 +2,10 @@
 
 // Progress of the current press, and the folded list of every transaction.
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { STUB_ERRORS } from "../lib/calls";
 import { codesIn, txLink } from "../lib/stellar";
+import { onPress } from "./wallet";
 
 export interface Plan {
   key: string;
@@ -76,9 +77,35 @@ export function useSteps() {
 }
 export type Steps = ReturnType<typeof useSteps>;
 
+/** Phones show the fingerprint prompt only just after a press, so ask for one. */
+function Confirm() {
+  const [go, setGo] = useState<(() => void) | null>(null);
+  useEffect(() => {
+    onPress((next) => setGo(() => next));
+    return () => onPress(null);
+  }, []);
+  if (!go) return null;
+  return (
+    <div className="notice" role="alert">
+      <p>Your turn: this step needs you.</p>
+      <button
+        className="main"
+        data-confirm
+        onClick={() => {
+          setGo(null);
+          go();
+        }}
+      >
+        Confirm with your fingerprint or face
+      </button>
+    </div>
+  );
+}
+
 export function Progress({ steps }: { steps: Steps }) {
   return (
     <>
+      <Confirm />
       {steps.now.length > 0 && (
         <ol className="progress" aria-live="polite">
           {steps.now.map((s) => (

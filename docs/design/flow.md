@@ -75,6 +75,13 @@ Next: they see what they are owed, live, and choose what the test fund pays. The
 Below: three ways to lose, and the sales that are live in the contract now.
 Each visitor has their own test seller, so visitors never wait for each other. `tests/live/buy.ts` walks it on testnet.
 
+## A fingerprint or face instead of the instant start
+
+On Sell and Buy, a second button beside the main one. It is shown only if the device can check a fingerprint, a face or a PIN.
+It makes a smart wallet that only the visitor's device can sign for. Our server sends everything and pays every fee; the wallet holds no XLM.
+Phones show the prompt only just after a press, so when a step needs it later, the page says "Your turn" with one button.
+The main button stays the instant start: nobody needs a passkey to finish. `tests/live/passkey.ts` walks both pages with it.
+
 ## The pages together
 
 Sell shows the way to "Who is stuck" and "Real case" from the problem it opens with, and to "Buy" once a sale has ended.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { M2 } from "../../lib/m2";
 import { txLink } from "../../lib/stellar";
 import { ATTACKS, asExpected, type Attack } from "../attacks";
@@ -16,6 +16,11 @@ interface Verdict {
 export function Attacks() {
   const [verdicts, setVerdicts] = useState<Record<string, Verdict>>({});
   const [busy, setBusy] = useState("");
+  // Attacks skip the usual checks, so they are sent by a plain key, not a passkey wallet.
+  useEffect(() => {
+    me.useOnly("instant");
+    return () => me.useOnly(null);
+  }, []);
   return (
     <ul className="attacks" data-refused={Object.values(verdicts).filter((v) => v.refused).length}>
       {ATTACKS.map((a) => (

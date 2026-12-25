@@ -263,24 +263,35 @@ export async function send(
  * only touch storage it named beforehand, and the sale number is not known until
  * it runs, so this names the next few sale numbers as well.
  */
-export async function sendList(source: Keypair, c: Call, spare = 15): Promise<RealResult> {
-  const r = await tryList(source, c, spare);
+export async function sendList(
+  source: Keypair,
+  c: Call,
+  spare = 15,
+  /** The same call, with somebody else's permission already in it. */
+  op: Op = callOp(c),
+): Promise<RealResult> {
+  const r = await tryList(source, c.contract, op, spare);
   // Refused on the ledger means nothing moved, so it is safe to list again.
-  const last = r.ok || !r.hash ? r : await tryList(source, c, spare);
+  const last = r.ok || !r.hash ? r : await tryList(source, c.contract, op, spare);
   if (!last.ok) throw new Error(`transaction ${last.hash} failed: ${last.reason}`);
   return last;
 }
 
-async function tryList(source: Keypair, c: Call, spare: number): Promise<RealResult> {
+async function tryList(
+  source: Keypair,
+  contract: string,
+  op: Op,
+  spare: number,
+): Promise<RealResult> {
   const [account, sim] = await Promise.all([
     getAccount(source.publicKey()),
-    simulate(source.publicKey(), c),
+    simulateOp(source.publicKey(), op),
   ]);
   const next = Number(scValToNative(sim.result!.retval));
   const slots = Array.from({ length: spare }, (_, i) =>
     xdr.LedgerKey.contractData(
       new xdr.LedgerKeyContractData({
-        contract: new Address(c.contract).toScAddress(),
+        contract: new Address(contract).toScAddress(),
         key: xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Sale"), u32(next + 1 + i)]),
         durability: xdr.ContractDataDurability.persistent,
       }),
@@ -300,7 +311,7 @@ async function tryList(source: Keypair, c: Call, spare: number): Promise<RealRes
   const fee = (BigInt(sim.minResourceFee) * 6n).toString();
   sim.transactionData.setResourceFee(fee);
   sim.minResourceFee = fee;
-  const tx = rpc.assembleTransaction(buildTx(account, callOp(c)), sim).build();
+  const tx = rpc.assembleTransaction(buildTx(account, op), sim).build();
   tx.sign(source);
   return submit(tx);
 }
@@ -309,12 +320,16 @@ export const sendCall = (source: Keypair, c: Call, room = false): Promise<RealRe
   send(source, callOp(c), { room });
 
 /** Simulate a call that must succeed as things stand now. */
-export async function simulate(
+export const simulate = (
   source: string,
   c: Call,
+): Promise<rpc.Api.SimulateTransactionSuccessResponse> => simulateOp(source, callOp(c));
+export async function simulateOp(
+  source: string,
+  op: Op,
 ): Promise<rpc.Api.SimulateTransactionSuccessResponse> {
   const sim = await patient(() =>
-    server.simulateTransaction(buildTx(new Account(source, "0"), callOp(c))),
+    server.simulateTransaction(buildTx(new Account(source, "0"), op)),
   );
   if (!rpc.Api.isSimulationSuccess(sim)) {
     throw new Error("error" in sim ? sim.error : "simulation failed");

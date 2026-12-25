@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePasskey } from "./use-passkey";
 import deployment from "../deployment.json";
 import { readBest, readSale } from "../lib/calls";
 import { BIDS, PAYOUTS, SELLER_BPS, SHARES, money } from "../lib/demo";
 import { M2 } from "../lib/m2";
 import { splitOver } from "../lib/quote";
-import { SAY } from "./flow";
+import { MAKE_WALLET, SAY } from "./flow";
 import { Progress, Transactions, useSteps } from "./steps";
 import { Ticket } from "./ticket";
 import * as me from "./wallet";
@@ -27,6 +28,7 @@ export function Sell({ children }: { children: React.ReactNode }) {
   const [percent, setPercent] = useState(100);
   const [stub, setStub] = useState(0n);
   const [seconds, setSeconds] = useState(0);
+  const passkey = usePasskey();
   const id = useRef(0);
   const shares = useRef<Promise<string> | null>(null);
   const firstPress = useRef(0);
@@ -41,7 +43,7 @@ export function Sell({ children }: { children: React.ReactNode }) {
 
   // Pick up a sale that was left half-way, from what the contract says.
   useEffect(() => {
-    const old = me.savedSale();
+    const old = me.resume("sale");
     if (!old) return;
     setBusy("Finding your sale");
     Promise.all([readSale(deployment.stub, old), me.waiting(), readBest(deployment.stub, old)])
@@ -84,8 +86,10 @@ export function Sell({ children }: { children: React.ReactNode }) {
       firstPress.current ||= performance.now();
       setPhase("offers");
       const wait = M2 && !id.current ? [SAY.approve] : [];
-      plan([SAY.shares, ...wait, SAY.list, SAY.bid(1), SAY.bid(2)]);
-      await run(SAY.shares, prepare);
+      const own = me.kind() === "passkey";
+      plan([...(own ? [MAKE_WALLET] : []), SAY.shares, ...wait, SAY.list, SAY.bid(1), SAY.bid(2)]);
+      if (own) await run(MAKE_WALLET, me.makePasskey);
+      await run(SAY.shares, own ? () => me.getShares(true) : prepare);
       if (!id.current) {
         if (M2) {
           await run(SAY.approve, () =>
@@ -210,7 +214,21 @@ export function Sell({ children }: { children: React.ReactNode }) {
           <>
             {phase === "start" && (
               <>
-                {main("Sell 100 test shares", () => void sell(percent))}
+                {main("Sell 100 test shares", () => {
+                  me.use("instant");
+                  void sell(percent);
+                })}
+                {passkey && !working && (
+                  <button
+                    disabled={busy !== ""}
+                    onClick={() => {
+                      me.use("passkey");
+                      void sell(percent);
+                    }}
+                  >
+                    Sell with your fingerprint or face
+                  </button>
+                )}
                 <p className="small">
                   Two test buyers will bid. Both are ours, and so is the test fund.
                 </p>

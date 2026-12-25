@@ -5,9 +5,11 @@ import {
   approveHolder,
   bid,
   cashOut,
+  makeWallet,
   offerSale,
   prepare,
   readAsk,
+  relay,
   setFund,
 } from "../../../lib/server";
 import { topUp } from "../../../lib/upkeep";
@@ -35,12 +37,16 @@ async function handle(req: Request): Promise<object> {
   const body: unknown = await req.json().catch(() => null);
   if (!body || typeof body !== "object") throw new Refusal("Bad request.");
   const ask = readAsk(body as Record<string, unknown>);
-  const { ticket } = body as { ticket?: unknown };
+  const { ticket, signed } = body as { ticket?: unknown; signed?: unknown };
   switch (ask.step) {
     case "prepare":
       return prepare(ask.pub, addressOf(req), ticket);
     case "ready":
       return prepare(ask.pub, addressOf(req), ticket, true);
+    case "passkey":
+      return makeWallet(ask, signed, addressOf(req));
+    case "relay":
+      return relay(ask, ticket, signed);
     case "offer":
       return offerSale(ask, ticket);
     case "accept": {

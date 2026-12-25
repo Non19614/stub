@@ -15,8 +15,8 @@ const WHAT = {
   claim: "the buyer's claim",
   stub: "the stub",
 } as const;
-/** The testnet's own form for an account address. */
-const ADDRESS = /^G[A-Z2-7]{55}$/;
+/** The testnet's own form for an address: an account, or a passkey wallet. */
+const ADDRESS = /^[GC][A-Z2-7]{55}$/;
 const step = (key: string, doing: string, done: string): Plan => ({ key, todo: doing, doing, done });
 
 export function Pass({
@@ -121,7 +121,7 @@ export function Pass({
                   onChange={(e) => setTo(e.target.value.trim())}
                   spellCheck={false}
                   autoComplete="off"
-                  placeholder="G…"
+                  placeholder="G… or C…"
                 />
               </label>
               <button

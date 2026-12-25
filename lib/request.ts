@@ -4,6 +4,7 @@
 // It is a plain message, not a transaction: nothing reaches the testnet, and the
 // signature cannot be used as one.
 
+import { hash } from "@stellar/stellar-sdk";
 import deployment from "../deployment.json";
 
 export const STEPS = [
@@ -18,6 +19,9 @@ export const STEPS = [
   "ready",
   "offer",
   "accept",
+  // For a passkey wallet: we pay for making it, and for the calls it has signed.
+  "passkey",
+  "relay",
 ] as const;
 export type StepName = (typeof STEPS)[number];
 
@@ -33,7 +37,19 @@ export interface Ask {
   percent: number;
   /** Unix seconds. */
   expires: number;
+  /** For "passkey" and "relay": the fingerprint of the call that is sent along. */
+  call?: string;
 }
+
+/** A call and the wallet's permission for it, both as the network encodes them. */
+export interface Signed {
+  func: string;
+  auth: string[];
+}
+export const markOf = (s: Signed): string =>
+  Array.from(hash(new TextEncoder().encode(JSON.stringify([s.func, s.auth])) as never), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
 
 export const askText = (a: Ask): string =>
   [
@@ -44,4 +60,5 @@ export const askText = (a: Ask): string =>
     `sale ${a.sale}`,
     `percent ${a.percent}`,
     `expires ${a.expires}`,
+    ...(a.call ? [`call ${a.call}`] : []),
   ].join("\n");

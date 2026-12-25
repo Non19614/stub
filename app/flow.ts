@@ -13,6 +13,13 @@ const words = (key: string, todo: string, doing: string, done: string): Plan => 
   doing,
   done,
 });
+/** For visitors who choose their fingerprint or face. */
+export const MAKE_WALLET = words(
+  "passkey",
+  "Make a wallet with your fingerprint or face",
+  "Making your wallet",
+  "You made a wallet that only your fingerprint or face can use",
+);
 export const SAY = {
   shares: words("shares", "Get 100 test shares", "Getting 100 test shares", "You got 100 test shares"),
   approve: words(

@@ -6,6 +6,8 @@ import deployment from "../../deployment.json";
 import { readBest, readOwed, readSale } from "../../lib/calls";
 import { MY_BID, PAYOUTS, RATE_BPS, SELLER_BPS, SHARES, UNIT, money } from "../../lib/demo";
 import { YEAR, quote } from "../../lib/quote";
+import { MAKE_WALLET } from "../flow";
+import { usePasskey } from "../use-passkey";
 import { Progress, Transactions, useSteps, type Plan } from "../steps";
 import * as me from "../wallet";
 
@@ -35,12 +37,13 @@ export function Buy({ children }: { children: React.ReactNode }) {
   const [got, setGot] = useState(0n);
   const [percent, setPercent] = useState(100);
   const [seconds, setSeconds] = useState(0);
+  const passkey = usePasskey();
   const id = useRef(0);
   const from = useRef(0);
 
   // Pick up a purchase that was left half-way, from what the contract says.
   useEffect(() => {
-    const old = me.boughtSale();
+    const old = me.resume("bought_sale");
     if (!old) return;
     setBusy("Finding your purchase");
     Promise.all([readSale(deployment.stub, old), readBest(deployment.stub, old)])
@@ -69,10 +72,13 @@ export function Buy({ children }: { children: React.ReactNode }) {
     return () => clearInterval(t);
   }, [phase, look]);
 
-  const buy = () =>
-    press(async () => {
+  const buy = (k?: me.Kind) => {
+    if (k) me.use(k);
+    return press(async () => {
       from.current ||= performance.now();
-      plan([SAY.cash, SAY.offer, SAY.bid(bid), SAY.accept]);
+      const own = me.kind() === "passkey";
+      plan([...(own ? [MAKE_WALLET] : []), SAY.cash, SAY.offer, SAY.bid(bid), SAY.accept]);
+      if (own) await run(MAKE_WALLET, me.makePasskey);
       await run(SAY.cash, me.getCash);
       await run(SAY.offer, async () => {
         const r = await me.ask("offer");
@@ -84,6 +90,7 @@ export function Buy({ children }: { children: React.ReactNode }) {
       await run(SAY.accept, async () => (await me.ask("accept", id.current)).hash!);
       setPhase("bought");
     });
+  };
 
   const pay = (p: number) =>
     press(async () => {
@@ -151,9 +158,16 @@ export function Buy({ children }: { children: React.ReactNode }) {
             (working ? (
               <Progress steps={steps} />
             ) : (
-              <button className="main" onClick={() => void buy()} disabled={busy !== ""}>
-                {busy || `Bid ${money(bid)} TUSD`}
-              </button>
+              <>
+                <button className="main" onClick={() => void buy("instant")} disabled={busy !== ""}>
+                  {busy || `Bid ${money(bid)} TUSD`}
+                </button>
+                {passkey && (
+                  <button onClick={() => void buy("passkey")} disabled={busy !== ""}>
+                    Bid with your fingerprint or face
+                  </button>
+                )}
+              </>
             ))}
           {phase === "start" && (
             <p className="small">The seller and the fund are ours. The seller takes any bid you can choose here.</p>
