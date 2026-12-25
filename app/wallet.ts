@@ -3,8 +3,10 @@
 
 import deployment from "../deployment.json";
 import {
+  bidCall,
   listCall,
   offerCall,
+  readBest,
   readCredit,
   saleCall,
   settleCall,
@@ -23,6 +25,7 @@ const TICKET = "stub_ticket";
 const SALE = "stub_sale";
 const PERCENT = "stub_percent";
 const BREAK = "stub_break_sale";
+const BOUGHT = "stub_bought_sale";
 
 export function wallet(): Keypair {
   const saved = localStorage.getItem(WALLET);
@@ -45,8 +48,12 @@ export const forgetSale = (): void => localStorage.removeItem(SALE);
 export const breakSale = (): number => Number(localStorage.getItem(BREAK) ?? 0);
 export const saveBreakSale = (id: number): void => localStorage.setItem(BREAK, String(id));
 
+export const boughtSale = (): number => Number(localStorage.getItem(BOUGHT) ?? 0);
+export const saveBought = (id: number): void => localStorage.setItem(BOUGHT, String(id));
+export const forgetBought = (): void => localStorage.removeItem(BOUGHT);
+
 function forgetWallet(): void {
-  for (const k of [WALLET, TICKET, SALE, BREAK]) localStorage.removeItem(k);
+  for (const k of [WALLET, TICKET, SALE, BREAK, BOUGHT]) localStorage.removeItem(k);
 }
 
 class Refused extends Error {
@@ -120,20 +127,30 @@ export async function getShares(toSell = false): Promise<string> {
     if (early && !approving) void approve().catch(() => {});
     return "";
   }
+  return setUp("prepare", (ticket) => {
+    if (early) void approve(ticket).catch(() => {});
+  });
+}
+
+/** Make sure this wallet exists and holds test cash, and that its test seller has shares. */
+export const getCash = (): Promise<string> => setUp("ready");
+
+async function setUp(step: "prepare" | "ready", started: (ticket?: string) => void = () => {}): Promise<string> {
   // Another visitor may be using the same setup account: then try a different one.
   for (let i = 0; i < 4; i++) {
-    const got = await ask("prepare").catch((e: unknown) => {
+    const got = await ask(step).catch((e: unknown) => {
       // This wallet cannot be used any more, so start with a new one.
       if (!(e instanceof Refused) || e.status !== 410 || i > 0) throw e;
       forgetWallet();
       return null;
     });
     if (!got) continue;
+    if (!got.xdr) return ""; // everything was there already
     const me = wallet();
-    const tx = new Transaction(got.xdr!, NETWORK);
+    const tx = new Transaction(got.xdr, NETWORK);
     // Creating the account is the only case that needs the visitor's signature.
     if (tx.operations.some((o) => o.source === me.publicKey())) tx.sign(me);
-    if (early) void approve(got.ticket).catch(() => {});
+    started(got.ticket);
     const r = await submit(tx);
     if (r.ok) {
       localStorage.setItem(TICKET, got.ticket!);
@@ -178,6 +195,14 @@ export const take = async (
   (await sendCall(wallet(), takeCall(deployment.stub, id, part, minShares, owedLimit))).hash;
 export const cashOutClaim = async (id: number, n: bigint, min: bigint): Promise<string> =>
   (await sendCall(wallet(), settleCall(deployment.stub, id, n, min))).hash;
+
+/** Bid test cash. Bidding the same again does nothing. */
+export async function bid(id: number, cash: bigint): Promise<string> {
+  const me = wallet().publicKey();
+  const top = await readBest(deployment.stub, id);
+  if (top?.buyer === me && top.cash >= cash) return "";
+  return (await sendCall(wallet(), bidCall(deployment.stub, id, me, cash))).hash;
+}
 
 /** Steps that take only the sale number. */
 export const signSale = async (

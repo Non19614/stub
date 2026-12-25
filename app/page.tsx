@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BID_RULES } from "../lib/demo";
 import { M2 } from "../lib/m2";
 import { Sell } from "./sell";
@@ -26,6 +27,10 @@ export default function Page() {
           </p>
         </div>
         <p className="small">Most of these funds are not on Stellar. This is a demo, not a fix for them.</p>
+        <p className="links more">
+          <Link href="/stuck">Who is stuck on Stellar</Link>
+          <Link href="/real-case">What really happened to one fund</Link>
+        </p>
       </section>
       <section>
         <h2>How it works</h2>

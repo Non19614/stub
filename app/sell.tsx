@@ -290,6 +290,12 @@ export function Sell({ children }: { children: React.ReactNode }) {
           <Link href={`/sale/${id.current}`}>See sale {id.current} as the contract sees it</Link>
         </p>
       )}
+      {over && (
+        <p className="links more">
+          <Link href="/buy">Now try the buyer&apos;s side</Link>
+          <Link href="/real-case">See it on a real fund</Link>
+        </p>
+      )}
       {(phase === "start" || over) && <Outcomes />}
       {phase === "start" && children}
     </div>

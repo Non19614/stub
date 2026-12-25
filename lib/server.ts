@@ -9,17 +9,33 @@ import deployment from "../deployment.json";
 import {
   allowCall,
   bidCall,
+  listCall,
   mayHold,
   readBest,
   readNextHolder,
   readOwed,
   readSale,
+  saleCall,
   setDeskCall,
   settleCall,
   type SaleView,
 } from "./calls";
 import { M2 } from "./m2";
-import { BIDS, CASH_CODE, MAX_RUNS, PAYOUTS, SHARES, SHARE_CODE } from "./demo";
+import {
+  BIDS,
+  BID_SECS,
+  BUYER_CASH,
+  CASH_CODE,
+  CUTOFF_SECS,
+  LOWEST,
+  MAX_RUNS,
+  PAYOUTS,
+  RATE_BPS,
+  SELLER_BPS,
+  SHARES,
+  SHARE_CODE,
+} from "./demo";
+import { openSaleOf } from "./live";
 import { POOL_SIZE, buyerKey, issuerKey, poolKey, senderFor, sign } from "./keys";
 import { EXPIRES_SECS, STEPS, askText, type Ask } from "./request";
 import {
@@ -32,12 +48,15 @@ import {
   TransactionBuilder,
   accountExists,
   accountsOf,
+  balance,
   callOp,
   getAccount,
   patient,
   permitOnce,
   scValToNative,
   send,
+  sendCall,
+  sendList,
   server,
   type Call,
   type Op,
@@ -157,25 +176,36 @@ function sendFor(sender: Keypair, actor: Keypair, c: Call): Promise<RealResult> 
 }
 
 /**
- * Give the visitor 100 test shares. For a new visitor this also creates their
- * account, which needs their signature: the transaction is returned half-signed
- * and the browser signs and sends it.
+ * Give a visitor who sells 100 test shares, or one who buys 100 TUSD. For a new
+ * visitor this also creates their account, which needs their signature: the
+ * transaction is returned half-signed and the browser signs and sends it.
+ *
+ * A visitor who buys also gets a test seller: their own sender account, which no
+ * other visitor uses, so two visitors' sales never wait for each other.
  */
 export async function prepare(
   pub: string,
   ip: string,
   ticket: unknown,
+  buys = false,
 ): Promise<{ xdr: string; ticket: string }> {
   const issuer = issuerKey();
   const from = issuer.publicKey();
   const shares = new Asset(SHARE_CODE, from);
   const cash = new Asset(CASH_CODE, from);
   const amount = (SHARES / 10_000_000n).toString();
-  const give = Operation.payment({ source: from, destination: pub, asset: shares, amount });
+  const pay = (destination: string, asset: Asset): Op =>
+    Operation.payment({ source: from, destination, asset, amount });
+  const admit = (who: string): Op[] =>
+    [shares, cash].flatMap((asset) => [
+      Operation.changeTrust({ asset, source: who }),
+      Operation.setTrustLineFlags({ source: from, trustor: who, asset, flags: { authorized: true } }),
+    ]);
 
   const known = await accountExists(pub);
   let place = "";
   let payer: Keypair;
+  let seller: Keypair | null = null;
   let ops: Op[];
   if (known) {
     payer = senderOf(pub, ticket);
@@ -184,9 +214,22 @@ export async function prepare(
     if (used >= BigInt(MAX_RUNS * 5)) {
       throw new Refusal("This test wallet has used its runs. Please start again.", 410);
     }
-    ops = [give];
+    ops = buys ? [] : [pay(pub, shares)];
+    if (buys) {
+      seller = payer;
+      const who = payer.publicKey();
+      const [mine, theirs, may] = await Promise.all([
+        balance(deployment.cash, pub),
+        balance(deployment.shares, who).catch(() => 0n), // no trustline yet
+        mayHold(deployment.shares, who).catch(() => false),
+      ]);
+      if (!may) ops.push(...admit(who));
+      if (theirs < SHARES) ops.push(pay(who, shares));
+      if (mine < BUYER_CASH) ops.push(pay(pub, cash));
+      if (ops.length === 0) return { xdr: "", ticket: String(ticket) };
+    }
   } else {
-    const holder = M2 ? readNextHolder(deployment.stub, pub) : null;
+    const holder = M2 && !buys ? readNextHolder(deployment.stub, pub) : null;
     holder?.catch(() => {}); // if no place is found, nobody waits for this
     place = await newPlace(ip);
     // Start the first sale's approval now, so that nobody has to wait for it.
@@ -195,20 +238,14 @@ export async function prepare(
       after(() => first.catch(() => {})); // the page asks again if this fails
     }
     payer = freePayer();
-    const sender = senderFor(place).publicKey();
+    const own = senderFor(place);
+    const sender = own.publicKey();
+    if (buys) seller = own;
     ops = [
       Operation.createAccount({ destination: pub, startingBalance: "20" }),
       Operation.createAccount({ destination: sender, startingBalance: "20" }),
-      ...[shares, cash].flatMap((asset) => [
-        Operation.changeTrust({ asset, source: pub }),
-        Operation.setTrustLineFlags({
-          source: from,
-          trustor: pub,
-          asset,
-          flags: { authorized: true },
-        }),
-      ]),
-      give,
+      ...admit(pub),
+      ...(buys ? [...admit(sender), pay(sender, shares), pay(pub, cash)] : [pay(pub, shares)]),
     ];
   }
   let b = new TransactionBuilder(await getAccount(payer.publicKey()), {
@@ -217,7 +254,7 @@ export async function prepare(
   });
   for (const op of ops) b = b.addOperation(op);
   const tx = b.setTimeout(60).build();
-  tx.sign(payer, issuer);
+  tx.sign(...new Set([payer, issuer, ...(seller ? [seller] : [])]));
   return { xdr: tx.toXDR(), ticket: known ? String(ticket) : ticketFor(pub, place) };
 }
 
@@ -248,7 +285,7 @@ const onTheWay = new Map<string, Promise<string>>();
  * number of their sale and the try, and the ledger takes each number once. So a
  * place is good for a fixed number of approvals, whichever wallet or server is used.
  */
-function approve(holder: string, place: string, n: number): Promise<string> {
+function approve(holder: string, place: string, n: number | string): Promise<string> {
   const going = onTheWay.get(holder);
   if (going) return going;
   const one = async (token: string): Promise<string> => {
@@ -291,10 +328,11 @@ export async function approveHolder(ask: Ask, ticket: unknown): Promise<string> 
   return have.every(Boolean) ? "" : approve(holder, String(ticket).split(".")[0]!, n);
 }
 
-async function ownSale(ask: Ask): Promise<SaleView> {
+/** The visitor's own sale. With `tester`, also one listed for them by their test seller. */
+async function ownSale(ask: Ask, tester = ""): Promise<SaleView> {
   const s = ask.sale > 0 ? await readSale(deployment.stub, ask.sale) : null;
   if (!s) throw new Refusal("There is no such sale.", 404);
-  if (s.seller !== ask.pub) throw new Refusal("That sale is not yours.", 403);
+  if (s.seller !== ask.pub && s.seller !== tester) throw new Refusal("That sale is not yours.", 403);
   if (s.count !== SHARES || s.fund !== deployment.fund) throw new Refusal("Not a demo sale.");
   return s;
 }
@@ -315,7 +353,7 @@ export async function bid(ask: Ask, ticket: unknown, n: 1 | 2): Promise<string> 
 export async function setFund(ask: Ask, ticket: unknown, open: boolean): Promise<string> {
   const sender = senderOf(ask.pub, ticket);
   if (!(PAYOUTS as readonly number[]).includes(ask.percent)) throw new Refusal("Not a demo payout.");
-  const s = await ownSale(ask);
+  const s = await ownSale(ask, sender.publicKey());
   if (s.stage !== "sold") throw new Refusal("This sale is not waiting for the fund.");
   const desk = setDeskCall(deployment.fund, ask.sale, open, ask.percent * 100);
   return (await sendFor(sender, issuerKey(), desk)).hash;
@@ -330,8 +368,64 @@ export async function cashOut(ask: Ask, ticket: unknown): Promise<string> {
   ]);
   if (s.stage === "done") return "";
   if (s.stage !== "sold") throw new Refusal("This sale has not been sold.");
+  if (s.claim && s.claim !== buyerKey(2).publicKey()) {
+    throw new Refusal("Somebody else outbid our test buyer. Only they can cash out.", 409);
+  }
   const n = owed?.shares ?? s.left; // the issuer may have taken some
   const min = (n * BigInt(ask.percent)) / 100n;
   const call = settleCall(deployment.stub, ask.sale, n, min > 0n ? min : 1n);
   return (await sendFor(sender, buyerKey(2), call)).hash;
+}
+
+// --- for a visitor who buys ----------------------------------------------------
+
+/** The visitor's test seller lists 100 shares. Asking twice gives the same sale. */
+export async function offerSale(ask: Ask, ticket: unknown): Promise<{ hash: string; id: string }> {
+  const seller = senderOf(ask.pub, ticket);
+  if (!M2) throw new Refusal("Buying needs the second contract.");
+  const who = seller.publicKey();
+  const { stub, shares, cash, fund } = deployment;
+  const waiting = await openSaleOf(stub, who);
+  const top = waiting ? await readBest(stub, waiting) : null;
+  // If a stranger has bid on it, leave it to them and list another.
+  if (waiting && (!top || top.buyer === ask.pub)) return { hash: "", id: String(waiting) };
+  const [holder, n] = await Promise.all([readNextHolder(stub, who), listed(who)]);
+  if (n >= MAX_RUNS) {
+    throw new Refusal("This test wallet has used its runs. Please start again.", 410);
+  }
+  const have = await Promise.all([mayHold(shares, holder), mayHold(cash, holder)]);
+  // "s" keeps these permissions apart from those for the visitor's own sales.
+  if (!have.every(Boolean)) await approve(holder, String(ticket).split(".")[0]!, `s${n}`);
+  const now = Math.floor(Date.now() / 1000);
+  const r = await sendList(
+    seller,
+    listCall(stub, {
+      seller: who,
+      fund,
+      shares,
+      cash,
+      count: SHARES,
+      lowest: LOWEST,
+      rateBps: RATE_BPS,
+      sellerBps: SELLER_BPS,
+      bidsClose: now + BID_SECS,
+      sellerCutoff: now + BID_SECS + CUTOFF_SECS,
+    }),
+  );
+  return { hash: r.hash, id: String(r.value) };
+}
+
+/** The test seller accepts, but only while this visitor's bid is the best one. */
+export async function acceptSale(ask: Ask, ticket: unknown): Promise<string> {
+  const seller = senderOf(ask.pub, ticket);
+  const [s, best] = await Promise.all([
+    readSale(deployment.stub, ask.sale),
+    readBest(deployment.stub, ask.sale),
+  ]);
+  if (!s) throw new Refusal("There is no such sale.", 404);
+  if (s.seller !== seller.publicKey()) throw new Refusal("That sale is not from your test seller.", 403);
+  if (s.stage === "sold" && s.claim === ask.pub) return "";
+  if (s.stage !== "open") throw new Refusal("This sale is no longer open.");
+  if (best?.buyer !== ask.pub) throw new Refusal("Your bid is not the best one.", 409);
+  return (await sendCall(seller, saleCall(deployment.stub, "accept", ask.sale))).hash;
 }

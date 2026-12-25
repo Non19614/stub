@@ -67,6 +67,18 @@ Main action: set an assumed bid and split, and see the third ending on the ticke
 Below: who got each payment, why Stub makes no extra money, and two funds that have not gone so well.
 Every amount comes from `lib/cases.ts` with its filing; `tests/unit/replay.test.ts` checks the sums against the contract's order of payment.
 
+## 9. Buy (`/buy`)
+
+Sees: what they pay, what they are paid first, and what they make or lose if the fund pays 100, 85, 70 or 38%, now or a year late, or never.
+Main action: **Bid**. The visitor's wallet signs the bid. Our test seller lists the shares before it and accepts after it.
+Next: they see what they are owed, live, and choose what the test fund pays. Their wallet signs the cash-out and collects.
+Below: three ways to lose, and the sales that are live in the contract now.
+Each visitor has their own test seller, so visitors never wait for each other. `tests/live/buy.ts` walks it on testnet.
+
+## The pages together
+
+Sell shows the way to "Who is stuck" and "Real case" from the problem it opens with, and to "Buy" once a sale has ended.
+
 ## States
 
 | State | What shows |

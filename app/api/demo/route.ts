@@ -1,5 +1,15 @@
 import { after } from "next/server";
-import { Refusal, approveHolder, bid, cashOut, prepare, readAsk, setFund } from "../../../lib/server";
+import {
+  Refusal,
+  acceptSale,
+  approveHolder,
+  bid,
+  cashOut,
+  offerSale,
+  prepare,
+  readAsk,
+  setFund,
+} from "../../../lib/server";
 import { topUp } from "../../../lib/upkeep";
 
 export const runtime = "nodejs";
@@ -29,6 +39,15 @@ async function handle(req: Request): Promise<object> {
   switch (ask.step) {
     case "prepare":
       return prepare(ask.pub, addressOf(req), ticket);
+    case "ready":
+      return prepare(ask.pub, addressOf(req), ticket, true);
+    case "offer":
+      return offerSale(ask, ticket);
+    case "accept": {
+      const hash = await acceptSale(ask, ticket);
+      topUpLater(); // this visitor never asks for "cashout"
+      return { hash };
+    }
     case "approve":
       return { hash: await approveHolder(ask, ticket) };
     case "bid1":

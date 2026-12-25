@@ -218,6 +218,7 @@ td[data-more="true"] { color: var(--ink); font-weight: 600; }
 .locked .links { margin-top: auto; }
 .links a { display: inline-flex; align-items: center; min-height: 44px; margin-right: var(--s4); }
 .intro + .fold { margin-top: var(--s4); }
+.intro + .count { margin-top: var(--s5); }
 .fold .count tr:last-child > * { border-bottom: 0; }
 .go {
   display: inline-flex; align-items: center; min-height: var(--control); margin-bottom: var(--s4); padding: 0 var(--s5);
@@ -267,3 +268,8 @@ pre { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); borde
 @media (max-width: 700px) {
   .set { grid-template-columns: 1fr; }
 }
+
+/* --- buy --- */
+.set.one { grid-template-columns: 1fr; margin: 0; }
+.risks li::before { content: none; }
+.more { margin-top: var(--s4); }

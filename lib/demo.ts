@@ -9,6 +9,10 @@ export const SHARES = 100n * UNIT;
 export const LOWEST = 70n * UNIT;
 /** What our two test buyers bid. The page says they are ours. */
 export const BIDS = [75n * UNIT, 80n * UNIT] as const;
+/** What a visitor who buys may bid, in whole TUSD. Our test seller takes any of these. */
+export const MY_BID = { from: 70, to: 95, first: 80 } as const;
+/** Test cash given to a visitor who buys, if they have less. */
+export const BUYER_CASH = 100n * UNIT;
 export const RATE_BPS = 1_000;
 export const SELLER_BPS = 5_000;
 /** The contract's rules, for the page. The first contract lacks them: see m2.ts. */

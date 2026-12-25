@@ -80,6 +80,18 @@ every milestone by attacking our own work.
   payment. We found no source that says whether anything was paid.
 - Three funds are examples, not evidence of how often each ending happens.
 
+## The page "Buy"
+
+- **There is no real auction on it.** Our test seller takes any bid the page offers, so
+  the price says nothing about what a real seller or buyer would agree to.
+- **The visitor chooses what the fund pays.** In real life nobody can.
+- **"After a year" is worked out, not waited for.** It uses the contract's formula.
+- **The contract is open to anyone.** A stranger with test cash can outbid the visitor,
+  or our test buyers on the Sell page. The outbid money comes back in full, and the page
+  says what happened, but that visitor has to start again.
+- **"Live in the contract" looks at the newest 100 sales** and shows up to 6. It cannot
+  tell which are ours. All of them are test sales.
+
 ## M2: paying on accept, late bids, separate shares, passing on, exact money
 
 **The demo runs the M2 contract**, at the addresses in `deployment.json`. What
