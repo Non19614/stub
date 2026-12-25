@@ -20,6 +20,9 @@ const SAY = {
   cash: step("cash", "Get 100 test TUSD", "Getting your test cash", "You have your test cash"),
   offer: (m: Money) => step("offer", `Test seller locks ${count(m)}`, `The test seller is locking ${count(m)}`, `The test seller locked ${count(m)}`),
   burn: step("burn", "USDC leaves Arc", "Our test buyer is sending USDC on Arc", "0.08 USDC left Arc, another chain"),
+  connect: step("connect", "Connect your wallet on Arc", "Waiting for your wallet", "Your wallet on Arc is connected"),
+  allow: step("allow", "Let the bridge take 0.08 USDC", "Your wallet asks: let the bridge take 0.08 USDC", "You let the bridge take 0.08 USDC"),
+  mine: step("mine", "Your USDC leaves Arc", "Your wallet asks: send 0.08 USDC", "Your 0.08 USDC left Arc, another chain"),
   arrive: step("arrive", "Circle's bridge delivers it here", "Circle's bridge is bringing it to Stellar", "It arrived in your wallet on Stellar"),
   bid: (n: bigint, m: Money) => step("bid", `Bid ${amount(n, m)}`, `Bidding ${amount(n, m)}`, `You bid ${amount(n, m)}`),
   accept: step("accept", "Test seller accepts", "The test seller is accepting", "The test seller accepted your bid"),
@@ -44,6 +47,8 @@ export function Buy({ children }: { children: React.ReactNode }) {
   const [percent, setPercent] = useState(100);
   const [seconds, setSeconds] = useState(0);
   const passkey = usePasskey();
+  /** The visitor's own USDC left Arc in an earlier visit and still waits to be used. */
+  const [sent, setSent] = useState(false);
   const id = useRef(0);
   const from = useRef(0);
   /** The transaction on Arc, so that a second try never sends twice. */
@@ -52,11 +57,14 @@ export function Buy({ children }: { children: React.ReactNode }) {
   // Pick up a purchase that was left half-way, from what the contract says.
   useEffect(() => {
     const old = me.resume("bought_sale");
+    setSent(me.onItsWay() !== "");
     if (!old) return;
     setBusy("Finding your purchase");
     Promise.all([readSale(deployment.stub, old), readBest(deployment.stub, old)])
       .then(([s, top]) => {
         const mine = me.address();
+        // Closed before the seller accepted: the next press picks that sale up again.
+        if (s?.stage === "open" && top?.buyer === mine) return void (id.current = old);
         if (!s || !top || s.claim !== mine || s.stage === "open") return me.forgetBought();
         id.current = old;
         setBid(top.cash);
@@ -123,6 +131,68 @@ export function Buy({ children }: { children: React.ReactNode }) {
       me.saveBought(id.current);
       await run(SAY.accept, async () => (await me.ask("accept", id.current)).hash!);
       onArc.current = "";
+      setPhase("bought");
+    });
+  };
+
+  /** The same again, with USDC from the visitor's own wallet on Arc. */
+  const buyWithMine = () => {
+    me.use("instant");
+    setCur(FROM_ARC);
+    setBid(ARC_BID);
+    return press(async () => {
+      from.current ||= performance.now();
+      const arc = await import("../arc-wallet");
+      // A bid that was made already holds the money, so never ask for it again.
+      const made = id.current > 0 && (await me.waitsForSeller(id.current, FROM_ARC.token));
+      // Money that left Arc before, perhaps in an earlier visit, is used first.
+      const before = me.onItsWay();
+      const ask = !made && !before;
+      plan([
+        ...(ask ? [SAY.connect] : []),
+        ...(made ? [] : [SAY.cash, SAY.offer(FROM_ARC)]),
+        ...(ask ? [SAY.allow, SAY.mine] : []),
+        ...(made ? [] : [SAY.arrive, SAY.bid(ARC_BID, FROM_ARC)]),
+        SAY.accept,
+      ]);
+      if (!made) {
+        let who: `0x${string}` | null = null;
+        if (ask) {
+          await run(SAY.connect, async () => {
+            who = await arc.connect();
+            return "";
+          });
+        }
+        try {
+          await run(SAY.cash, me.getCash);
+          await run(SAY.offer(FROM_ARC), async () => {
+            const r = await me.offerUsdc(true);
+            id.current = r.id;
+            return r.hash;
+          });
+        } catch (e) {
+          if (!(e instanceof me.StillComing)) throw e;
+          me.forgetOnArc();
+          setSent(false);
+          throw new Error("This test wallet has used its runs, so your test USDC stays in it. Try again to start with a new one.");
+        }
+        if (who) {
+          const mine: `0x${string}` = who;
+          await run(SAY.allow, () => arc.allow(mine));
+          await run(SAY.mine, () => arc.send(mine, me.address(), me.rememberOnArc));
+        } else {
+          await arc.wait(before).catch((e: unknown) => {
+            if (e instanceof arc.Refused) me.forgetOnArc();
+            throw e;
+          });
+        }
+        await run(SAY.arrive, () => me.arrive(me.onItsWay()));
+        await run(SAY.bid(ARC_BID, FROM_ARC), () => me.bid(id.current, ARC_BID));
+      }
+      me.saveBought(id.current);
+      me.forgetOnArc();
+      setSent(false);
+      await run(SAY.accept, async () => (await me.ask("accept", id.current)).hash!);
       setPhase("bought");
     });
   };
@@ -264,6 +334,30 @@ export function Buy({ children }: { children: React.ReactNode }) {
             Bid {amount(ARC_BID, FROM_ARC)} from Arc
           </button>
           <p className="small">Test USDC on both sides. The buyer on Arc is ours.</p>
+          <details className="fold" open={sent}>
+            <summary>Use your own wallet instead</summary>
+            <div className="own">
+              {sent ? (
+                <p>
+                  <b>Your USDC left Arc in an earlier visit.</b> It is still yours. Finish the bid with it.
+                </p>
+              ) : (
+                <p>
+                  With MetaMask or another browser wallet, and free test USDC on Arc from{" "}
+                  <a href="https://faucet.circle.com" rel="noreferrer">
+                    faucet.circle.com
+                  </a>
+                  . Use an account with no real money in it.
+                </p>
+              )}
+              <button onClick={() => void buyWithMine()} disabled={busy !== ""}>
+                {sent ? "Finish my bid" : "Connect my wallet"}
+              </button>
+              <p className="small">
+                Your wallet will ask twice: to let Circle&apos;s bridge take {amount(ARC_BID, FROM_ARC)}, and to send it.
+              </p>
+            </div>
+          </details>
         </section>
       )}
       <Outcomes bid={bid} cur={cur} />

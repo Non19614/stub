@@ -5,10 +5,11 @@
 
 import { chromium, type Page } from "playwright-core";
 import deployment from "../../deployment.json";
-import { readSale } from "../../lib/calls";
+import { bidCall, readSale } from "../../lib/calls";
+import { LOWEST } from "../../lib/demo";
 import { ARC_BID, FROM_ARC, USDC } from "../../lib/money";
 import { askText, type Ask } from "../../lib/request";
-import { NETWORK, Transaction, balance, submit } from "../../lib/stellar";
+import { NETWORK, Transaction, balance, sendCall, submit } from "../../lib/stellar";
 import { Visitor } from "./client";
 
 const URL = process.argv[2] ?? "http://localhost:3000";
@@ -85,6 +86,29 @@ async function main(): Promise<void> {
   check("delivered again, it gives nothing more", again.status === 200 && again.body.hash === "" && (await balance(USDC, v.key.publicKey())) === ARC_BID);
   const third = await v.ask("burn", Number(mine.body.id));
   check("asked once more, it does not pay again", third.status === 200 && third.body.hash === "");
+
+  // Listing for "my own USDC" must not be a way to more of ours than three times.
+  const greedy = new Visitor(URL);
+  await greedy.start();
+  const list = async (step: "offer" | "offerown") => {
+    const up = await greedy.ask("ready");
+    if (up.body.xdr) {
+      const tx = new Transaction(up.body.xdr, NETWORK);
+      if (tx.operations.some((o) => o.source === greedy.key.publicKey())) tx.sign(greedy.key);
+      const r = await submit(tx);
+      if (!r.ok) throw new Error(`ready: ${r.reason.slice(0, 200)}`);
+    }
+    const r = await greedy.ask(step);
+    if (r.status !== 200) throw new Error(`${step}: ${r.body.error}`);
+    return Number(r.body.id);
+  };
+  for (let i = 0; i < 3; i++) {
+    const sale = await list("offer");
+    await sendCall(greedy.key, bidCall(deployment.stub, sale, greedy.key.publicKey(), LOWEST));
+    const r = await greedy.ask("accept", sale);
+    if (r.status !== 200) throw new Error(`accept: ${r.body.error}`);
+  }
+  refuse("our buyer on Arc pays a fourth time, for a sale listed as the visitor's own", await greedy.ask("burn", await list("offerown")));
 
   check(`no browser errors ${errors.slice(0, 2).join(" ").slice(0, 200)}`, errors.length === 0);
   await browser.close();

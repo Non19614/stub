@@ -281,3 +281,4 @@ pre { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); borde
   .half > button + button { margin-left: 0; }
 }
 .abroad button { margin: var(--s4) 0 var(--s3); }
+.own { padding: 0 0 var(--s4); }

@@ -22,9 +22,10 @@ export const STEPS = [
   // For a passkey wallet: we pay for making it, and for the calls it has signed.
   "passkey",
   "relay",
-  // For a bid that comes from another chain: list a sale in USDC, send the USDC from
-  // our test buyer on Arc, and deliver it on Stellar.
+  // For a bid that comes from another chain: list a sale in USDC, for our test
+  // buyer on Arc or for the visitor's own wallet there, send ours, and deliver either.
   "offerusdc",
+  "offerown",
   "burn",
   "arrive",
 ] as const;

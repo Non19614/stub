@@ -526,19 +526,21 @@ export async function offerSale(
   ask: Ask,
   ticket: unknown,
   cur: Money = TUSD,
+  /** The visitor pays from Arc with their own USDC, so ours is not needed. */
+  own = false,
 ): Promise<{ hash: string; id: string }> {
   const { sender: seller, address, place } = whoIs(ask.pub, ticket);
   if (!M2) throw new Refusal("Buying needs the second contract.");
   const who = seller.publicKey();
   const { stub, shares, cash } = deployment;
-  if (cur === FROM_ARC) await mustHaveUsdc();
+  if (cur === FROM_ARC) await mustHaveUsdc(!own);
   const waiting = await openSaleOf(stub, who, cur.token);
   const top = waiting ? await readBest(stub, waiting) : null;
   // If a stranger has bid on it, leave it to them and list another.
   if (waiting && (!top || top.buyer === address)) return { hash: "", id: String(waiting) };
   const [holder, n] = await Promise.all([readNextHolder(stub, who), listed(who)]);
-  // Fewer in USDC: each one spends some of what our test buyer on Arc has.
-  if (n >= (cur === FROM_ARC ? ARC_RUNS : MAX_RUNS)) {
+  // Fewer when our test buyer on Arc pays: each one spends some of what it has.
+  if (n >= (cur === FROM_ARC && !own ? ARC_RUNS : MAX_RUNS)) {
     throw new Refusal("This test wallet has used its runs. Please start again.", 410);
   }
   const have = await Promise.all([mayHold(shares, holder), mayHold(cash, holder)]);
@@ -590,10 +592,13 @@ const ARC_AMOUNT = ARC_BID / 10n;
 const ARC_SPARE = 20_000n;
 
 /** Say so before the visitor starts, not half-way. */
-async function mustHaveUsdc(): Promise<void> {
+async function mustHaveUsdc(ours = true): Promise<void> {
   if (!HAS_ARC) throw new Refusal("This site has no USDC test fund.", 404);
-  const [abroad, fund] = await Promise.all([arcBalance(), balance(USDC, FROM_ARC.fund)]);
-  if (abroad < ARC_AMOUNT + ARC_SPARE || fund < FROM_ARC.shares) {
+  const [abroad, fund] = await Promise.all([ours ? arcBalance() : null, balance(USDC, FROM_ARC.fund)]);
+  if (fund < FROM_ARC.shares) {
+    throw new Refusal("Our USDC test fund is empty for now. The other bids still work.", 503);
+  }
+  if (abroad !== null && abroad < ARC_AMOUNT + ARC_SPARE) {
     throw new Refusal("Our test buyer on Arc has run out of test USDC. The other bids still work.", 503);
   }
 }
@@ -612,6 +617,10 @@ export async function sendFromArc(ask: Ask, ticket: unknown): Promise<string> {
   await mustHaveUsdc();
   const s = await ownSale(ask, sender.publicKey());
   if (s.fund !== FROM_ARC.fund || s.stage !== "open") throw new Refusal("This sale does not wait for USDC.");
+  // A sale listed for the visitor's own USDC must not get past the limit on ours.
+  if ((await listed(sender.publicKey())) > ARC_RUNS) {
+    throw new Refusal("Our test buyer has paid for this wallet often enough. Please use your own USDC.", 403);
+  }
   const [best, has] = await Promise.all([readBest(deployment.stub, ask.sale), balance(USDC, address)]);
   if (best || has >= ARC_BID) return ""; // the money is here already
   const going = paidOnArc.get(ask.sale);

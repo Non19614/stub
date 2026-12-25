@@ -63,10 +63,17 @@ every milestone by attacking our own work.
   then still theirs.
 - **It is a few cents.** One bid is 0.08 USDC for a tenth of a share, so that free faucet
   money lasts. When ours runs out, the page says so.
-- **One wallet can do this only while its test seller has listed fewer than 3 sales.**
-  Each one spends some of our test USDC.
+- **Our buyer pays only while a visitor's test seller has listed fewer than 3 sales.**
+  Each one spends some of our test USDC. With your own USDC the limit is 8.
 - **Our server decides who gets a delivery it pays for:** only the visitor's own wallet,
   read from the message Circle signed (`lib/cctp.ts`).
+
+- **Your own wallet on Arc is optional.** The page asks it for one bid's worth and no more:
+  it lets the bridge take 0.08 USDC, then sends it. Both are ordinary transactions you
+  approve, and we never see the wallet's key. `tests/live/own-wallet.ts` checks this with a
+  stand-in for MetaMask that signs with a test key, not with MetaMask itself.
+- **Clear the browser's data while your USDC is crossing and it is lost.** It arrives at the
+  test wallet this browser made, and only this browser has that key.
 
 ## The passkey wallet
 

@@ -11,6 +11,7 @@ import {
   listCall,
   offerCall,
   readBest,
+  readSale,
   readCredit,
   saleCall,
   settleCall,
@@ -37,7 +38,7 @@ export const useOnly = (k: Kind | null): void => {
 };
 
 /** The two kinds never share anything that is kept. */
-const NAMES = ["wallet", "ticket", "sale", "percent", "break_sale", "bought_sale", "address", "credential"] as const;
+const NAMES = ["wallet", "ticket", "sale", "percent", "break_sale", "bought_sale", "address", "credential", "arc_tx"] as const;
 type Name = (typeof NAMES)[number];
 const at = (n: Name, k: Kind): string => (k === "passkey" ? `stub_passkey_${n}` : `stub_${n}`);
 // A step that takes time says which kind it began with, in case the visitor switches.
@@ -88,8 +89,17 @@ export const boughtSale = (): number => Number(kept("bought_sale"));
 export const saveBought = (id: number): void => keep("bought_sale", String(id));
 export const forgetBought = (): void => drop(kind(), "bought_sale");
 
-const forgetWallet = (k: Kind): void =>
+/** This wallet is used up, but the visitor's own USDC is on its way to it. */
+export class StillComing extends Error {
+  constructor() {
+    super("Your USDC from Arc is on its way to this test wallet. Finish that bid on the Buy page first.");
+  }
+}
+/** Start with a new wallet, unless that would lose the visitor's own USDC. */
+function forgetWallet(k: Kind): void {
+  if (kept("arc_tx", k)) throw new StillComing();
   drop(k, "wallet", "ticket", "sale", "break_sale", "bought_sale", "address", "credential");
+}
 
 class Refused extends Error {
   constructor(
@@ -303,16 +313,20 @@ export const cashOutClaim = async (id: number, n: bigint, min: bigint): Promise<
   (await act(settleCall(deployment.stub, id, n, min))).hash;
 
 /** Our test seller lists a sale in USDC, for a bid that comes from another chain. */
-export async function offerUsdc(): Promise<{ id: number; hash: string }> {
+export async function offerUsdc(own = false): Promise<{ id: number; hash: string }> {
   const k = kind();
   try {
-    const r = await ask("offerusdc");
+    const r = await ask(own ? "offerown" : "offerusdc");
     return { id: Number(r.id), hash: r.hash! };
   } catch (e) {
     if (e instanceof Refused && e.status === 410) forgetWallet(k);
     throw e;
   }
 }
+/** The visitor's own USDC that left Arc and has not been used yet: its transaction there. */
+export const onItsWay = (): string => kept("arc_tx");
+export const rememberOnArc = (hash: string): void => keep("arc_tx", hash);
+export const forgetOnArc = (): void => drop(kind(), "arc_tx");
 /** Our test buyer on Arc sends its USDC to this wallet. Gives the transaction on Arc. */
 export const fromArc = async (id: number): Promise<string> => (await ask("burn", id)).hash!;
 /** Bring USDC that left Arc in this transaction into this wallet. */
@@ -321,10 +335,17 @@ export const arrive = async (onArc: string): Promise<string> =>
 
 /** Bid test cash. Bidding the same again does nothing. */
 export async function bid(id: number, cash: bigint): Promise<string> {
-  const me = mine();
+  if (await hasBid(id, cash)) return "";
+  return (await act(bidCall(deployment.stub, id, mine(), cash))).hash;
+}
+async function hasBid(id: number, cash: bigint): Promise<boolean> {
   const top = await readBest(deployment.stub, id);
-  if (top?.buyer === me && top.cash >= cash) return "";
-  return (await act(bidCall(deployment.stub, id, me, cash))).hash;
+  return top !== null && top.buyer === mine() && top.cash >= cash;
+}
+/** This wallet's bid in `money` is the best one on an open sale: its money is in there. */
+export async function waitsForSeller(id: number, money: string): Promise<boolean> {
+  const [s, best] = await Promise.all([readSale(deployment.stub, id), hasBid(id, 1n)]);
+  return best && s?.stage === "open" && s.cash === money;
 }
 
 /** Steps that take only the sale number. */

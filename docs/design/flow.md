@@ -88,6 +88,8 @@ A section under the two cards, with one button: **Bid 0.08 USDC from Arc**. It i
 The same screens as the usual purchase, in USDC, with two more steps: the USDC leaves Arc, and Circle's bridge delivers it to the visitor's wallet. Each has its own link, one on Arc's explorer.
 `npm run usdc` sets it up. `tests/live/arc.ts` walks it.
 
+Under the button, folded away: **Use your own wallet instead**. The visitor's wallet joins Arc's test network, lets the bridge take one bid's worth, and sends it. If they leave halfway, the page opens this part on the next visit and offers **Finish my bid**. `tests/live/own-wallet.ts` walks it, with a "no" at each question.
+
 ## The pages together
 
 Sell shows the way to "Who is stuck" and "Real case" from the problem it opens with, and to "Buy" once a sale has ended.

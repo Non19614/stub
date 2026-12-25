@@ -54,6 +54,8 @@ async function handle(req: Request): Promise<object> {
       return offerSale(ask, ticket);
     case "offerusdc":
       return offerSale(ask, ticket, FROM_ARC);
+    case "offerown":
+      return offerSale(ask, ticket, FROM_ARC, true);
     case "burn":
       return { hash: await sendFromArc(ask, ticket) };
     case "arrive":

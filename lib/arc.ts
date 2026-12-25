@@ -2,19 +2,14 @@
 // chain, with real testnet USDC. Its key is worked out from the issuer secret, like
 // every other test account of ours, so nothing new has to be stored.
 
-import { createPublicClient, createWalletClient, fallback, http, maxUint256, parseAbi } from "viem";
+import { createPublicClient, createWalletClient, fallback, http, maxUint256 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { arcTestnet } from "viem/chains";
-import { ARC_DOMAIN, ARC_MESSENGER, ARC_USDC, CIRCLE, FORWARDER_32, STELLAR_DOMAIN, hookFor } from "./cctp";
+import { ARC_ABI, burnArgs } from "./arc-burn";
+import { ARC_DOMAIN, ARC_MESSENGER, ARC_USDC, CIRCLE } from "./cctp";
 import { arcSecret } from "./keys";
 import { sleep } from "./stellar";
 
-const ABI = parseAbi([
-  "function approve(address,uint256) returns (bool)",
-  "function allowance(address,address) view returns (uint256)",
-  "function balanceOf(address) view returns (uint256)",
-  "function depositForBurnWithHook(uint256,uint32,bytes32,address,bytes32,uint256,uint32,bytes)",
-]);
 const transport = fallback(arcTestnet.rpcUrls.default.http.map((url) => http(url, { timeout: 10_000 })));
 const reader = createPublicClient({ chain: arcTestnet, transport });
 const buyer = () => privateKeyToAccount(arcSecret());
@@ -23,24 +18,24 @@ const wallet = () => createWalletClient({ account: buyer(), chain: arcTestnet, t
 export const arcAddress = (): string => buyer().address;
 /** In USDC's 6 decimals. Arc's own fees come out of it too. */
 export const arcBalance = (): Promise<bigint> =>
-  reader.readContract({ address: ARC_USDC, abi: ABI, functionName: "balanceOf", args: [buyer().address] });
+  reader.readContract({ address: ARC_USDC, abi: ARC_ABI, functionName: "balanceOf", args: [buyer().address] });
 
 /** Circle's contract may take our test buyer's USDC. Needed once. */
 export async function allowBridge(): Promise<string> {
   const args = [buyer().address, ARC_MESSENGER] as const;
-  const has = await reader.readContract({ address: ARC_USDC, abi: ABI, functionName: "allowance", args });
+  const has = await reader.readContract({ address: ARC_USDC, abi: ARC_ABI, functionName: "allowance", args });
   if (has > maxUint256 / 2n) return "";
-  const hash = await wallet().writeContract({ address: ARC_USDC, abi: ABI, functionName: "approve", args: [ARC_MESSENGER, maxUint256] });
+  const hash = await wallet().writeContract({ address: ARC_USDC, abi: ARC_ABI, functionName: "approve", args: [ARC_MESSENGER, maxUint256] });
   await reader.waitForTransactionReceipt({ hash });
   return hash;
 }
 
 /** Destroy USDC on Arc so that `to` gets it on Stellar. */
 export async function burn(amount: bigint, to: string): Promise<string> {
-  const args = [amount, STELLAR_DOMAIN, FORWARDER_32, ARC_USDC, FORWARDER_32, 0n, 1000, hookFor(to)] as const;
+  const args = burnArgs(amount, to);
   for (let i = 0; ; i++) {
     try {
-      const hash = await wallet().writeContract({ address: ARC_MESSENGER, abi: ABI, functionName: "depositForBurnWithHook", args });
+      const hash = await wallet().writeContract({ address: ARC_MESSENGER, abi: ARC_ABI, functionName: "depositForBurnWithHook", args });
       const r = await reader.waitForTransactionReceipt({ hash, timeout: 30_000 });
       if (r.status !== "success") throw new Error(`refused on Arc: ${hash}`);
       return hash;
