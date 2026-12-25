@@ -149,7 +149,7 @@ async function attacks(browser: Browser, width: number): Promise<void> {
     await row.locator(".error").waitFor({ timeout: 90_000 });
     const text = await row.locator(".error").innerText();
     const link = await row.locator(".error a").getAttribute("href", { timeout: 500 }).catch(() => "");
-    say(text.startsWith("Refused."), `${width} ${key}: ${text.split("\n")[0]} ${link}`);
+    say(text.startsWith("Attack stopped."), `${width} ${key}: ${text.split("\n")[0]} ${link}`);
   }
   await shot("9-break-refused");
   await close("break");

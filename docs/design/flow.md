@@ -51,7 +51,7 @@ The visitor is the **seller**. Our two **test buyers** bid. The visitor signs li
 
 - Title: **Try to take money that is not yours.**
 - Four actions: list a fake fund, grab a later payment, take the shares back early, cash out too soon.
-- Next: a red "Refused" with the reason in plain words and a link to the refused transaction.
+- Next: a green "Attack stopped. No money moved." with the reason in plain words and a link to the failed transaction. It was a red "Refused" first, which read like a fault of the site.
 
 ## 7. Who is stuck (`/stuck`)
 

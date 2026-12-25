@@ -85,13 +85,13 @@ function Row(p: {
       <div className="wide">
         <Progress steps={steps} />
         {verdict && steps.busy === "" && (
-          <div className="notice error" role="status">
+          <div className={`notice ${verdict.refused ? "safe" : "error"}`} role="status">
             <p>
-              <b>{verdict.refused ? "Refused." : "It worked. That is a bug, please tell us."}</b>{" "}
+              <b>{verdict.refused ? "Attack stopped. No money moved." : "It worked. That is a bug, please tell us."}</b>{" "}
               {verdict.refused && a.why}
             </p>
             <a href={txLink(verdict.hash)} target="_blank" rel="noreferrer">
-              View the {verdict.refused ? "refused " : ""}transaction
+              {verdict.refused ? "See the failed attack on Stellar" : "View the transaction"}
             </a>
           </div>
         )}

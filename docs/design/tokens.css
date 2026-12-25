@@ -14,6 +14,8 @@
   --on-accent: #ffffff;
   --danger: #b42318;
   --danger-surface: #fdecea;
+  --safe: #1b5e3a;
+  --safe-surface: #e3f3e8;
 
   --font-text: var(--archivo), system-ui, sans-serif;
   --font-number: var(--spline), ui-monospace, monospace;

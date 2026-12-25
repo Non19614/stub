@@ -142,11 +142,12 @@ td[data-more="true"] { color: var(--ink); font-weight: 600; }
 .how b, .how span { display: block; }
 .how span { color: var(--muted); }
 
-/* --- notices: red only when refused, wrong, or losing money --- */
+/* --- notices: red only when wrong or losing money; green only when an attack was stopped --- */
 .notice { margin-top: var(--s4); padding: var(--s4) var(--s5); background: var(--stub); border-radius: var(--corner-control); }
 .notice button { margin-top: var(--s4); }
 .notice a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
 .notice.error { color: var(--danger); background: var(--danger-surface); }
+.notice.safe { color: var(--safe); background: var(--safe-surface); }
 
 /* --- try to break it --- */
 .attacks > li {
