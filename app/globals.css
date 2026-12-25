@@ -7,7 +7,7 @@ body {
   color: var(--ink);
   font: var(--size-text) / var(--line-text) var(--font-text);
 }
-header, main { max-width: calc(var(--content) + 2 * var(--s5)); margin: 0 auto; padding: 0 var(--s5); }
+header, main, footer { max-width: calc(var(--content) + 2 * var(--s5)); margin: 0 auto; padding: 0 var(--s5); }
 main { padding-bottom: var(--s8); }
 p { margin: 0; max-width: 68ch; text-wrap: pretty; }
 a { color: var(--accent); text-underline-offset: 3px; }
@@ -32,6 +32,10 @@ nav a:hover { text-decoration: underline; }
   margin-left: auto; padding: var(--s1) var(--s3); font-size: var(--size-label); color: var(--ink);
   background: var(--line); border-radius: 99px;
 }
+
+/* --- end of the page --- */
+footer { display: flex; flex-wrap: wrap; gap: 0 var(--s5); padding-bottom: var(--s5) !important; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* --- buttons --- */
 button {
@@ -175,7 +179,7 @@ td[data-more="true"] { color: var(--ink); font-weight: 600; }
   .outcomes { grid-template-columns: 1fr; row-gap: var(--s5); }
 }
 @media (max-width: 700px) {
-  header, main { padding-left: var(--s4); padding-right: var(--s4); }
+  header, main, footer { padding-left: var(--s4); padding-right: var(--s4); }
   nav { order: 3; width: 100%; justify-content: space-between; gap: var(--s3); }
   h1 { margin-top: var(--s6); }
   button.main { width: 100%; }

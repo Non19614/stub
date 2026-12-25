@@ -24,7 +24,7 @@ Those funds are not on Stellar yet. The same problem is already here, on a small
 
 ## Why would a buyer bid?
 
-**Because buyers are already trying, and sellers keep saying no.** In 2026 two professional buyers, Saba and Cox, offered to buy shares of a Blue Owl fund at [about 33% below their stated value](https://www.morningstar.com/news/pr-newswire/20260313ny09802/blue-owl-capital-corporation-ii-board-unanimously-recommends-shareholders-reject-unsolicited-minority-offer-from-cox-and-saba). Less than 1% of the fund's shares were sold to them, two people told [Reuters](https://wkzo.com/2026/04/27/weinsteins-saba-capital-to-raise-new-fund-sources-say/). The same report says Saba planned to raise about $1 billion to buy more funds like it.
+**Because buyers are already trying, and sellers keep saying no.** In 2026 two professional buyers, Saba and Cox, offered to buy shares of a Blue Owl fund at [about 33% below their stated value](https://www.morningstar.com/news/pr-newswire/20260313ny09802/blue-owl-capital-corporation-ii-board-unanimously-recommends-shareholders-reject-unsolicited-minority-offer-from-cox-and-saba). Less than 1% of the fund's shares were sold to them, two people told [Reuters](https://wkzo.com/2026/04/27/weinsteins-saba-capital-to-raise-new-fund-sources-say/). The same report says Saba planned to raise about $1 billion to buy more funds like it. It happened again, as reported in August: Cox offered up to $90 million for shares of five such funds, at an average 26% discount, and got [less than $5 million of orders](https://privateequitywire.com/news/private-credit-investors-reject-deep-discounts-despite-redemption-pressure).
 
 The fund's own board told holders to refuse, because the price was well below what it thought the shares would be worth later. A stub answers that objection: the seller no longer gives up everything that comes later.
 
@@ -78,7 +78,7 @@ Each step on the site links to its transaction.
 
 ## What I measured on Stellar mainnet
 
-I counted 29 fund and bond tokens at one ledger, [66171263](https://stub-puce.vercel.app/stuck). 11 take orders on a published schedule, so nobody is stuck there. 16 give no date for paying holders back. Two are locked for years, with 1,270 addresses between them:
+I counted 29 fund and bond tokens at one ledger, [66171263](https://stub-puce.vercel.app/stuck). Nobody holds 3 of them. Of the other 26, 9 take orders on a published schedule, so nobody is stuck there. 15 give no date for paying holders back. Two are locked for years, with 1,270 addresses between them:
 
 | Token | Addresses that hold it | Term ends | Money waiting to buy it on Stellar |
 |---|---|---|---|

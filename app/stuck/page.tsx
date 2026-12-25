@@ -158,7 +158,7 @@ export default function Page() {
         </ul>
         <p>
           We counted this ledger again on GitHub with this command. All {RESULT.count.length} tokens matched. You can run it
-          once the code is public; it downloads about 5 GB.
+          too, from <a href="https://github.com/Non19614/stub">the code on GitHub</a>. It downloads about 5 GB.
         </p>
         <pre className="num">{COMMAND}</pre>
         <p className="links">

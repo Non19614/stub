@@ -33,6 +33,12 @@ export default function Layout({ children }: { children: ReactNode }) {
           <span className="label">Testnet demo. Test money only.</span>
         </header>
         <main>{children}</main>
+        <footer>
+          <a href="https://github.com/Non19614/stub">Code on GitHub</a>
+          <a href="https://youtu.be/hiXH46z_Abc">Video, 57 seconds</a>
+          <a href="https://github.com/Non19614/stub/tree/proof">What our robot found</a>
+          <a href="https://github.com/Non19614/stub/blob/main/LIMITS.md">What it cannot do</a>
+        </footer>
       </body>
     </html>
   );

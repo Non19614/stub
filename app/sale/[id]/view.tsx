@@ -25,6 +25,8 @@ interface Seen {
   sale: Sale;
   owed: OwedView | null;
   buyer: string;
+  /** The best bid. Once accepted, it is what the seller was paid that day. */
+  bid: bigint;
   /** What the test fund pays now, in hundredths of a percent. */
   rate: number;
   /** Who each part is offered to. */
@@ -56,6 +58,7 @@ async function look(id: number): Promise<Seen | null> {
     sale,
     owed,
     buyer: sale.claim || (best?.buyer ?? ""),
+    bid: best?.cash ?? 0n,
     rate: Number(cfg?.rate_bps ?? 0),
     offers: { claim, stub },
     waiting,
@@ -195,6 +198,12 @@ export function SaleView({ id }: { id: number }) {
       <Progress steps={steps} />
 
       <dl className="facts-list">
+        {sale.acceptedAt > 0 && (
+          <Fact name={`The seller got, on ${when(sale.acceptedAt)}`} value={`${cur.show(seen.bid)} ${cur.code}`} strong />
+        )}
+        {sale.toSeller > 0n && (
+          <Fact name="And later, from the stub" value={`+${cur.show(sale.toSeller)} ${cur.code}`} strong />
+        )}
         {owed && (
           <>
             <Fact name="The buyer is owed" value={`${cur.show(owed.total)} ${cur.code}`} strong />
@@ -211,7 +220,7 @@ export function SaleView({ id }: { id: number }) {
         )}
         <Fact name="Shares still locked" value={`${shares(sale.stage === "done" ? 0n : there)} of ${shares(sale.count)}`} />
         <Fact name="Fund has paid in" value={`${cur.show(sale.paidIn)} ${cur.code}`} />
-        <Fact name="Seller's stub so far" value={`${cur.show(sale.toSeller)} ${cur.code}`} />
+        {sale.toSeller === 0n && <Fact name="Seller's stub so far" value={`${cur.show(0n)} ${cur.code}`} />}
         <Fact name="Seller may cash out from" value={when(sale.sellerCutoff)} />
         <Fact name="Seller" value={mine ? "You" : short(sale.seller)} />
         <Fact name="Test buyer" value={buyer ? name(buyer) : "none yet"} />
@@ -290,7 +299,7 @@ function Fact({ name, value, strong }: { name: string; value: string; strong?: b
   return (
     <div data-strong={strong ?? false}>
       <dt>{name}</dt>
-      <dd className={/^[\d.]+( TUSD| USDC)?$/.test(value) ? "num" : ""}>{value}</dd>
+      <dd className={/^\+?[\d.]+( TUSD| USDC)?$/.test(value) ? "num" : ""}>{value}</dd>
     </div>
   );
 }
