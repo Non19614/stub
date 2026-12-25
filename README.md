@@ -20,6 +20,20 @@ Those funds are not on Stellar yet. The same problem is already here, on a small
 - **Buyers who can wait**, and want to be paid first for doing so.
 - **Issuers**, who can let holders leave early without selling what the fund owns.
 
+## Why would a buyer bid?
+
+**Because buyers are already trying, and sellers keep saying no.** In 2026 two professional buyers, Saba and Cox, offered to buy shares of a Blue Owl fund at [about 33% below their stated value](https://www.morningstar.com/news/pr-newswire/20260313ny09802/blue-owl-capital-corporation-ii-board-unanimously-recommends-shareholders-reject-unsolicited-minority-offer-from-cox-and-saba). Less than 1% of the fund's shares were sold to them, two people told [Reuters](https://wkzo.com/2026/04/27/weinsteins-saba-capital-to-raise-new-fund-sources-say/). The same report says Saba planned to raise about $1 billion to buy more funds like it.
+
+The fund's own board told holders to refuse, because the price was well below what it thought the shares would be worth later. A stub answers that objection: the seller no longer gives up everything that comes later.
+
+| For 100 shares bought at 80 | Buys them outright | Buys through Stub |
+|---|---|---|
+| The fund pays 100 | gets 100 | gets 90 |
+| The fund pays 80 | gets 80 | gets 80 |
+| The fund pays 60 | gets 60 | gets 60 |
+
+Before interest, which goes to the buyer first. So a buyer earns less through Stub when things go well, and should bid less for it. What they get in return is a seller who may say yes. Whether that trade is worth it to them is the open question, and no real buyer has tested it yet.
+
 ## What Stub does
 
 You sell the ticket and keep the stub.
@@ -38,6 +52,15 @@ A real sale on testnet, [number 84](https://stub-puce.vercel.app/sale/84), made 
 | Ends with | **89.99, and 80 of it on day one** | 90.00 for 80 |
 
 The buyer, the bid and the fund in the demo are ours. If the fund pays less than the buyer is owed, the stub is worth nothing and the buyer takes the loss.
+
+## Where to look, for each judging question
+
+| Question | Look here |
+|---|---|
+| **Working product** | [Sell on the live site](https://stub-puce.vercel.app), about a minute and no wallet. `npm run demo` for your own copy. [What a robot found](https://github.com/Non19614/stub/tree/proof) using the site as a new visitor, failures included |
+| **Innovation** | [Sale 84](https://stub-puce.vercel.app/sale/84): the seller is paid on accept, and again when the fund pays. The rule that splits the money is [`do_settle`](contracts/sale/src/lib.rs) |
+| **Market fit** | [The problem](#the-problem), [why a buyer would bid](#why-would-a-buyer-bid), [a real fund replayed from its filings](https://stub-puce.vercel.app/real-case), and [who is stuck on Stellar today](https://stub-puce.vercel.app/stuck) |
+| **Code quality** | 121 contract tests, [112 bugs planted on purpose](scripts/breaks.ts), a check that the live contracts are this source, and [every weakness we know](LIMITS.md) |
 
 ## Try it
 
@@ -97,6 +120,15 @@ flowchart LR
 | Test fund that pays in USDC | [`CBW7OSKT…IBVSWN`](https://stellar.expert/explorer/testnet/contract/CBW7OSKTQ2U5PYEYXR27NAJX723T63C4YJUN7ZO7TGTCMHHR4WIBVSWN) |
 
 `npm run check:live` reads their code from testnet and compares it with what CI built from this repository.
+
+## What is real and what is test
+
+| | |
+|---|---|
+| **Real** | The contracts, and every transaction linked on the site. Approval, freeze and clawback on the shares, as Stellar's own asset rules do them. Circle's testnet USDC and its bridge from Arc. The fingerprint wallet. The mainnet count. The figures of the real funds, from their SEC filings |
+| **Test, made by us** | The fund, its shares and the test cash (TUSD). The buyers on the Sell page, the seller on the Buy page and the buyer on Arc. The issuer, which approves everyone at once; a real one checks who you are |
+| **Sped up** | The fund pays when you press a button. In life it can take years. Interest and dates over years are covered by the contract tests |
+| **Assumed** | On the Real case page, the bid and the split are yours to choose. No such sale happened |
 
 ## How to run
 

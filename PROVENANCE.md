@@ -33,6 +33,9 @@ it.
 TypeScript tooling is pinned to the stable 5.x line (not the brand-new 7.x /
 Node-26 types) for compatibility with the Next.js app that M1's page uses.
 
+The pitch video is made from captures of the live site. Its voice is made by a
+computer: the open Kokoro model (https://github.com/thewh1teagle/kokoro-onnx), voice "Heart".
+
 ## Services
 
 | Service | Use | Cost |
