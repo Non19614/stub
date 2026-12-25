@@ -12,7 +12,7 @@ If you are stuck, somebody may offer you cash at a discount. But then everything
 
 **Today you can wait, or sell and lose the rest. You cannot take cash now and keep part of what comes later.**
 
-Those funds are not on Stellar. Stub is for the ones that are, and for those that come next.
+Those funds are not on Stellar yet. The same problem is already here, on a smaller scale: see [what I measured](#what-i-measured-on-stellar-mainnet).
 
 ## Who it is for
 
@@ -53,7 +53,7 @@ Each step on the site links to its transaction.
 
 ## What I measured on Stellar mainnet
 
-I counted 29 fund and bond tokens at one ledger, [66171263](https://stub-puce.vercel.app/stuck). Only two of them are locked until a date, so this is a small market today:
+I counted 29 fund and bond tokens at one ledger, [66171263](https://stub-puce.vercel.app/stuck). 11 take orders on a published schedule, so nobody is stuck there. 16 give no date for paying holders back. Two are locked for years, with 1,270 addresses between them:
 
 | Token | Addresses that hold it | Term ends | Money waiting to buy it on Stellar |
 |---|---|---|---|
