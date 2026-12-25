@@ -25,6 +25,8 @@ const plain = (e: unknown): string => {
   // What every browser's fetch throws when there is no answer, in its own words.
   if (e instanceof TypeError) return "Could not reach the network. Nothing was lost.";
   const text = e instanceof Error ? e.message : "";
+  // Already in plain words, or in the visitor's own wallet's.
+  if (e instanceof Error && e.name === "Told") return text;
   // The contract's own refusal, by its number.
   const why = codesIn(text).map((n) => STUB_ERRORS[n]).find(Boolean);
   if (why) return `The contract refused: ${why}. Nothing was lost.`;

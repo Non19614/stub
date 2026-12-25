@@ -31,11 +31,12 @@ const check = (what: string, ok: boolean): void => {
 
 type Call = { method: string; params?: unknown[] };
 /** What the stand-in does next, and what it was asked. */
-const w = { who: rich, chain: "0x1", knows: false, no: "", asked: [] as string[], sent: [] as { to: string; hash: Hash }[] };
+const w = { who: rich, chain: "0x1", knows: false, no: "", bad: "", asked: [] as string[], sent: [] as { to: string; hash: Hash }[] };
 async function wallet({ method, params = [] }: Call): Promise<{ ok?: unknown; code?: number; message?: string }> {
   w.asked.push(method);
   const no = { code: 4001, message: "User rejected the request." };
   if (w.no === method) return no;
+  if (w.bad && method === "eth_sendTransaction") return { code: -32603, message: w.bad };
   switch (method) {
     case "eth_requestAccounts":
     case "eth_accounts":
@@ -52,6 +53,7 @@ async function wallet({ method, params = [] }: Call): Promise<{ ok?: unknown; co
     case "eth_sendTransaction": {
       const t = params[0] as { to: Hex; data: Hex };
       if (w.no === t.to.toLowerCase()) return no;
+      if (Number(w.chain) !== arcTestnet.id) return { code: -32603, message: "The wallet is on another network." };
       const from = createWalletClient({ account: w.who, chain: arcTestnet, transport: http() });
       const hash = await from.sendTransaction({ to: t.to, data: t.data });
       w.sent.push({ to: t.to.toLowerCase(), hash });
@@ -61,11 +63,18 @@ async function wallet({ method, params = [] }: Call): Promise<{ ok?: unknown; co
       return { code: 4200, message: `The stand-in does not do ${method}` };
   }
 }
-const OURS = `window.ethereum = { on() {}, removeListener() {}, request: async (a) => {
-  const r = await window.__wallet(a);
-  if (r.code) throw Object.assign(new Error(r.message), { code: r.code });
-  return r.ok;
-} };`;
+// Another wallet sits in window.ethereum, and ours announces itself the way MetaMask does.
+const OURS = `{
+  window.ethereum = { on() {}, removeListener() {}, request: async () => { throw new Error("The wrong wallet was asked."); } };
+  const provider = { on() {}, removeListener() {}, request: async (a) => {
+    const r = await window.__wallet(a);
+    if (r.code) throw Object.assign(new Error(r.message), { code: r.code });
+    return r.ok;
+  } };
+  const say = () => window.dispatchEvent(new CustomEvent("eip6963:announceProvider", { detail: Object.freeze({ info: { uuid: "1", name: "MetaMask", icon: "", rdns: "io.metamask" }, provider }) }));
+  window.addEventListener("eip6963:requestProvider", say);
+  say();
+}`;
 
 const GO = "Connect wallet and bid 0.08 USDC";
 const press = async (page: Page, name: string): Promise<void> => {
@@ -136,15 +145,28 @@ async function main(): Promise<void> {
   const may = await reader.readContract({ address: ARC_USDC, abi: ARC_ABI, functionName: "allowance", args: [rich.address, ARC_MESSENGER] });
   check(`the bridge may take ${may} of a millionth of a dollar, no more than the bid`, may === ARC_BID / 10n);
 
-  // Yes this time, then the page is closed as soon as the money has left.
+  // The wallet itself fails: the visitor must see why.
   w.no = "";
+  w.bad = "Internal JSON-RPC error: the test made this fail.";
   await again();
+  t = await says(page);
+  check(`the wallet fails: ${t}`, t.includes("the test made this fail"));
+  w.bad = "";
+  // The wallet moves to another network after connecting.
+  const asks = w.asked.length;
+  await again();
+  await page.waitForFunction(() => document.body.innerText.includes("Your wallet on Arc is connected"));
+  w.chain = "0x1";
+  const moved = () => w.asked.slice(asks).includes("wallet_switchEthereumChain");
+
+  // Yes this time, then the page is closed as soon as the money has left.
   while (!w.sent.some((s) => s.to === ARC_MESSENGER.toLowerCase())) {
     if (await page.locator("[role=alert].error").count()) throw new Error(await says(page));
     await new Promise((r) => setTimeout(r, 200));
   }
   await page.waitForFunction(() => !!localStorage.getItem("stub_arc_tx"));
   await page.reload({ waitUntil: "networkidle" });
+  check("a wallet that changed network was brought back to Arc first", moved());
   check("closed halfway: the page says the USDC is still yours", await page.getByText("Your USDC left Arc in an earlier visit.").isVisible());
   const asked = w.asked.length;
   await press(page, "Finish my bid");
