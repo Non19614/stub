@@ -188,9 +188,11 @@ What this found that is still weak:
 **The demo runs the M2 contract**, at the addresses in `deployment.json`. What
 follows was proven on testnet with separate test contracts built from the same code.
 
-**Not yet proven on testnet:** that anyone can cancel once the seller's 24 hours are
-over, and that the bidder then gets their money back. Unit tests cover it, and the
-refusal during those 24 hours is proven. The rest needs a real day to pass.
+**A seller who disappears, proven with a real day of waiting.** Bidding closed on 24 December
+2026 at 18:53 UTC. During the next 24 hours a stranger's cancel was refused. On 25 December
+at 21:23 UTC a wallet that was neither the seller nor the bidder
+[cancelled the sale](https://stellar.expert/explorer/testnet/tx/0657014c43404d675e46fd04ba40b756c2824995b92d2ea6e6e26c24bcb975a5),
+and all 80 [went back to the bidder](https://stellar.expert/explorer/testnet/tx/260f10edc9916cf0219afc64a74557dc211af17e3ea759743bdb12f49cac595d).
 
 What changed:
 
