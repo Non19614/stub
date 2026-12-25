@@ -4,6 +4,8 @@
 
 [Try it live](https://stub-puce.vercel.app) · no wallet, no sign-up, about a minute · Stellar testnet, no real money
 
+[![Watch the video: Stub in 57 seconds](docs/video.svg)](https://youtu.be/hiXH46z_Abc)
+
 ## The problem
 
 In the second quarter of 2026, investors asked private-credit funds for about **$15.6 billion** back. They got **$5.9 billion** ([Robert A. Stanger's figures](https://investinglive.com/news/investors-demand-156-billion-from-private-credit-get-back-just-59-billion-20260703/)).

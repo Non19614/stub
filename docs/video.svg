@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" font-family="Archivo,Helvetica,Arial,sans-serif" font-weight="800">
+<rect width="1280" height="640" rx="16" fill="#eef2f6"/>
+<rect x="160" y="140" width="620" height="320" rx="18" fill="#fff"/>
+<path d="M780 140h322a18 18 0 0 1 18 18v284a18 18 0 0 1-18 18H780z" fill="#1f4fd8"/><circle cx="780" cy="150" r="7" fill="#eef2f6"/><circle cx="780" cy="170" r="7" fill="#eef2f6"/><circle cx="780" cy="190" r="7" fill="#eef2f6"/><circle cx="780" cy="210" r="7" fill="#eef2f6"/><circle cx="780" cy="230" r="7" fill="#eef2f6"/><circle cx="780" cy="250" r="7" fill="#eef2f6"/><circle cx="780" cy="270" r="7" fill="#eef2f6"/><circle cx="780" cy="290" r="7" fill="#eef2f6"/><circle cx="780" cy="310" r="7" fill="#eef2f6"/><circle cx="780" cy="330" r="7" fill="#eef2f6"/><circle cx="780" cy="350" r="7" fill="#eef2f6"/><circle cx="780" cy="370" r="7" fill="#eef2f6"/><circle cx="780" cy="390" r="7" fill="#eef2f6"/><circle cx="780" cy="410" r="7" fill="#eef2f6"/><circle cx="780" cy="430" r="7" fill="#eef2f6"/><circle cx="780" cy="450" r="7" fill="#eef2f6"/>
+<text x="210" y="235" font-size="66" fill="#10203a">Sell</text><text x="210" y="310" font-size="66" fill="#10203a">the ticket.</text>
+<text x="830" y="235" font-size="56" fill="#fff">Keep</text><text x="830" y="302" font-size="56" fill="#fff">the stub.</text>
+<circle cx="640" cy="460" r="74" fill="#10203a" stroke="#eef2f6" stroke-width="12"/><path d="M618 422v76l62-38z" fill="#fff"/>
+<text x="640" y="590" font-size="30" font-weight="600" fill="#51607a" text-anchor="middle">Watch the video, 57 seconds</text>
+</svg>
