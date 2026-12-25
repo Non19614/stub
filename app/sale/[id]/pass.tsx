@@ -6,7 +6,8 @@
 
 import { useState } from "react";
 import type { OwedView, Part, SaleView } from "../../../lib/calls";
-import { UNIT, money } from "../../../lib/demo";
+import { UNIT } from "../../../lib/demo";
+import { moneyOf } from "../../../lib/money";
 import type { Plan } from "../../steps";
 import * as me from "../../wallet";
 
@@ -60,7 +61,7 @@ export function Pass({
               <div data-strong="true">
                 <dt>The buyer is owed now</dt>
                 <dd className="num" data-owed={owed.total.toString()}>
-                  {money(owed.total)} TUSD
+                  {moneyOf(sale.cash).show(owed.total)} {moneyOf(sale.cash).code}
                 </dd>
               </div>
               <div>

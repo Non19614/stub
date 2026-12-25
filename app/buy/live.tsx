@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import deployment from "../../deployment.json";
-import { money } from "../../lib/demo";
 import { liveSales, type LiveSale } from "../../lib/live";
+import { moneyOf } from "../../lib/money";
 
 const SHOWN = 6;
 
@@ -44,7 +44,7 @@ export function Live() {
                 </th>
                 <td data-label="State">{s.stage === "open" ? "Open for bids" : "Sold, waiting for the fund"}</td>
                 <td data-label="Best bid" className="num">
-                  {s.bid ? `${money(s.bid)} TUSD` : "None yet"}
+                  {s.bid ? `${moneyOf(s.cash).show(s.bid)} ${moneyOf(s.cash).code}` : "None yet"}
                 </td>
               </tr>
             ))}

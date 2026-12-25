@@ -39,6 +39,8 @@ export interface Deployment {
   m2?: boolean;
   /** Never approved. Only the demo deployment has one. */
   fakeFund?: string;
+  /** A second test fund, which pays in Circle's testnet USDC: see scripts/usdc.ts. */
+  usdcFund?: string;
 }
 
 /**

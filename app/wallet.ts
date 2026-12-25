@@ -110,19 +110,19 @@ export async function ask(
   percent = 0,
   again = true,
   ticket?: string,
-  call?: Signed,
+  call?: Signed | string,
   k = kind(),
 ): Promise<Record<string, string>> {
   const me = wallet(k);
   const expires = Math.floor(Date.now() / 1000) + clock + EXPIRES_SECS;
   const request: Ask = { step, pub: me.publicKey(), sale, percent, expires };
-  if (call) request.call = markOf(call);
+  if (call) request.call = typeof call === "string" ? call : markOf(call);
   const signed = me.sign(new TextEncoder().encode(askText(request)));
   const sig = btoa(String.fromCharCode(...signed));
   const r = await fetch("/api/demo", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ...request, sig, ticket: ticket ?? kept("ticket", k), signed: call }),
+    body: JSON.stringify({ ...request, sig, ticket: ticket ?? kept("ticket", k), signed: typeof call === "string" ? undefined : call }),
     signal: AbortSignal.timeout(60_000),
   });
   const body = (await r.json()) as Record<string, string>;
@@ -302,6 +302,23 @@ export const take = async (
 export const cashOutClaim = async (id: number, n: bigint, min: bigint): Promise<string> =>
   (await act(settleCall(deployment.stub, id, n, min))).hash;
 
+/** Our test seller lists a sale in USDC, for a bid that comes from another chain. */
+export async function offerUsdc(): Promise<{ id: number; hash: string }> {
+  const k = kind();
+  try {
+    const r = await ask("offerusdc");
+    return { id: Number(r.id), hash: r.hash! };
+  } catch (e) {
+    if (e instanceof Refused && e.status === 410) forgetWallet(k);
+    throw e;
+  }
+}
+/** Our test buyer on Arc sends its USDC to this wallet. Gives the transaction on Arc. */
+export const fromArc = async (id: number): Promise<string> => (await ask("burn", id)).hash!;
+/** Bring USDC that left Arc in this transaction into this wallet. */
+export const arrive = async (onArc: string): Promise<string> =>
+  onArc ? (await ask("arrive", 0, 0, true, undefined, onArc)).hash! : "";
+
 /** Bid test cash. Bidding the same again does nothing. */
 export async function bid(id: number, cash: bigint): Promise<string> {
   const me = mine();
@@ -316,11 +333,11 @@ export const signSale = async (
   id: number,
 ): Promise<string> => (await act(saleCall(deployment.stub, fn, id))).hash;
 
-export const waiting = (): Promise<bigint> =>
-  readCredit(deployment.stub, deployment.cash, mine());
+export const waiting = (token = deployment.cash): Promise<bigint> =>
+  readCredit(deployment.stub, token, mine());
 
 /** Bring everything the contract holds for the visitor into their wallet. */
-export async function withdraw(): Promise<string> {
-  const call = withdrawCall(deployment.stub, deployment.cash, mine());
+export async function withdraw(token = deployment.cash): Promise<string> {
+  const call = withdrawCall(deployment.stub, token, mine());
   return (await act(call)).hash;
 }

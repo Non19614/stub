@@ -10,6 +10,8 @@ export interface LiveSale {
   /** The best bid, or what the buyer paid. 0 if nobody has bid. */
   bid: bigint;
   closes: number;
+  /** The token it is priced in. */
+  cash: string;
 }
 
 const slot = (stub: string, name: "Sale" | "Best", id: number): xdr.LedgerKey =>
@@ -40,7 +42,7 @@ export async function liveSales(stub: string, many = 100): Promise<LiveSale[]> {
   if (ids.length === 0) return [];
   const keys = ids.flatMap((id) => [slot(stub, "Sale", id), slot(stub, "Best", id)]);
   const { entries } = await patient(() => server.getLedgerEntries(...keys));
-  const sales = new Map<number, { stage: number; t: { seller: string; bids_close: bigint } }>();
+  const sales = new Map<number, { stage: number; t: { seller: string; cash: string; bids_close: bigint } }>();
   const bids = new Map<number, bigint>();
   for (const e of entries) {
     if (e.val.type !== "contractData") continue;
@@ -56,10 +58,10 @@ export async function liveSales(stub: string, many = 100): Promise<LiveSale[]> {
     const closes = Number(s.t.bids_close);
     if (s.stage === 0 && closes <= now) return [];
     const stage = s.stage === 0 ? ("open" as const) : ("sold" as const);
-    return [{ id, stage, seller: String(s.t.seller), bid: bids.get(id) ?? 0n, closes }];
+    return [{ id, stage, seller: String(s.t.seller), bid: bids.get(id) ?? 0n, closes, cash: String(s.t.cash) }];
   });
 }
 
-/** A sale this seller has open for bids, or 0. */
-export const openSaleOf = async (stub: string, seller: string): Promise<number> =>
-  (await liveSales(stub)).find((s) => s.stage === "open" && s.seller === seller)?.id ?? 0;
+/** A sale this seller has open for bids in this money, or 0. */
+export const openSaleOf = async (stub: string, seller: string, cash: string): Promise<number> =>
+  (await liveSales(stub)).find((s) => s.stage === "open" && s.seller === seller && s.cash === cash)?.id ?? 0;

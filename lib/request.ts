@@ -22,6 +22,11 @@ export const STEPS = [
   // For a passkey wallet: we pay for making it, and for the calls it has signed.
   "passkey",
   "relay",
+  // For a bid that comes from another chain: list a sale in USDC, send the USDC from
+  // our test buyer on Arc, and deliver it on Stellar.
+  "offerusdc",
+  "burn",
+  "arrive",
 ] as const;
 export type StepName = (typeof STEPS)[number];
 
@@ -37,7 +42,7 @@ export interface Ask {
   percent: number;
   /** Unix seconds. */
   expires: number;
-  /** For "passkey" and "relay": the fingerprint of the call that is sent along. */
+  /** For "passkey" and "relay": the fingerprint of the call that is sent along. For "arrive": the transaction on Arc. */
   call?: string;
 }
 

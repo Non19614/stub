@@ -82,6 +82,12 @@ It makes a smart wallet that only the visitor's device can sign for. Our server 
 Phones show the prompt only just after a press, so when a step needs it later, the page says "Your turn" with one button.
 The main button stays the instant start: nobody needs a passkey to finish. `tests/live/passkey.ts` walks both pages with it.
 
+## A bid from another chain (on `/buy`)
+
+A section under the two cards, with one button: **Bid 0.08 USDC from Arc**. It is hidden if the site has no USDC fund.
+The same screens as the usual purchase, in USDC, with two more steps: the USDC leaves Arc, and Circle's bridge delivers it to the visitor's wallet. Each has its own link, one on Arc's explorer.
+`npm run usdc` sets it up. `tests/live/arc.ts` walks it.
+
 ## The pages together
 
 Sell shows the way to "Who is stuck" and "Real case" from the problem it opens with, and to "Buy" once a sale has ended.

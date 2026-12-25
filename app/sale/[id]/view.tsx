@@ -14,7 +14,8 @@ import {
   type SaleView as Sale,
 } from "../../../lib/calls";
 import { M2 } from "../../../lib/m2";
-import { BID_RULES, UNIT, money } from "../../../lib/demo";
+import { BID_RULES, UNIT } from "../../../lib/demo";
+import { moneyOf } from "../../../lib/money";
 import { u32, view } from "../../../lib/stellar";
 import { Progress, Transactions, useSteps, type Plan } from "../../steps";
 import * as me from "../../wallet";
@@ -49,7 +50,7 @@ async function look(id: number): Promise<Seen | null> {
     view(sale.fund, "cfg", u32(id)) as Promise<{ rate_bps: bigint } | null>,
     sold ? readOffer(deployment.stub, id, "claim") : "",
     sold ? readOffer(deployment.stub, id, "stub") : "",
-    M2 && me.address() ? me.waiting() : 0n,
+    M2 && me.address() ? me.waiting(sale.cash) : 0n,
   ]);
   return {
     sale,
@@ -102,6 +103,7 @@ export function SaleView({ id }: { id: number }) {
 
   const { sale, buyer, rate, offers, waiting } = seen;
   const my = me.address();
+  const cur = moneyOf(sale.cash);
   // Shares that are really there: the issuer may have taken some.
   const there = owed?.shares ?? sale.left;
   const gone = sale.left - there;
@@ -195,8 +197,8 @@ export function SaleView({ id }: { id: number }) {
       <dl className="facts-list">
         {owed && (
           <>
-            <Fact name="The buyer is owed" value={`${money(owed.total)} TUSD`} strong />
-            <Fact name="Of that, interest" value={`${money(owed.interest)} TUSD`} />
+            <Fact name="The buyer is owed" value={`${cur.show(owed.total)} ${cur.code}`} strong />
+            <Fact name="Of that, interest" value={`${cur.show(owed.interest)} ${cur.code}`} />
             <Fact
               name="Interest"
               value={`${sale.rateBps / 100}% a year, ${owed.payable ? "stopped" : "running"}`}
@@ -208,8 +210,8 @@ export function SaleView({ id }: { id: number }) {
           </>
         )}
         <Fact name="Shares still locked" value={`${shares(sale.stage === "done" ? 0n : there)} of ${shares(sale.count)}`} />
-        <Fact name="Fund has paid in" value={`${money(sale.paidIn)} TUSD`} />
-        <Fact name="Seller's stub so far" value={`${money(sale.toSeller)} TUSD`} />
+        <Fact name="Fund has paid in" value={`${cur.show(sale.paidIn)} ${cur.code}`} />
+        <Fact name="Seller's stub so far" value={`${cur.show(sale.toSeller)} ${cur.code}`} />
         <Fact name="Seller may cash out from" value={when(sale.sellerCutoff)} />
         <Fact name="Seller" value={mine ? "You" : short(sale.seller)} />
         <Fact name="Test buyer" value={buyer ? name(buyer) : "none yet"} />
@@ -222,8 +224,8 @@ export function SaleView({ id }: { id: number }) {
       {M2 && waiting > 0n && (
         <section>
           <h2>Your money is waiting</h2>
-          {button(`Collect ${money(waiting)} TUSD`, () =>
-            act(step("collect", "Collecting", "The money reached your wallet"), me.withdraw),
+          {button(`Collect ${cur.show(waiting)} ${cur.code}`, () =>
+            act(step("collect", "Collecting", "The money reached your wallet"), () => me.withdraw(sale.cash)),
           )}
         </section>
       )}
@@ -231,7 +233,7 @@ export function SaleView({ id }: { id: number }) {
         <section>
           <h2>Your claim</h2>
           <p>The fund is open. Cash out when you like.</p>
-          {button(`Cash out for ${money(pays)} TUSD`, () =>
+          {button(`Cash out for ${cur.show(pays)} ${cur.code}`, () =>
             act(step("settle", "Cashing out", "You cashed the shares out"), () =>
               me.cashOutClaim(id, there, pays),
             ),
@@ -269,7 +271,7 @@ export function SaleView({ id }: { id: number }) {
               !owed.frozen &&
               sale.stub === my &&
               pays >= owed.total &&
-              button(`Cash out for ${money(pays)} TUSD`, () =>
+              button(`Cash out for ${cur.show(pays)} ${cur.code}`, () =>
                 act(step("settle", "Cashing out", "You cashed the shares out"), async () => {
                   // Refuse anything below what this page shows.
                   const call = settleBySellerCall(deployment.stub, id, there, pays);
@@ -288,7 +290,7 @@ function Fact({ name, value, strong }: { name: string; value: string; strong?: b
   return (
     <div data-strong={strong ?? false}>
       <dt>{name}</dt>
-      <dd className={/^[\d.]+( TUSD)?$/.test(value) ? "num" : ""}>{value}</dd>
+      <dd className={/^[\d.]+( TUSD| USDC)?$/.test(value) ? "num" : ""}>{value}</dd>
     </div>
   );
 }

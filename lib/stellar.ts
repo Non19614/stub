@@ -29,8 +29,11 @@ const FEE = "2000000";
 const NOBODY = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 
 export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+/** A hash that begins with 0x is from Arc. */
 export const txLink = (hash: string): string =>
-  `https://stellar.expert/explorer/testnet/tx/${hash}`;
+  hash.startsWith("0x")
+    ? `https://explorer.testnet.arc.io/tx/${hash}`
+    : `https://stellar.expert/explorer/testnet/tx/${hash}`;
 
 /**
  * Try again when the network drops, or the testnet is too busy to answer, never

@@ -52,13 +52,30 @@ every milestone by attacking our own work.
   import the standard version. The only offered fix is an older major version of
   the SDK, so it is not applied.
 
+## A bid from another chain
+
+- **The buyer on Arc is ours.** It is a real account on Circle's testnet with real testnet
+  USDC, and the page says whose it is. It shows that the money can cross. It is not demand.
+- **It is Circle's own bridge, on testnet.** If Circle's service or Arc is down, this way of
+  bidding stops and the other two still work. The page asks the visitor to try again.
+- **The money goes to the visitor's wallet first, and they bid with it.** The transfer and
+  the bid are separate transactions, so somebody else could bid in between. The USDC is
+  then still theirs.
+- **It is a few cents.** One bid is 0.08 USDC for a tenth of a share, so that free faucet
+  money lasts. When ours runs out, the page says so.
+- **One wallet can do this only while its test seller has listed fewer than 3 sales.**
+  Each one spends some of our test USDC.
+- **Our server decides who gets a delivery it pays for:** only the visitor's own wallet,
+  read from the message Circle signed (`lib/cctp.ts`).
+
 ## The passkey wallet
 
 - **The kit is not audited.** We use Stellar's Smart Account Kit 0.11.1 and
   OpenZeppelin's smart account contract. The kit's own notice says its code has had no
   outside review, and that the contracts are later versions than the audited ones.
-- **Tested with a simulated fingerprint reader** in Chrome (`tests/live/passkey.ts`), and
-  not yet on real phones.
+- **Tried on three real devices**, on 25 December 2026: a Mac, an iPhone 14 Pro Max and a
+  Samsung Galaxy Note10+. Other devices are not tested. The repeatable test uses Chrome
+  with a simulated fingerprint reader (`tests/live/passkey.ts`).
 - **The wallet's key in the browser is not the passkey.** It only signs requests to our
   server. With it, somebody could open the test fund for this wallet's own sale. They
   could not sell, bid, or move money: only the passkey signs for that.

@@ -5,13 +5,16 @@ import {
   approveHolder,
   bid,
   cashOut,
+  deliver,
   makeWallet,
   offerSale,
   prepare,
   readAsk,
   relay,
+  sendFromArc,
   setFund,
 } from "../../../lib/server";
+import { FROM_ARC } from "../../../lib/money";
 import { topUp } from "../../../lib/upkeep";
 
 export const runtime = "nodejs";
@@ -49,6 +52,12 @@ async function handle(req: Request): Promise<object> {
       return relay(ask, ticket, signed);
     case "offer":
       return offerSale(ask, ticket);
+    case "offerusdc":
+      return offerSale(ask, ticket, FROM_ARC);
+    case "burn":
+      return { hash: await sendFromArc(ask, ticket) };
+    case "arrive":
+      return { hash: await deliver(ask, ticket) };
     case "accept": {
       const hash = await acceptSale(ask, ticket);
       topUpLater(); // this visitor never asks for "cashout"

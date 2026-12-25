@@ -42,6 +42,14 @@ async function buy(page: Page, bid: number, percent: number): Promise<number> {
   return id;
 }
 
+/** As the page does: the wallet signs if the transaction speaks for it, then it is sent. */
+async function signed(v: Visitor, raw: string): Promise<void> {
+  const tx = new Transaction(raw, NETWORK);
+  if (tx.operations.some((o) => o.source === v.key.publicKey())) tx.sign(v.key);
+  const r = await submit(tx);
+  if (!r.ok) throw new Error(`setup failed: ${r.reason}`);
+}
+
 async function main(): Promise<void> {
   const browser = await chromium.launch({ channel: "chrome" });
   const page = await (await browser.newContext()).newPage();
@@ -56,7 +64,7 @@ async function main(): Promise<void> {
   await page.getByRole("button", { name: "Try another bid" }).click();
 
   // A purchase left half-way is found again.
-  await page.getByRole("button", { name: /^Bid / }).click();
+  await page.getByRole("button", { name: /^Bid [\d.]+ TUSD$/ }).click();
   await at(page, "bought");
   await page.reload({ waitUntil: "networkidle" });
   await at(page, "bought");
@@ -88,7 +96,7 @@ async function main(): Promise<void> {
   const first = await v.ask("ready");
   check("a wallet that sells can also buy", first.status === 200);
   const pub = v.key.publicKey();
-  if (first.body.xdr) await submit(new Transaction(first.body.xdr, NETWORK));
+  if (first.body.xdr) await signed(v, first.body.xdr);
   check("it has 100 test TUSD, and no more", (await cash(pub)) === 100n * UNIT);
   const twice = await v.ask("ready");
   check("asking again gives nothing more", twice.status === 200 && twice.body.xdr === "");
@@ -106,7 +114,7 @@ async function main(): Promise<void> {
   const other = new Visitor(URL);
   await other.start();
   const money2 = await other.ask("ready");
-  if (money2.body.xdr) await submit(new Transaction(money2.body.xdr, NETWORK));
+  if (money2.body.xdr) await signed(other, money2.body.xdr);
   await sendCall(other.key, bidCall(deployment.stub, sale, other.key.publicKey(), 90n * UNIT));
   const lost = await v.ask("accept", sale);
   check(`refused ${lost.status}: accept after being outbid: ${lost.body.error}`, lost.status === 409);
@@ -114,7 +122,7 @@ async function main(): Promise<void> {
   await sendCall(v.key, withdrawCall(deployment.stub, deployment.cash, pub));
   check("and it comes back in full", (await cash(pub)) === 100n * UNIT);
   const more = await v.ask("ready");
-  if (more.body.xdr) await submit(new Transaction(more.body.xdr, NETWORK));
+  if (more.body.xdr) await signed(v, more.body.xdr);
   const next = await v.ask("offer");
   check(`the visitor gets another sale: ${next.body.id}`, next.status === 200 && Number(next.body.id) !== sale);
 

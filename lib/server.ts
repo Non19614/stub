@@ -37,6 +37,9 @@ import {
   SHARE_CODE,
 } from "./demo";
 import { openSaleOf } from "./live";
+import { arcBalance, attested, burn } from "./arc";
+import { FORWARDER, readMessage } from "./cctp";
+import { ARC_BID, ARC_LOWEST, FROM_ARC, HAS_ARC, TUSD, USDC, USDC_ISSUER, type Money } from "./money";
 import { POOL_SIZE, buyerKey, issuerKey, poolKey, senderFor, sign } from "./keys";
 import { NotPaidFor, newWallet, paidCall } from "./passkey-wallet";
 import { EXPIRES_SECS, STEPS, askText, markOf, type Ask, type Signed } from "./request";
@@ -95,6 +98,7 @@ export function readAsk(body: Record<string, unknown>): Ask {
   const ask = { step, pub, sale, percent, expires } as Ask;
   // A call that is sent along is part of what was signed, so it cannot be swapped.
   if (step === "passkey" || step === "relay") ask.call = markOf((signed ?? {}) as Signed);
+  if (step === "arrive") ask.call = String(body.call);
   const good =
     StrKey.isValidEd25519PublicKey(pub) &&
     Keypair.fromPublicKey(pub).verify(Buffer.from(askText(ask)), Buffer.from(sig, "base64"));
@@ -232,6 +236,7 @@ export async function prepare(
   // A passkey wallet always comes from "passkey", so it has a ticket already.
   if (String(ticket).split(".")[2]) return refill(whoIs(pub, ticket), String(ticket), buys, admit, pay);
 
+  const usdc = new Asset("USDC", USDC_ISSUER);
   const known = await accountExists(pub);
   let place = "";
   let payer: Keypair;
@@ -244,12 +249,16 @@ export async function prepare(
     if (buys) {
       seller = payer;
       const who = payer.publicKey();
-      const [mine, theirs, may] = await Promise.all([
+      const [mine, theirs, may, usdcMine, usdcTheirs] = await Promise.all([
         balance(deployment.cash, pub),
         balance(deployment.shares, who).catch(() => 0n), // no trustline yet
         mayHold(deployment.shares, who).catch(() => false),
+        canHoldUsdc(pub),
+        canHoldUsdc(who),
       ]);
       if (!may) ops.push(...admit(who));
+      if (!usdcMine) ops.push(Operation.changeTrust({ asset: usdc, source: pub }));
+      if (!usdcTheirs) ops.push(Operation.changeTrust({ asset: usdc, source: who }));
       if (theirs < SHARES) ops.push(pay(who, shares));
       if (mine < BUYER_CASH) ops.push(pay(pub, cash));
       if (ops.length === 0) return { xdr: "", ticket: String(ticket) };
@@ -271,7 +280,14 @@ export async function prepare(
       Operation.createAccount({ destination: pub, startingBalance: "20" }),
       Operation.createAccount({ destination: sender, startingBalance: "20" }),
       ...admit(pub),
-      ...(buys ? [...admit(sender), pay(sender, shares), pay(pub, cash)] : [pay(pub, shares)]),
+      ...(buys
+        ? [
+            ...admit(sender),
+            ...(HAS_ARC ? [pub, sender].map((source) => Operation.changeTrust({ asset: usdc, source })) : []),
+            pay(sender, shares),
+            pay(pub, cash),
+          ]
+        : [pay(pub, shares)]),
     ];
   }
   let b = new TransactionBuilder(await getAccount(payer.publicKey()), {
@@ -283,6 +299,10 @@ export async function prepare(
   tx.sign(...new Set([payer, issuer, ...(seller ? [seller] : [])]));
   return { xdr: tx.toXDR(), ticket: known ? String(ticket) : ticketFor(pub, place) };
 }
+
+/** An ordinary account must first say that it accepts USDC. */
+const canHoldUsdc = async (who: string): Promise<boolean> =>
+  !HAS_ARC || balance(USDC, who).then(() => true, () => false);
 
 /** Give a passkey wallet what the next run needs. Everything is sent from here. */
 async function refill(
@@ -308,12 +328,14 @@ async function refill(
   };
   const seller = async (): Promise<void> => {
     if (!buys) return;
-    const [has, admitted] = await Promise.all([
+    const [has, admitted, usdc] = await Promise.all([
       balance(shares, own).catch(() => 0n), // no trustline yet
       mayHold(shares, own).catch(() => false),
+      canHoldUsdc(own),
     ]);
     const ops = [
       ...(admitted ? [] : admit(own)),
+      ...(usdc ? [] : [Operation.changeTrust({ asset: new Asset("USDC", USDC_ISSUER), source: own })]),
       ...(has < SHARES ? [pay(own, new Asset(SHARE_CODE, issuer.publicKey()))] : []),
     ];
     if (ops.length) await send(w.sender, ops, { signers: [w.sender, issuer], soroban: false });
@@ -452,7 +474,8 @@ async function ownSale(ask: Ask, mine: string, tester = ""): Promise<SaleView> {
   const s = ask.sale > 0 ? await readSale(deployment.stub, ask.sale) : null;
   if (!s) throw new Refusal("There is no such sale.", 404);
   if (s.seller !== mine && s.seller !== tester) throw new Refusal("That sale is not yours.", 403);
-  if (s.count !== SHARES || s.fund !== deployment.fund) throw new Refusal("Not a demo sale.");
+  const demo = [TUSD, FROM_ARC].some((m) => m.fund && s.fund === m.fund && s.count === m.shares);
+  if (!demo) throw new Refusal("Not a demo sale.");
   return s;
 }
 
@@ -474,7 +497,7 @@ export async function setFund(ask: Ask, ticket: unknown, open: boolean): Promise
   if (!(PAYOUTS as readonly number[]).includes(ask.percent)) throw new Refusal("Not a demo payout.");
   const s = await ownSale(ask, address, sender.publicKey());
   if (s.stage !== "sold") throw new Refusal("This sale is not waiting for the fund.");
-  const desk = setDeskCall(deployment.fund, ask.sale, open, ask.percent * 100);
+  const desk = setDeskCall(s.fund, ask.sale, open, ask.percent * 100);
   return (await sendFor(sender, issuerKey(), desk)).hash;
 }
 
@@ -499,17 +522,23 @@ export async function cashOut(ask: Ask, ticket: unknown): Promise<string> {
 // --- for a visitor who buys ----------------------------------------------------
 
 /** The visitor's test seller lists 100 shares. Asking twice gives the same sale. */
-export async function offerSale(ask: Ask, ticket: unknown): Promise<{ hash: string; id: string }> {
+export async function offerSale(
+  ask: Ask,
+  ticket: unknown,
+  cur: Money = TUSD,
+): Promise<{ hash: string; id: string }> {
   const { sender: seller, address, place } = whoIs(ask.pub, ticket);
   if (!M2) throw new Refusal("Buying needs the second contract.");
   const who = seller.publicKey();
-  const { stub, shares, cash, fund } = deployment;
-  const waiting = await openSaleOf(stub, who);
+  const { stub, shares, cash } = deployment;
+  if (cur === FROM_ARC) await mustHaveUsdc();
+  const waiting = await openSaleOf(stub, who, cur.token);
   const top = waiting ? await readBest(stub, waiting) : null;
   // If a stranger has bid on it, leave it to them and list another.
   if (waiting && (!top || top.buyer === address)) return { hash: "", id: String(waiting) };
   const [holder, n] = await Promise.all([readNextHolder(stub, who), listed(who)]);
-  if (n >= MAX_RUNS) {
+  // Fewer in USDC: each one spends some of what our test buyer on Arc has.
+  if (n >= (cur === FROM_ARC ? ARC_RUNS : MAX_RUNS)) {
     throw new Refusal("This test wallet has used its runs. Please start again.", 410);
   }
   const have = await Promise.all([mayHold(shares, holder), mayHold(cash, holder)]);
@@ -520,11 +549,11 @@ export async function offerSale(ask: Ask, ticket: unknown): Promise<{ hash: stri
     seller,
     listCall(stub, {
       seller: who,
-      fund,
+      fund: cur.fund,
       shares,
-      cash,
-      count: SHARES,
-      lowest: LOWEST,
+      cash: cur.token,
+      count: cur.shares,
+      lowest: cur === FROM_ARC ? ARC_LOWEST : LOWEST,
       rateBps: RATE_BPS,
       sellerBps: SELLER_BPS,
       bidsClose: now + BID_SECS,
@@ -546,5 +575,79 @@ export async function acceptSale(ask: Ask, ticket: unknown): Promise<string> {
   if (s.stage === "sold" && s.claim === address) return "";
   if (s.stage !== "open") throw new Refusal("This sale is no longer open.");
   if (best?.buyer !== address) throw new Refusal("Your bid is not the best one.", 409);
-  return (await sendCall(seller, saleCall(deployment.stub, "accept", ask.sale))).hash;
+  const { hash } = await sendCall(seller, saleCall(deployment.stub, "accept", ask.sale));
+  if (s.cash === USDC) after(() => giveBack(seller, best.cash).catch(() => {}));
+  return hash;
+}
+
+// --- a bid from another chain ---------------------------------------------------
+
+/** Sales one place may start before we stop spending USDC on it. */
+const ARC_RUNS = 3;
+/** Arc counts USDC in 6 decimals, Stellar in 7. */
+const ARC_AMOUNT = ARC_BID / 10n;
+/** Leave some for Arc's own fees, which are paid in USDC as well. */
+const ARC_SPARE = 20_000n;
+
+/** Say so before the visitor starts, not half-way. */
+async function mustHaveUsdc(): Promise<void> {
+  if (!HAS_ARC) throw new Refusal("This site has no USDC test fund.", 404);
+  const [abroad, fund] = await Promise.all([arcBalance(), balance(USDC, FROM_ARC.fund)]);
+  if (abroad < ARC_AMOUNT + ARC_SPARE || fund < FROM_ARC.shares) {
+    throw new Refusal("Our test buyer on Arc has run out of test USDC. The other bids still work.", 503);
+  }
+}
+
+/** The test seller's USDC goes back to the test fund, so that it lasts. */
+async function giveBack(seller: Keypair, amount: bigint): Promise<void> {
+  await sendFor(freePayer(), seller, transferCall(USDC, seller.publicKey(), FROM_ARC.fund, amount));
+}
+
+/** Purchases our Arc buyer has already paid for, as far as this server knows. */
+const paidOnArc = new Map<number, Promise<string>>();
+
+/** Our test buyer on Arc sends USDC to the visitor's wallet, for this one sale. */
+export async function sendFromArc(ask: Ask, ticket: unknown): Promise<string> {
+  const { sender, address } = whoIs(ask.pub, ticket);
+  await mustHaveUsdc();
+  const s = await ownSale(ask, sender.publicKey());
+  if (s.fund !== FROM_ARC.fund || s.stage !== "open") throw new Refusal("This sale does not wait for USDC.");
+  const [best, has] = await Promise.all([readBest(deployment.stub, ask.sale), balance(USDC, address)]);
+  if (best || has >= ARC_BID) return ""; // the money is here already
+  const going = paidOnArc.get(ask.sale);
+  if (going) return going;
+  const sent = burn(ARC_AMOUNT, address);
+  paidOnArc.set(ask.sale, sent);
+  sent.catch(() => paidOnArc.delete(ask.sale));
+  return sent;
+}
+
+/**
+ * Deliver USDC that was sent from Arc. We pay for the delivery, so it must be for this
+ * visitor's own wallet, whoever sent it. The network delivers each message once.
+ */
+export async function deliver(ask: Ask, ticket: unknown): Promise<string> {
+  const { sender, address, passkey } = whoIs(ask.pub, ticket);
+  if (!HAS_ARC || !/^0x[0-9a-f]{64}$/i.test(ask.call ?? "")) throw new Refusal("That is not a transaction on Arc.");
+  await mustHaveRuns(sender, passkey ? PASSKEY_STEPS : MAX_RUNS * 5);
+  const m = await attested(ask.call!);
+  if (!m) throw new Refusal("Circle has not confirmed it yet. Nothing is lost. Please try again.", 504);
+  const d = checked(() => {
+    try {
+      return readMessage(m.message);
+    } catch {
+      throw new NotPaidFor("not a transfer to Stellar");
+    }
+  });
+  if (!d.forwarded || d.recipient !== address) {
+    throw new Refusal("That USDC is for somebody else's wallet.", 403);
+  }
+  const bytes = (h: string) => xdr.ScVal.scvBytes(Buffer.from(h.slice(2), "hex") as never);
+  const call = { contract: FORWARDER, fn: "mint_and_forward", args: [bytes(m.message), bytes(m.attestation)] };
+  try {
+    return (await sendCall(sender, call)).hash;
+  } catch (e) {
+    if ((await balance(USDC, address)) >= d.amount * 10n) return ""; // delivered before
+    throw e;
+  }
 }
