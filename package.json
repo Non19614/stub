@@ -20,6 +20,7 @@
     "usdc": "tsx scripts/usdc.ts",
     "keep": "tsx scripts/keep.ts",
     "breaks": "tsx scripts/breaks.ts",
+    "visit": "tsx scripts/visit.ts",
     "test:time": "tsx tests/live/time.ts"
   },
   "dependencies": {

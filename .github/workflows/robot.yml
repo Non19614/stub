@@ -1,0 +1,76 @@
+# A robot uses the live site as a new visitor, four times a day, and writes down what
+# happened on the branch "proof", failures included. See scripts/visit.ts.
+# No secrets: it is a visitor like any other.
+name: Robot visitor
+
+on:
+  schedule:
+    - cron: "23 1,7,13,19 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: robot
+
+jobs:
+  # Opens the site and runs our packages. It cannot write to the repository.
+  visit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20.20.2
+      - run: npm ci
+      - run: npm run -s visit -- https://stub-puce.vercel.app visit.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: visit
+          path: visit.json
+          if-no-files-found: warn
+
+  # Writes the record. It installs nothing and opens nothing.
+  record:
+    needs: visit
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.23.5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        continue-on-error: true
+        with:
+          name: visit
+          path: result
+      - name: Add the visit to the branch "proof"
+        env:
+          JOB: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin proof > /dev/null; then
+            git fetch --depth 1 origin proof
+            git worktree add -B proof ../proof FETCH_HEAD
+          else
+            git worktree add --detach ../proof
+            git -C ../proof checkout --orphan proof
+            git -C ../proof rm -rfq .
+          fi
+          node scripts/record.ts result/visit.json ../proof "$JOB"
+          cd ../proof
+          git add README.md visits.json vercel.json
+          git commit -qm "Robot visit"
+          git push origin HEAD:proof

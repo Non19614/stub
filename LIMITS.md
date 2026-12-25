@@ -141,6 +141,18 @@ every milestone by attacking our own work.
 - **"Live in the contract" looks at the newest 100 sales** and shows up to 6. It cannot
   tell which are ours. All of them are test sales.
 
+## M7: the robot visitor
+
+- **It is ours, not a customer.** `scripts/visit.ts` sells, buys, and buys with USDC from Arc on
+  the live site, in a real browser. It asks the contract, not the page, whether it worked.
+  It does not use the fingerprint wallet or a visitor's own wallet on Arc.
+- **It is scheduled four times a day on GitHub**, which can start late or skip a turn. So it
+  can miss a fault that lasts a few hours. A skipped turn leaves no line in the record.
+- **Faults stay in the record.** The robot does not try again, and `scripts/record.ts` shows every
+  fault it has. The record is a branch of our own repository, so we could rewrite it. The
+  transactions in it are on public test networks, where we could not.
+- **Each turn spends 0.08 of our test USDC** and renews the live demo's records (`npm run keep`).
+
 ## M6: breaking it on purpose
 
 **No way was found to take somebody else's money.** That is what we tried, not a proof, and
@@ -168,8 +180,8 @@ What this found that is still weak:
 - **The contract does not pay to keep its own records.** On testnet a record is archived
   after 7 days unless somebody pays for more. Nothing is lost, but the next person to
   need it pays to bring it back. Anyone can pay: `npm run keep` does it for the live demo,
-  which on 25 December 2026 had 6 days left and now has 90. New sales are not
-  included until it runs again.
+  which on 25 December 2026 had 6 days left and now has 90. New sales are
+  included when the robot (M7) runs it.
 
 ## M2: paying on accept, late bids, separate shares, passing on, exact money
 
