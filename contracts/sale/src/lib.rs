@@ -885,7 +885,11 @@ extern crate std;
 #[cfg(test)]
 mod test;
 #[cfg(test)]
+mod test_age;
+#[cfg(test)]
 mod test_attack;
+#[cfg(test)]
+mod test_edges;
 #[cfg(test)]
 mod test_holder;
 #[cfg(test)]

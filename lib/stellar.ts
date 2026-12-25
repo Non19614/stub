@@ -114,9 +114,10 @@ export function callOp(c: Call, auth?: xdr.SorobanAuthorizationEntry[], actor?: 
   });
 }
 
-function buildTx(acc: Account, ops: Op | Op[]): Transaction {
+function buildTx(acc: Account, ops: Op | Op[], footprint?: xdr.SorobanTransactionData): Transaction {
   let b = new TransactionBuilder(acc, { fee: FEE, networkPassphrase: NETWORK });
   for (const o of ([] as Op[]).concat(ops)) b = b.addOperation(o);
+  if (footprint) b = b.setSorobanData(footprint);
   return b.setTimeout(90).build();
 }
 
@@ -249,10 +250,10 @@ async function prepareWithRoom(tx: Transaction): Promise<Transaction> {
 export async function send(
   source: Keypair,
   ops: Op | Op[],
-  opts: { signers?: Keypair[]; soroban?: boolean; room?: boolean } = {},
+  opts: { signers?: Keypair[]; soroban?: boolean; room?: boolean; footprint?: xdr.SorobanTransactionData } = {},
 ): Promise<RealResult> {
   const { signers = [source], soroban = true, room = false } = opts;
-  let tx = buildTx(await getAccount(source.publicKey()), ops);
+  let tx = buildTx(await getAccount(source.publicKey()), ops, opts.footprint);
   if (soroban && room) tx = await prepareWithRoom(tx);
   else if (soroban) tx = (await patient(() => server.prepareTransaction(tx))) as Transaction;
   for (const s of signers) tx.sign(s);

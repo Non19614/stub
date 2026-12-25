@@ -18,6 +18,8 @@
     "test:unit": "tsx --test tests/unit/*.test.ts",
     "stuck": "tsx scripts/stuck.ts",
     "usdc": "tsx scripts/usdc.ts",
+    "keep": "tsx scripts/keep.ts",
+    "breaks": "tsx scripts/breaks.ts",
     "test:time": "tsx tests/live/time.ts"
   },
   "dependencies": {

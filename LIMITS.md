@@ -71,7 +71,11 @@ every milestone by attacking our own work.
 - **Your own wallet on Arc is optional.** The page asks it for one bid's worth and no more:
   it lets the bridge take 0.08 USDC, then sends it. Both are ordinary transactions you
   approve, and we never see the wallet's key. `tests/live/own-wallet.ts` checks this with a
-  stand-in for MetaMask that signs with a test key, not with MetaMask itself.
+  stand-in for MetaMask that signs with a test key. The real MetaMask was used once, by the
+  builder, on 25 December 2026
+  ([on Arc](https://explorer.testnet.arc.io/tx/0x9c0f81e37ef344258fa974615cf098a760b4c407f09b62c304a9b542c9c6348c)).
+  His first try failed before anything was sent, and the page did not say why. We changed
+  three things that could cause it, and do not know which one did. Other wallets are not tested.
 - **Clear the browser's data while your USDC is crossing and it is lost.** It arrives at the
   test wallet this browser made, and only this browser has that key.
 
@@ -136,6 +140,36 @@ every milestone by attacking our own work.
   says what happened, but that visitor has to start again.
 - **"Live in the contract" looks at the newest 100 sales** and shows up to 6. It cannot
   tell which are ours. All of them are test sales.
+
+## M6: breaking it on purpose
+
+**No way was found to take somebody else's money.** That is what we tried, not a proof, and
+nobody outside has audited it. The contract was not changed: only tests were added.
+
+- **`cargo mutants -f sale/src/lib.rs` changed 315 things in the sale contract**, one at a time. 15 did not
+  compile. Without the slow random tests, 278 were noticed and 22 were not. Two of the 22
+  change nothing (a debt of zero is written down; a surplus of zero is split). The other 20
+  were gaps in the tests. Each now has a test, and all 20 are noticed.
+- **That tool never deletes a line**, so `npm run breaks` does: every signature, every refusal,
+  every record. It also sends money to the wrong
+  person. Of 112 such breaks in all three contracts, 111 are noticed. The last one sends a payment of
+  zero, which is then refused. On the first run of an earlier list of 111, 20 were missed.
+- **The worst gap:** the contract's own tests did not notice if "only the admin approves a
+  fund" was deleted. The live test did. Now both do (`contracts/sale/src/test_edges.rs`).
+- **Five years of silence** (`contracts/sale/src/test_age.rs`): records that Stellar has
+  archived come back, no bid or debt is forgotten, and nothing is paid twice.
+
+What this found that is still weak:
+
+- **A seller can bid on their own sale from a second wallet**, to make an honest buyer pay
+  more. If nobody does, they cancel and it costs them only network fees. Every open
+  auction has this. The contract cannot know who owns a wallet. A buyer is safe only by
+  bidding no more than the shares are worth to them.
+- **The contract does not pay to keep its own records.** On testnet a record is archived
+  after 7 days unless somebody pays for more. Nothing is lost, but the next person to
+  need it pays to bring it back. Anyone can pay: `npm run keep` does it for the live demo,
+  which on 25 December 2026 had 6 days left and now has 90. New sales are not
+  included until it runs again.
 
 ## M2: paying on accept, late bids, separate shares, passing on, exact money
 
