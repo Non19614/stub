@@ -106,6 +106,11 @@ every milestone by attacking our own work.
 - **It is not every token on Stellar.** It covers issuers named in two published
   sources whose address we could confirm. BENJI and WisdomTree's funds are missing,
   because their sites refuse automated reads. The page lists what is missing.
+- **VALTS is not counted.** It is a private credit fund, launched in October 2026, whose
+  managers named Stellar as its first network. Neither of our two sources names it, and
+  we found no token address published by the issuer, so we have not seen it on Stellar
+  and do not know how many addresses hold it. The README mentions it as an example of
+  the problem, not as demand for Stub.
 - **It is one moment:** ledger 66171263, on 24 December 2026. It does not update.
 - **An address is not a person.** Nobody knows how many of these holders want to sell.
 - **"Locked" means the holder has no date to be paid back before the term ends.** The

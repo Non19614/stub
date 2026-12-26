@@ -6,6 +6,8 @@
 
 [![Watch the video: Stub in 57 seconds](docs/video.svg)](https://youtu.be/hiXH46z_Abc)
 
+The hackathon's Ideas tab asks for "a clean way to exit" a tokenized fund. That is what Stub is, with one twist: you leave with cash and still keep a share of what comes later.
+
 ## The problem
 
 In the second quarter of 2026, investors asked private-credit funds for about **$15.6 billion** back. They got **$5.9 billion** ([Robert A. Stanger's figures](https://investinglive.com/news/investors-demand-156-billion-from-private-credit-get-back-just-59-billion-20260703/)).
@@ -14,7 +16,9 @@ If you are stuck, somebody may offer you cash at a discount. But then everything
 
 **Today you can wait, or sell and lose the rest. You cannot take cash now and keep part of what comes later.**
 
-Those funds are not on Stellar yet. The same problem is already here, on a smaller scale: see [what I measured](#what-i-measured-on-stellar-mainnet).
+**Funds like these are now coming to Stellar.** VALTS, a private credit fund, [launched in October 2026](https://www.victoryparkcapital.com/article/victory-park-capital-and-tradable-launch-valts-tokenizing-access-to-asset-backed-credit/) with Stellar as its first network. Its tokens can move between approved investors, but its managers say there is no public market for them. For the last quarter of 2026, the fund it invests in offered to buy back [up to 5% of its shares](https://www.sec.gov/Archives/edgar/data/2066579/000121390026125327/ea0313754-01_n23c3a.htm). I have not found its token on Stellar yet, I do not know if any holder wants to leave early, and nobody there works with me.
+
+I also counted who is locked in on Stellar today: see [what I measured](#what-i-measured-on-stellar-mainnet).
 
 ## Who it is for
 
