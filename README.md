@@ -16,7 +16,7 @@ If you are stuck, somebody may offer you cash at a discount. But then everything
 
 **Today you can wait, or sell and lose the rest. You cannot take cash now and keep part of what comes later.**
 
-**Funds like these are now coming to Stellar.** VALTS, a private credit fund, [launched in October 2026](https://www.victoryparkcapital.com/article/victory-park-capital-and-tradable-launch-valts-tokenizing-access-to-asset-backed-credit/) with Stellar as its first network. Its tokens can move between approved investors, but its managers say there is no public market for them. For the last quarter of 2026, the fund it invests in offered to buy back [up to 5% of its shares](https://www.sec.gov/Archives/edgar/data/2066579/000121390026125327/ea0313754-01_n23c3a.htm). I have not found its token on Stellar yet, I do not know if any holder wants to leave early, and nobody there works with me.
+**Funds like these are now coming to Stellar.** VALTS, a private credit fund, [launched in October 2026](https://www.victoryparkcapital.com/article/victory-park-capital-and-tradable-launch-valts-tokenizing-access-to-asset-backed-credit/) with Stellar as its first network, and its tokens have no public secondary market. The fund it invests in offers to buy shares back every quarter: [up to 5% of them](https://www.sec.gov/Archives/edgar/data/2066579/000121390026125327/ea0313754-01_n23c3a.htm) in the last quarter of 2026. If holders ask for more than the limit, each may get only part of their money, and has to ask again next quarter. I have not seen that happen here, I have not found the token on Stellar, and nobody there works with me.
 
 I also counted who is locked in on Stellar today: see [what I measured](#what-i-measured-on-stellar-mainnet).
 
@@ -30,7 +30,7 @@ I also counted who is locked in on Stellar today: see [what I measured](#what-i-
 
 **Because buyers are already trying, and sellers keep saying no.** In 2026 two professional buyers, Saba and Cox, offered to buy shares of a Blue Owl fund at [about 33% below their stated value](https://www.morningstar.com/news/pr-newswire/20260313ny09802/blue-owl-capital-corporation-ii-board-unanimously-recommends-shareholders-reject-unsolicited-minority-offer-from-cox-and-saba). Less than 1% of the fund's shares were sold to them, two people told [Reuters](https://wkzo.com/2026/04/27/weinsteins-saba-capital-to-raise-new-fund-sources-say/). The same report says Saba planned to raise about $1 billion to buy more funds like it. It happened again, as reported in August: Cox offered up to $90 million for shares of five such funds, at an average 26% discount, and got [less than $5 million of orders](https://privateequitywire.com/news/private-credit-investors-reject-deep-discounts-despite-redemption-pressure).
 
-The fund's own board told holders to refuse, because the price was well below what it thought the shares would be worth later. A stub answers that objection: the seller no longer gives up everything that comes later.
+The fund's own board told holders to refuse, because the price was well below what it thought the shares would be worth later. A stub partly answers that objection: the seller no longer gives up everything that comes later.
 
 | For 100 shares bought at 80 | Buys them outright | Buys through Stub |
 |---|---|---|
