@@ -22,6 +22,7 @@
     "usdc": "tsx scripts/usdc.ts",
     "keep": "tsx scripts/keep.ts",
     "breaks": "tsx scripts/breaks.ts",
+    "a11y": "tsx scripts/a11y.ts",
     "visit": "tsx scripts/visit.ts",
     "test:time": "tsx tests/live/time.ts"
   },
@@ -38,6 +39,7 @@
     "@types/node": "20.19.43",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
     "eslint": "9.39.5",
     "eslint-plugin-react-hooks": "7.1.1",
     "playwright-core": "1.66.1",

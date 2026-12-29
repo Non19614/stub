@@ -34,7 +34,7 @@ export function Bar() {
     };
   }, []);
   return (
-    <div className="bar">
+    <header className="bar">
       <Link href="/" className="mark">
         <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
           <circle cx="22" cy="22" r="22" fill="#141414" />
@@ -71,6 +71,6 @@ export function Bar() {
       <Link href="/sell" className="pill dark small-pill">
         Sell
       </Link>
-    </div>
+    </header>
   );
 }

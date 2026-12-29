@@ -9,6 +9,7 @@ import { Bar } from "./bar";
 const text = Inter_Tight({ subsets: ["latin"], variable: "--inter" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://stub-puce.vercel.app"),
   title: "Stub: cash today, and a share of what your fund pays later",
   description: "Testnet demo. Sell locked fund shares for cash now and keep a stub.",
 };
@@ -30,7 +31,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         </main>
         <footer>
           <a href="https://github.com/Non19614/stub">Code on GitHub</a>
-          <a href="https://youtu.be/B_JAqY9K-mY?si=fX0g8W9HZtDuBlyp">Video, 69 seconds</a>
+          <a href="https://youtu.be/B_JAqY9K-mY">Video, 69 seconds</a>
           <a href="https://github.com/Non19614/stub/tree/proof">What our robot found</a>
           <a href="https://github.com/Non19614/stub/blob/main/LIMITS.md">What it cannot do</a>
         </footer>

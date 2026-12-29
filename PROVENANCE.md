@@ -32,6 +32,7 @@ code. None of its code, pictures, icons or words are here: see `docs/design/syst
 | `smart-account-kit` | 0.11.1 | The fingerprint wallet, on OpenZeppelin's smart account contract | https://www.npmjs.com/package/smart-account-kit |
 | `viem` | 2.58.15 | Talk to Arc and to a visitor's own wallet there | https://www.npmjs.com/package/viem |
 | `eslint`, `typescript-eslint`, `eslint-plugin-react-hooks` | 9.39.5, 8.79.0, 7.1.1 | Find mistakes in the TypeScript | https://eslint.org |
+| `axe-core` | 4.14.1 | Find accessibility mistakes on the live pages | https://github.com/dequelabs/axe-core |
 | `cargo-mutants`, `cargo-nextest` | not in the app | Break the contracts on purpose (`LIMITS.md`, M6) | https://crates.io/crates/cargo-mutants, https://crates.io/crates/cargo-nextest |
 | `server-only` | 0.0.1 | Build error if server code is imported by the browser | https://www.npmjs.com/package/server-only |
 | Inter Tight | downloaded by `next/font` at build time | Font, SIL Open Font License 1.1 | https://fonts.google.com/specimen/Inter+Tight |

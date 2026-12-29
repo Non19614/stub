@@ -4,7 +4,7 @@
 
 [Try it live](https://stub-puce.vercel.app) · no wallet, no sign-up, about a minute · Stellar testnet, no real money
 
-[![Watch the video: Stub in 69 seconds](docs/video.svg)](https://youtu.be/B_JAqY9K-mY?si=fX0g8W9HZtDuBlyp)
+[![Watch the video: Stub in 69 seconds](docs/video.svg)](https://youtu.be/B_JAqY9K-mY)
 
 The hackathon's Ideas tab asks for "a clean way to exit" a tokenized fund. That is what Stub is, with one twist: you leave with cash and still keep a share of what comes later.
 
@@ -43,6 +43,22 @@ So what price would make a buyer say yes? One at which they earn the same as by 
 
 The buyer earns the same and has $1.23 less at risk. The seller ends with about 7% more. **The catch:** the seller gets that $1.23 less on day one, and only comes out ahead if the fund pays well. It is one fund with a good ending, worked out afterwards, and no real buyer has tested it yet. `npm run test:unit` checks these numbers, and the page works them out for other splits.
 
+## How Stub could earn, and what a first real sale needs
+
+Stub charges nothing today: there is no fee in the contract. The simplest one would be a small part of the cash when a seller accepts, because that is the moment both sides have what they came for. For scale: one buyer offered up to [$90 million](https://privateequitywire.com/news/private-credit-investors-reject-deep-discounts-despite-redemption-pressure) for shares of five funds this year. One percent of that would be $0.9 million. That is arithmetic, not a forecast, since most holders refused that offer.
+
+**Who comes first:** issuers whose tokens are already on Stellar and locked, such as the two [I counted](#what-i-measured-on-stellar-mainnet). They have the problem now, and only they can let Stub hold their shares. A fund with a quarterly limit is next: its holders ask for more than it pays.
+
+What stands between this demo and one real sale:
+
+| Step | Where it is today |
+|---|---|
+| The contract handles approval, freeze, clawback and slow payouts | Done on testnet, with [tests](contracts/sale/src) |
+| An issuer can see what it would have to do | Done: [the page for issuers](https://stub-puce.vercel.app/issuers) reads their real token |
+| An outside audit | Not done |
+| One issuer that approves Stub, and its lawyers' view on who may buy | Not done. I have no agreement with anyone |
+| A buyer who names a price | Not done. [The price that would match buying outright](#why-would-a-buyer-bid) is worked out |
+
 ## What Stub does
 
 You sell the ticket and keep the stub.
@@ -68,7 +84,7 @@ The buyer, the bid and the fund in the demo are ours. If the fund pays less than
 |---|---|
 | **Working product** | [Sell on the live site](https://stub-puce.vercel.app/sell), about a minute and no wallet. Then [sell to another person](https://stub-puce.vercel.app/market): set your own terms, send the link, and take their bid. Choose the fund that lets out 40 shares a quarter to see the real problem: you have cash at once, and the buyer waits for the fund's clock. `npm run demo` for your own copy. [What a robot found](https://github.com/Non19614/stub/tree/proof) using the site as a new visitor, failures included |
 | **Innovation** | [Sale 84](https://stub-puce.vercel.app/sale/84): the seller is paid on accept, and again when the fund pays. The rule that splits the money is [`do_settle`](contracts/sale/src/lib.rs). Keeping a right to a later payment is not a new idea: company takeovers do it with contingent value rights. What Stub adds is doing it for a locked fund token, in the same transaction as the cash, with a contract making the split instead of a promise |
-| **Market fit** | [The problem](#the-problem), [why a buyer would bid](#why-would-a-buyer-bid), [a real fund replayed from its filings](https://stub-puce.vercel.app/real-case), [who is stuck on Stellar today](https://stub-puce.vercel.app/stuck), and [a page for issuers](https://stub-puce.vercel.app/issuers): enter any Stellar asset or a fund's contract, and see whether Stub can use it. A fund needs [two functions](docs/for-issuers.md) |
+| **Market fit** | [The problem](#the-problem), [how Stub could earn and what a first sale needs](#how-stub-could-earn-and-what-a-first-real-sale-needs), [why a buyer would bid](#why-would-a-buyer-bid), [a real fund replayed from its filings](https://stub-puce.vercel.app/real-case), [who is stuck on Stellar today](https://stub-puce.vercel.app/stuck), and [a page for issuers](https://stub-puce.vercel.app/issuers): enter any Stellar asset or a fund's contract, and see whether Stub can use it. A fund needs [two functions](docs/for-issuers.md) |
 | **Code quality** | 134 contract tests, [128 bugs planted on purpose](scripts/breaks.ts), a check that the live contracts are this source, strict linting of both languages on every push, and [every weakness we know](LIMITS.md) |
 
 ## Try it
@@ -163,6 +179,7 @@ Checks that need no key and use the live contracts (run `git checkout deployment
 ```
 npm run test:unit        # 83 tests of the app
 npm run lint             # finds promises nobody waits for, and unsafe values
+npm run a11y             # every live page: accessibility, console errors, sideways scrolling (needs Chrome)
 npm run check:live       # the live contracts are this source
 npm run visit            # a robot sells and buys on the live site (needs Chrome)
 ```
@@ -178,6 +195,7 @@ npm run breaks           # breaks the contracts on purpose, needs cargo-nextest
 
 - **134 contract tests**, including random sequences of every action, and two funds with quarterly limits that Stub was not written for.
 - **128 bugs planted on purpose**, such as deleting "the seller must sign". The tests notice 127. The last one changes nothing.
+- **Every page is checked** on a laptop and a phone size with axe, for the WCAG 2.1 A and AA rules it can test. It finds nothing.
 - **A robot uses the live site as a new visitor**, a few times a day, and [writes down every result](https://github.com/Non19614/stub/tree/proof), failures included. Since 29 December it also trades with itself in three browsers: one sells, two bid against each other. It also sells in the quarterly fund and waits three times for its clock.
 
 ## What it does not do
