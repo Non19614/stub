@@ -6,6 +6,7 @@
   "description": "Stub — cash now for locked fund shares, and a share of what pays later. Testnet demo.",
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
     "contracts:build": "cd contracts && stellar contract build",
     "contracts:test": "cd contracts && stellar contract build --package holder && cargo test",
     "deploy": "tsx scripts/deploy.ts",
@@ -37,8 +38,11 @@
     "@types/node": "20.19.43",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-plugin-react-hooks": "7.1.1",
     "playwright-core": "1.66.1",
     "tsx": "4.23.16",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.79.0"
   }
 }

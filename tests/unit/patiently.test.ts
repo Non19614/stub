@@ -11,6 +11,7 @@ const server = (refusals: unknown[]) => {
     asked: 0,
     ask: async (): Promise<string> => {
       const no = refusals[s.asked++];
+      // eslint-disable-next-line @typescript-eslint/only-throw-error -- the network library throws plain objects too
       if (no) throw no;
       return "yes";
     },

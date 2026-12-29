@@ -17,7 +17,7 @@ export const CIRCLE = "https://iris-api-sandbox.circle.com";
 
 const hex = (b: Uint8Array): `0x${string}` => `0x${Buffer.from(b).toString("hex")}`;
 /** The forwarder's address in the form Arc needs. */
-export const FORWARDER_32 = hex(StrKey.decodeContract(FORWARDER) as Uint8Array);
+export const FORWARDER_32 = hex(StrKey.decodeContract(FORWARDER));
 
 /** Tells the forwarder who gets the money: 24 empty bytes, version 0, a length, the address. */
 export function hookFor(to: string): `0x${string}` {

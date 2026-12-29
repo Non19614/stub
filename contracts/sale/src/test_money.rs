@@ -462,7 +462,7 @@ fn sequence(seed: u64, steps: u32, seen: &mut Seen) {
                 }
                 let holder = w.holder(id);
                 match d.below(6) {
-                    0 | 1 | 2 => {
+                    0..=2 => {
                         // More often off than on, so that sales can finish.
                         b.locked_up = d.below(5) < 2;
                         share_admin.set_authorized(&holder, &!b.locked_up);

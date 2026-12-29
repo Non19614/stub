@@ -63,10 +63,10 @@ The buyer, the bid and the fund in the demo are ours. If the fund pays less than
 
 | Question | Look here |
 |---|---|
-| **Working product** | [Sell on the live site](https://stub-puce.vercel.app), about a minute and no wallet. Then [sell to another person](https://stub-puce.vercel.app/market): set your own terms, send the link, and take their bid. `npm run demo` for your own copy. [What a robot found](https://github.com/Non19614/stub/tree/proof) using the site as a new visitor, failures included |
+| **Working product** | [Sell on the live site](https://stub-puce.vercel.app), about a minute and no wallet. Then [sell to another person](https://stub-puce.vercel.app/market): set your own terms, send the link, and take their bid. Choose the fund that lets out 40 shares a quarter to see the real problem: you have cash at once, and the buyer waits for the fund's clock. `npm run demo` for your own copy. [What a robot found](https://github.com/Non19614/stub/tree/proof) using the site as a new visitor, failures included |
 | **Innovation** | [Sale 84](https://stub-puce.vercel.app/sale/84): the seller is paid on accept, and again when the fund pays. The rule that splits the money is [`do_settle`](contracts/sale/src/lib.rs). Keeping a right to a later payment is not a new idea: company takeovers do it with contingent value rights. What Stub adds is doing it for a locked fund token, in the same transaction as the cash, with a contract making the split instead of a promise |
-| **Market fit** | [The problem](#the-problem), [why a buyer would bid](#why-would-a-buyer-bid), [a real fund replayed from its filings](https://stub-puce.vercel.app/real-case), [who is stuck on Stellar today](https://stub-puce.vercel.app/stuck), and [how an issuer plugs in a fund](docs/for-issuers.md): two functions, shown with a second fund that pays only once a quarter and up to a limit |
-| **Code quality** | 125 contract tests, [112 bugs planted on purpose](scripts/breaks.ts), a check that the live contracts are this source, and [every weakness we know](LIMITS.md) |
+| **Market fit** | [The problem](#the-problem), [why a buyer would bid](#why-would-a-buyer-bid), [a real fund replayed from its filings](https://stub-puce.vercel.app/real-case), [who is stuck on Stellar today](https://stub-puce.vercel.app/stuck), and [a page for issuers](https://stub-puce.vercel.app/issuers): enter any Stellar asset or a fund's contract, and see whether Stub can use it. A fund needs [two functions](docs/for-issuers.md) |
+| **Code quality** | 134 contract tests, [128 bugs planted on purpose](scripts/breaks.ts), a check that the live contracts are this source, strict linting of both languages on every push, and [every weakness we know](LIMITS.md) |
 
 ## Try it
 
@@ -74,7 +74,8 @@ The buyer, the bid and the fund in the demo are ours. If the fund pays less than
 |---|---|---|
 | [Sell](https://stub-puce.vercel.app) | Sell, accept, let the fund pay, collect your stub. Or start with your fingerprint | 80 TUSD when you accept. If the fund then pays 100%, about 10 more from your stub |
 | [Buy](https://stub-puce.vercel.app/buy) | Pay with test cash, with USDC that crosses from Arc, or with your own MetaMask | With test cash, your bid of 80 is repaid first. If the fund pays 100% at once, you end about 10 ahead. If it pays 70%, you lose 10 |
-| [Market](https://stub-puce.vercel.app/market) | Set your lowest price, your share and the buyer's interest, then send the link. To play both sides, open the link in a private window | Their bid appears on your page. Accept, and the cash is yours in the same transaction. Outbid buyers collect their money back |
+| [Market](https://stub-puce.vercel.app/market) | Set your lowest price, your share and the buyer's interest, then send the link. To play both sides, open the link in a private window | Their bid appears on your page. Accept, and the cash is yours in the same transaction. Outbid buyers collect their money back. In the fund that lets out 40 shares a quarter, three payouts go to the buyer first, and your stub is paid from the last |
+| [Issuers](https://stub-puce.vercel.app/issuers) | Enter a token from Stellar mainnet, or a fund's contract from testnet | What the issuer would have to do, what they keep control of, and whether the two functions are there |
 | [Try to break it](https://stub-puce.vercel.app/break) | Send real attacks at your own sale and watch the contract refuse them | "Attack stopped. No money moved." on all four |
 | [Real case](https://stub-puce.vercel.app/real-case) | Move a bid and compare three endings of KBS Legacy, from its own filings | With a bid of $5.00 and half of the rest: $6.65 a share. Selling outright paid $6.19, waiting paid $8.47 |
 | [Who is stuck on Stellar](https://stub-puce.vercel.app/stuck) | Fund and bond tokens on mainnet: who holds them, until when, and whether anyone is buying | 2 of 26 tokens locked until 2029, with about $464 waiting to buy one and nothing for the other |
@@ -124,6 +125,7 @@ flowchart LR
 |---|---|
 | Stub | [`CB777YQ2…BORASD`](https://stellar.expert/explorer/testnet/contract/CB777YQ2DGYLXSJ577PN43AA6X2QGOWXWHULQYXCXJDHHZ23F2BORASD) |
 | Test fund | [`CDBBVYQY…CCSEX`](https://stellar.expert/explorer/testnet/contract/CDBBVYQYRPI7Z56PIHTYP22URTTS6AKQEBQCM5JF4NJEWOJOL3PCCSEX) |
+| Test fund that lets out 40 shares a quarter | In [`deployment.json`](deployment.json), as `quarterlyFund` |
 | Test fund that pays in USDC | [`CBW7OSKT…IBVSWN`](https://stellar.expert/explorer/testnet/contract/CBW7OSKTQ2U5PYEYXR27NAJX723T63C4YJUN7ZO7TGTCMHHR4WIBVSWN) |
 
 `npm run check:live` reads their code from testnet and compares it with what CI built from this repository.
@@ -134,7 +136,7 @@ flowchart LR
 |---|---|
 | **Real** | The contracts, and every transaction linked on the site. Approval, freeze and clawback on the shares, as Stellar's own asset rules do them. Circle's testnet USDC and its bridge from Arc. The fingerprint wallet. The mainnet count. The figures of the real funds, from their SEC filings |
 | **Test, made by us** | The fund, its shares and the test cash (TUSD). The buyers on the Sell page, the seller on the Buy page and the buyer on Arc. On the Market page the seller and the bidders are visitors, and our test buyer bids only if the seller asks. The issuer, which approves everyone at once; a real one checks who you are |
-| **Sped up** | The fund pays when you press a button. In life it can take years. Interest and dates over years are covered by the contract tests |
+| **Sped up** | The first fund pays when you press a button. The second runs by its own clock, but its quarter lasts 90 seconds. In life it can take years. Interest and dates over years are covered by the contract tests |
 | **Assumed** | On the Real case page, the bid and the split are yours to choose. No such sale happened |
 
 ## How to run
@@ -151,12 +153,13 @@ Then open http://localhost:3000. The first start takes two to three minutes: it 
 | Environment variable | Needed? | What it is |
 |---|---|---|
 | `ISSUER_SECRET` | `npm run demo` makes it, in `.env` | The key of the throwaway test issuer. Testnet only |
-| `NEW_VISITORS_PER_ADDRESS` | No, 20 if left out | New test wallets a day for one network address |
+| `NEW_VISITORS_PER_ADDRESS` | No, 60 if left out | New test wallets a day for one network address |
 
 Checks that need no key and use the live contracts (run `git checkout deployment.json` first if you ran the demo):
 
 ```
-npm run test:unit        # 69 tests of the app
+npm run test:unit        # 78 tests of the app
+npm run lint             # finds promises nobody waits for, and unsafe values
 npm run check:live       # the live contracts are this source
 npm run visit            # a robot sells and buys on the live site (needs Chrome)
 ```
@@ -164,15 +167,15 @@ npm run visit            # a robot sells and buys on the live site (needs Chrome
 The contracts need Rust and [Stellar CLI](https://github.com/stellar/stellar-cli) 30.1.0:
 
 ```
-npm run contracts:test   # 125 tests; the random ones take a minute or two
+npm run contracts:test   # 134 tests; the random ones take a minute or two
 npm run breaks           # breaks the contracts on purpose, needs cargo-nextest
 ```
 
 ## How it was tested
 
-- **125 contract tests**, including random sequences of every action, and a second fund with a quarterly limit that Stub was not written for.
-- **112 bugs planted on purpose**, such as deleting "the seller must sign". The tests notice 111. The last one changes nothing.
-- **A robot uses the live site as a new visitor**, a few times a day, and [writes down every result](https://github.com/Non19614/stub/tree/proof), failures included. Since 29 December it also trades with itself in three browsers: one sells, two bid against each other.
+- **134 contract tests**, including random sequences of every action, and two funds with quarterly limits that Stub was not written for.
+- **128 bugs planted on purpose**, such as deleting "the seller must sign". The tests notice 127. The last one changes nothing.
+- **A robot uses the live site as a new visitor**, a few times a day, and [writes down every result](https://github.com/Non19614/stub/tree/proof), failures included. Since 29 December it also trades with itself in three browsers: one sells, two bid against each other. It also sells in the quarterly fund and waits three times for its clock.
 
 ## What it does not do
 

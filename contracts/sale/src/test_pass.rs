@@ -10,7 +10,6 @@ use soroban_sdk::{
     token::{Client as TokenClient, StellarAssetClient},
     Address, IntoVal, Val, Vec,
 };
-use std::vec;
 
 const YEAR: u64 = 365 * 24 * 3600;
 use Part::{Claim, Stub};
@@ -330,7 +329,7 @@ fn nothing_moves() {
     assert!(w.pass(&w.b, id, Claim, &x) && w.pass(&w.seller, id, Stub, &y));
     let after = (w.cash_of(&w.stub.address), w.shares_of(&w.holder(id)));
     assert_eq!(before, after);
-    for who in vec![x, y] {
+    for who in [x, y] {
         assert_eq!((cash.balance(&who), w.credit(&who)), (0, 0));
     }
     assert_eq!(w.stub.owed(&id).total, 80);

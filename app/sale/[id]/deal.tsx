@@ -8,10 +8,12 @@ import { useState } from "react";
 import type { SaleView } from "../../../lib/calls";
 import { BIDS, BUYER_CASH, PAYOUTS, SELLER_BPS, SHARES, money } from "../../../lib/demo";
 import { left, nextBid, nextCents, typed, whyNot } from "../../../lib/market";
+import { isQuarterly } from "../../../lib/quarterly";
 import { USDC, moneyOf } from "../../../lib/money";
 import { splitOver } from "../../../lib/quote";
 import type { Plan } from "../../steps";
 import * as me from "../../wallet";
+import { News } from "./news";
 import type { Needs } from "./view";
 
 const step = (key: string, todo: string, doing: string, done: string): Plan => ({ key, todo, doing, done });
@@ -50,6 +52,7 @@ export function Deal({
         </p>
         <p>{taking ? `Bidding closes in ${left(seconds)}.` : "Bidding has closed. The seller has a day to accept."}</p>
         {mine && <Share />}
+        {mine && <News id={id} best={bid > 0n ? `${cur.show(bid)} ${cur.code}` : ""} />}
       </article>
       <article>
         {mine ? <Seller {...props} /> : winning ? <Winning taking={taking} /> : taking ? <Bid {...props} /> : <Closed {...props} />}
@@ -224,7 +227,7 @@ function Bid({ id, sale, bid, act, busy }: Part) {
         Bid {no ? "" : `${cur.show(amount!)} ${cur.code}`}
       </button>
       <p className="small">
-        You are repaid first, then you get {100 - sale.sellerBps / 100}% of the rest
+        {isQuarterly(sale.fund) && "This fund lets out 40 shares a quarter, so you wait three quarters. "}You are repaid first, then you get {100 - sale.sellerBps / 100}% of the rest
         {sale.sellerBps === SELLER_BPS ? "" : ". The seller chose that split"}. No wallet needed: this page makes a test one and fills it.
       </p>
     </>

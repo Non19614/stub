@@ -116,7 +116,7 @@ async function main(): Promise<void> {
   const session = Keypair.fromSecret(await kept(page, "wallet"));
   const ticket = await kept(page, "ticket");
   refuse("the wallet's accept, sent a second time", await post(session, "relay", relayed[1]!, ticket));
-  refuse("a call swapped after it was signed", await post(session, "relay", relayed[0]!, ticket, relayed[1]!));
+  refuse("a call swapped after it was signed", await post(session, "relay", relayed[0]!, ticket, relayed[1]));
   refuse("a wallet made of other things", await post(stranger.key, "passkey", relayed[0]!, ""));
 
   await page.getByRole("button", { name: /^Fund pays/ }).click();

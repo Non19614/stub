@@ -50,6 +50,15 @@
 //! * **Fix 6 — no silent bad price.** Both cash-out paths take `min_received`,
 //!   and a payout of nothing is refused.
 
+// The linter would write these four lines differently. That changes the compiled file, and
+// this source has to stay the one that is live: see scripts/check-live.ts.
+#![allow(
+    deprecated,
+    clippy::manual_is_multiple_of,
+    clippy::needless_borrows_for_generic_args,
+    clippy::unnecessary_map_or
+)]
+
 use soroban_sdk::{
     contract, contractclient, contracterror, contractevent, contractimpl, contracttype, token,
     xdr::ToXdr, Address, BytesN, Env,
@@ -900,3 +909,5 @@ mod test_money;
 mod test_other_fund;
 #[cfg(test)]
 mod test_pass;
+#[cfg(test)]
+mod test_quarterly;

@@ -20,12 +20,15 @@ export interface Chosen {
   share: number;
   interest: number;
   hours: number;
+  /** Sell shares of the fund that lets out a few each quarter: lib/quarterly.ts. */
+  quarterly: boolean;
 }
 export const FIRST: Chosen = {
   lowest: CHOICES.lowest.first,
   share: CHOICES.share.first,
   interest: CHOICES.interest.first,
   hours: CHOICES.hours[1],
+  quarterly: false,
 };
 
 /** The seller's choices as the contract wants them. `now` is in seconds. */

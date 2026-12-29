@@ -107,7 +107,7 @@ export class LedgerState {
     const issuerAt = p + 40 + code + 4;
     const i = this.classic.get(text(r, p + 40, p + 40 + code) + text(r, issuerAt, issuerAt + 32));
     if (i === undefined) return;
-    const who = Address.account(r.subarray(p + 4, p + 36) as never).toString();
+    const who = Address.account(r.subarray(p + 4, p + 36)).toString();
     if (!this.first(`t${i}${who}`) || gone) return;
     const amount = r.readBigInt64BE(issuerAt + 32);
     if (amount > 0n && who !== this.watched[i]!.issuer) this.found[this.list][i]!.set(who, amount);
@@ -164,7 +164,7 @@ export class LedgerState {
     const token = this.indexOf(assetName(o.buying));
     if (token < 0) return;
     this.bids.push({
-      seller: Address.account(r.subarray(p + 4, p + 36) as never).toString(),
+      seller: Address.account(r.subarray(p + 4, p + 36)).toString(),
       token,
       pays: assetName(o.selling),
       amount: BigInt(o.amount),

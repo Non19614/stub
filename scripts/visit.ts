@@ -1,6 +1,6 @@
 // A robot that uses the live site as a new visitor: sells, buys, buys with USDC from
-// Arc, and trades between three browsers, by pressing the buttons in a real browser. Then it asks the contract, not
-// the page, whether it happened. A failed visit is written down and never tried again.
+// Arc, trades between three browsers, and waits out a quarterly fund, by pressing the
+// buttons in a real browser. Then it asks the contract, not the page, whether it happened. A failed visit is written down and never tried again.
 //
 // Run: npm run visit -- [url] [file for the result]
 
@@ -11,6 +11,7 @@ import deployment from "../deployment.json";
 import { readSale } from "../lib/calls";
 import { FROM_ARC, USDC } from "../lib/money";
 import { UNIT } from "../lib/demo";
+import { QUARTERLY } from "../lib/quarterly";
 import { balance } from "../lib/stellar";
 import type { Check, Run, Visit } from "./record";
 
@@ -97,9 +98,37 @@ async function trade(page: Page): Promise<number> {
     for (const c of others) await c.close();
   }
 }
+/**
+ * A seller stuck in the fund that lets out 40 shares a quarter. They have cash at once,
+ * and the buyer, in another browser, waits for the fund's own clock three times.
+ */
+async function waitOut(page: Page): Promise<number> {
+  const other = await page.context().browser()!.newContext();
+  try {
+    const buyer = await other.newPage();
+    await page.goto(`${URL}/market`, { waitUntil: "networkidle" });
+    await page.getByRole("radio", { name: "Lets out 40 shares a quarter" }).check();
+    await page.getByRole("button", { name: "Open my sale" }).click();
+    await page.waitForURL(/\/sale\/\d+$/, { timeout: 180_000 });
+    const id = Number(page.url().split("/").at(-1));
+    await bidOn(buyer, page.url(), "82");
+    await stepOf(page, /^Accept 82\.00 TUSD$/, "You accepted 82.00 TUSD");
+    for (const n of [40, 40, 20]) {
+      await stepOf(buyer, new RegExp(`^Cash out ${n} shares for ${n}\\.00 TUSD$`), `Cashed out ${n} shares`, 120_000);
+    }
+    await stepOf(buyer, /^Collect 91\.\d\d TUSD$/, "The money reached your wallet");
+    await stepOf(page, /^Collect 8\.99 TUSD$/, "The money reached your wallet");
+    await settled(id, deployment.cash);
+    const s = (await readSale(deployment.stub, id))!;
+    if (s.fund !== QUARTERLY || s.paidIn !== 100n * UNIT) throw new Error(`sale ${id} was not paid 100 by the quarterly fund`);
+    return id;
+  } finally {
+    await other.close();
+  }
+}
 /** Press a button on a sale's page and wait until the step is in its list of transactions. */
-async function stepOf(page: Page, name: RegExp, done: string): Promise<void> {
-  await page.getByRole("button", { name }).click({ timeout: 60_000 });
+async function stepOf(page: Page, name: RegExp, done: string, patience = 60_000): Promise<void> {
+  await page.getByRole("button", { name }).click({ timeout: patience });
   const end = await page.waitForSelector(`[data-step="${done}"], [role=alert].error p`, { state: "attached", timeout: 180_000 });
   if (await end.evaluate((e) => e.tagName === "P")) throw new Error(`waiting for "${done}", the page said: ${await end.innerText()}`);
 }
@@ -152,13 +181,14 @@ async function main(): Promise<void> {
   run.visits.push(await visit(browser, "buy", (p) => buy(p, false)));
   run.visits.push(await visit(browser, "buy with USDC from Arc", (p) => buy(p, true)));
   run.visits.push(await visit(browser, "sell to another visitor", trade));
+  if (QUARTERLY) run.visits.push(await visit(browser, "sell in a quarterly fund", waitOut));
   await browser.close();
   run.checks.push(command("the live contracts match the source", "check:live"));
   // Last, so that the sales just made are kept too.
   run.checks.push(command("no record is about to be archived", "keep"));
   if (FILE) writeFileSync(FILE, `${JSON.stringify(run, null, 1)}\n`);
   const bad = [...run.visits, ...run.checks].filter((x) => !x.ok).length;
-  console.log(bad ? `FAILED: ${bad}` : "PASS: a new visitor can sell, buy, buy from Arc, and trade with another visitor");
+  console.log(bad ? `FAILED: ${bad}` : "PASS: a new visitor can sell, buy, buy from Arc, trade with another visitor, and wait out a quarterly fund");
   process.exit(bad ? 1 : 0);
 }
 

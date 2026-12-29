@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export interface Visit {
-  way: "sell" | "buy" | "buy with USDC from Arc" | "sell to another visitor";
+  way: "sell" | "buy" | "buy with USDC from Arc" | "sell to another visitor" | "sell in a quarterly fund";
   ok: boolean;
   seconds: number;
   sale: number;
@@ -31,8 +31,8 @@ export interface Run {
   robot?: string;
 }
 
-const WAYS: Visit["way"][] = ["sell", "buy", "buy with USDC from Arc", "sell to another visitor"];
-/** The robot learned the last way on 29 December 2026, so earlier runs have three. */
+const WAYS: Visit["way"][] = ["sell", "buy", "buy with USDC from Arc", "sell to another visitor", "sell in a quarterly fund"];
+/** The robot learned the last two ways on 29 December 2026, so earlier runs have three. */
 const FEWEST = 3;
 const good = (r: Run): boolean => !r.robot && r.visits.length >= FEWEST && [...r.visits, ...r.checks].every((x) => x.ok);
 /** Text from a page or a network, made harmless in a Markdown table. */
@@ -77,6 +77,7 @@ export function page(runs: Run[]): string {
 
 A robot opens the live Stub demo in a new browser, sells, buys, and buys with USDC from
 Arc. Then three browsers trade with each other: one sells on its own terms and two bid.
+Last, it sells in a fund that lets out 40 shares a quarter, and waits for its clock.
 It checks the result with the contract, not the page. A failed visit is not tried
 again and not removed. Everything is on test networks, and the robot is ours: these are
 not customers.
@@ -93,8 +94,8 @@ ${failed.length ? failed.map((r) => `### ${when(r.at)} UTC\n\n${details(r)}\n\n$
 
 ## The last 60 visits
 
-| UTC | Sell | Buy | Buy from Arc | Sell to another visitor | Checks | Log |
-|---|---|---|---|---|---|---|
+| UTC | Sell | Buy | Buy from Arc | Sell to another visitor | Sell in a quarterly fund | Checks | Log |
+|---|---|---|---|---|---|---|---|
 ${newest
   .slice(0, 60)
   .map((r) => `| ${when(r.at)} | ${WAYS.map((w) => cell(r, w)).join(" | ")} | ${r.robot ? "**robot stopped**" : r.checks.every((c) => c.ok) ? "ok" : "**FAILED**"} | ${r.job ? link("log", r.job) : ""} |`)

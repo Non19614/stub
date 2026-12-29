@@ -16,11 +16,13 @@ import {
 import { M2 } from "../../../lib/m2";
 import { BID_RULES, UNIT } from "../../../lib/demo";
 import { moneyOf } from "../../../lib/money";
+import { isQuarterly, readRoom, readRules, type Rules } from "../../../lib/quarterly";
 import { u32, view } from "../../../lib/stellar";
 import { Progress, Transactions, useSteps, type Plan } from "../../steps";
 import * as me from "../../wallet";
 import { Deal } from "./deal";
 import { Pass } from "./pass";
+import { Quarters } from "./quarters";
 
 /** What a visitor needs before a step: any test wallet, or one with this much test cash. */
 export type Needs = "wallet" | { cash: bigint } | false;
@@ -33,6 +35,8 @@ interface Seen {
   bid: bigint;
   /** What the test fund pays now, in hundredths of a percent. */
   rate: number;
+  /** Only for the fund that lets out a few shares each quarter. */
+  quarterly: { rules: Rules; room: bigint } | null;
   /** Who each part is offered to. */
   offers: Record<Part, string>;
   /** Money this visitor can collect from the contract. */
@@ -50,13 +54,16 @@ async function look(id: number): Promise<Seen | null> {
   const sale = await readSale(deployment.stub, id);
   if (!sale) return null;
   const sold = M2 && sale.stage === "sold";
-  const [owed, best, cfg, claim, stub, waiting] = await Promise.all([
+  const slow = isQuarterly(sale.fund);
+  const [owed, best, cfg, claim, stub, waiting, rules, room] = await Promise.all([
     sale.stage === "sold" ? readOwed(deployment.stub, id) : null,
     readBest(deployment.stub, id),
-    view(sale.fund, "cfg", u32(id)) as Promise<{ rate_bps: bigint } | null>,
+    slow ? null : (view(sale.fund, "cfg", u32(id)) as Promise<{ rate_bps: bigint } | null>),
     sold ? readOffer(deployment.stub, id, "claim") : "",
     sold ? readOffer(deployment.stub, id, "stub") : "",
     M2 && me.address() ? me.waiting(sale.cash) : 0n,
+    slow && sold ? readRules(sale.fund) : null,
+    slow && sold ? readRoom(sale.fund, sale.holder) : 0n,
   ]);
   return {
     sale,
@@ -64,6 +71,7 @@ async function look(id: number): Promise<Seen | null> {
     buyer: sale.claim || (best?.buyer ?? ""),
     bid: best?.cash ?? 0n,
     rate: Number(cfg?.rate_bps ?? 0),
+    quarterly: rules && { rules, room },
     offers: { claim, stub },
     waiting,
   };
@@ -93,7 +101,9 @@ export function SaleView({ id }: { id: number }) {
 
   const owed = seen && typeof seen === "object" ? seen.owed : null;
   const losing = owed !== null && owed.payable && (!owed.fundOpen || owed.frozen);
-  const running = owed !== null && !owed.payable && owed.fundOpen && !owed.frozen;
+  // The quarterly fund opens and shuts every minute and a half, which is not worth a warning.
+  const slow = seen !== null && typeof seen === "object" && seen.quarterly !== null;
+  const running = !slow && owed !== null && !owed.payable && owed.fundOpen && !owed.frozen;
 
   // If nobody presses the button within 30 seconds, ask our server to check.
   useEffect(() => {
@@ -108,7 +118,7 @@ export function SaleView({ id }: { id: number }) {
   }
   if (!seen) return <Message title="There is no such sale." text="Check the number in the link." />;
 
-  const { sale, buyer, bid, rate, offers, waiting } = seen;
+  const { sale, buyer, bid, rate, offers, waiting, quarterly } = seen;
   const my = me.address();
   const cur = moneyOf(sale.cash);
   // Shares that are really there: the issuer may have taken some.
@@ -204,6 +214,31 @@ export function SaleView({ id }: { id: number }) {
         </div>
       )}
 
+      {quarterly && owed && !owed.frozen && (
+        <Quarters
+          sale={sale}
+          owed={owed}
+          bid={bid}
+          rules={quarterly.rules}
+          room={quarterly.room}
+          mine={mine}
+          busy={steps.busy !== ""}
+          cashOut={(n, pays, ours) =>
+            act(
+              step("settle", "Cashing out this quarter's shares", `Cashed out ${shares(n)} shares`),
+              async () => {
+                try {
+                  return ours ? (await me.ask("cashout", id, 100)).hash! : await me.cashOutClaim(id, n, pays);
+                } catch (e) {
+                  if ((await readRoom(sale.fund, sale.holder)) >= n) throw e;
+                  throw new Error("The window shut before this arrived. Nothing moved. Try again next quarter.");
+                }
+              },
+              ours ? false : "wallet",
+            )
+          }
+        />
+      )}
       <dl className="facts-list">
         {sale.acceptedAt > 0 && (
           <Fact name={`The seller got, on ${when(sale.acceptedAt)}`} value={`${cur.show(bid)} ${cur.code}`} strong />
@@ -219,10 +254,7 @@ export function SaleView({ id }: { id: number }) {
               name="Interest"
               value={`${sale.rateBps / 100}% a year, ${owed.payable ? "stopped" : "running"}`}
             />
-            <Fact
-              name="Test fund"
-              value={owed.fundOpen ? `open, pays ${rate / 100}%` : "shut"}
-            />
+            {!quarterly && <Fact name="Test fund" value={owed.fundOpen ? `open, pays ${rate / 100}%` : "shut"} />}
           </>
         )}
         <Fact name="Shares still locked" value={`${shares(sale.stage === "done" ? 0n : there)} of ${shares(sale.count)}`} />
@@ -246,7 +278,7 @@ export function SaleView({ id }: { id: number }) {
           )}
         </section>
       )}
-      {M2 && owed?.fundOpen && !owed.frozen && my !== "" && sale.claim === my && there > 0n && (
+      {M2 && !quarterly && owed?.fundOpen && !owed.frozen && my !== "" && sale.claim === my && there > 0n && (
         <section>
           <h2>Your claim</h2>
           <p>The fund is open. Cash out when you like.</p>
@@ -258,7 +290,7 @@ export function SaleView({ id }: { id: number }) {
         </section>
       )}
 
-      {mine && owed && (
+      {mine && owed && !quarterly && (
         <section>
           <h2>Test fund</h2>
           <p>Ours, for this sale only. Open and shut it to see what the contract does.</p>

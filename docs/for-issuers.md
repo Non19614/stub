@@ -7,7 +7,8 @@ Stub is on testnet and is not audited. Nobody has used it with a real fund yet.
 
 ## What your fund's contract needs
 
-Two functions. This is all that Stub calls:
+Two functions. The [page for issuers](https://stub-puce.vercel.app/issuers) tells you whether a
+contract on testnet has them. This is all that Stub calls:
 
 ```rust
 /// Would `redeem` pay for this sale now? `sale` is Stub's number. You may ignore it.
@@ -68,6 +69,7 @@ Who has to trust whom is in [SECURITY.md](../SECURITY.md). What is still weak is
 | What holds one sale's shares | `contracts/holder/src/lib.rs`, 66 lines |
 | Every call and read, typed | `lib/calls.ts`. No keys and no Node, so it also runs in a browser |
 | What a seller may choose, and the next bid | `lib/market.ts` |
-| Our own test fund | `contracts/fund/src/lib.rs` |
+| Our test fund that pays when you say | `contracts/fund/src/lib.rs` |
+| Our test fund that lets out 40 shares a quarter | `contracts/quarterly/src/lib.rs`. It has no admin |
 
-Before you send a change: `npm run typecheck`, `npm run test:unit`, `npm run contracts:test`.
+Before you send a change: `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run contracts:test`.

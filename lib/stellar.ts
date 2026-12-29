@@ -255,7 +255,7 @@ export async function send(
   const { signers = [source], soroban = true, room = false } = opts;
   let tx = buildTx(await getAccount(source.publicKey()), ops, opts.footprint);
   if (soroban && room) tx = await prepareWithRoom(tx);
-  else if (soroban) tx = (await patient(() => server.prepareTransaction(tx))) as Transaction;
+  else if (soroban) tx = await patient(() => server.prepareTransaction(tx));
   for (const s of signers) tx.sign(s);
   const r = await submit(tx);
   if (!r.ok) throw new Error(`transaction ${r.hash} failed: ${r.reason}`);

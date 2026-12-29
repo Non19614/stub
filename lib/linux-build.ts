@@ -15,7 +15,7 @@ const HASHES = "contracts/linux.sha256";
 const out = (cmd: string, ...args: string[]): string =>
   execFileSync(cmd, args, { encoding: "utf8" }).trim();
 
-/** The hash each file must have, by name: "sale.wasm", "fund.wasm", "holder.wasm". */
+/** The hash each file must have, by name: such as "sale.wasm". */
 export function linuxHashes(): Map<string, string> {
   const lines = readFileSync(HASHES, "utf8").trim().split("\n");
   return new Map(lines.map((l) => l.split(/\s+/).reverse() as [string, string]));

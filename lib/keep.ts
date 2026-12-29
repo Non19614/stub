@@ -16,16 +16,17 @@ const instance = (contract: string): xdr.LedgerKey => data(contract, xdr.ScVal.s
 const record = (contract: string, name: string, ...more: xdr.ScVal[]): xdr.LedgerKey =>
   data(contract, xdr.ScVal.scvVec([xdr.ScVal.scvSymbol(name), ...more]));
 const code = (hash: string): xdr.LedgerKey =>
-  xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(hash, "hex") as never }));
+  xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(hash, "hex") }));
 
 /** What the demo cannot run without: its contracts, their code, and the approved funds. */
 export function essentials(d: Deployment, hashes: Iterable<string>, usdc: string): xdr.LedgerKey[] {
   const at = (a: string) => new Address(a).toScVal();
-  const contracts = [d.stub, d.shares, d.cash, d.fund, d.fakeFund, d.usdcFund].filter((c) => c !== undefined);
+  const contracts = [d.stub, d.shares, d.cash, d.fund, d.fakeFund, d.usdcFund, d.quarterlyFund].filter((c) => c !== undefined);
   return [
     ...contracts.map(instance),
     ...[...hashes].map(code),
     record(d.stub, "Approved", at(d.fund), at(d.shares), at(d.cash)),
+    ...(d.quarterlyFund ? [record(d.stub, "Approved", at(d.quarterlyFund), at(d.shares), at(d.cash))] : []),
     ...(d.usdcFund ? [record(d.stub, "Approved", at(d.usdcFund), at(d.shares), at(usdc))] : []),
   ];
 }

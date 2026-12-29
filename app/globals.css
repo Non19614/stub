@@ -24,7 +24,8 @@ main section { margin-top: var(--s8); }
 /* --- top of the page --- */
 header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); padding-top: var(--s4); }
 .brand { font-size: var(--size-section); font-weight: 700; font-stretch: 118%; color: var(--ink); text-decoration: none; }
-nav { display: flex; gap: var(--s5); }
+nav { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
+nav a { white-space: nowrap; }
 nav a, .brand { display: inline-flex; align-items: center; min-height: 44px; }
 nav a { color: var(--ink); text-decoration: none; }
 nav a:hover { text-decoration: underline; }
@@ -43,9 +44,9 @@ button {
   color: var(--accent); background: var(--surface); border: 1px solid var(--accent);
   border-radius: var(--corner-control); cursor: pointer; transition: background var(--quick);
 }
-button:hover { background: var(--stub); }
+button:enabled:hover { background: var(--stub); }
 button.main { color: var(--on-accent); background: var(--accent); }
-button.main:hover { background: var(--accent-press); }
+button.main:enabled:hover { background: var(--accent-press); }
 button:disabled { color: var(--muted); background: var(--page); border-color: var(--line); cursor: default; }
 [data-offer] button.main { margin: var(--s4) 0; }
 .field { display: block; margin: var(--s4) 0; }
@@ -180,7 +181,7 @@ td[data-more="true"] { color: var(--ink); font-weight: 600; }
 }
 @media (max-width: 700px) {
   header, main, footer { padding-left: var(--s4); padding-right: var(--s4); }
-  nav { order: 3; width: 100%; justify-content: space-between; gap: var(--s3); }
+  nav { order: 3; width: 100%; gap: 0 var(--s4); }
   h1 { margin-top: var(--s6); }
   button.main { width: 100%; }
   .ticket { --size-amount: 60px; grid-template-columns: 1fr; }
@@ -310,3 +311,11 @@ pre { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); borde
 .field.bid input { font: 600 var(--size-section) var(--font-number); border-color: var(--field-line); border-radius: var(--corner-control); }
 .field.bid input[aria-invalid="true"] { border-color: var(--danger); }
 .share .small { margin-top: var(--s3); }
+
+/* --- the quarterly fund, and the page for issuers --- */
+.quarters > button { margin-top: var(--s4); }
+.quarters table { margin: var(--s5) 0 var(--s4); }
+.fits ul { display: grid; gap: var(--s3); margin-top: var(--s4); }
+.fits li { display: grid; grid-template-columns: 96px 1fr; gap: var(--s3); }
+.fits li[data-kind="ok"] b { color: var(--safe); }
+.fits li[data-kind="do"] b { color: var(--accent); }

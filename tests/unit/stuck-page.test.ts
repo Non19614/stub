@@ -15,7 +15,7 @@ test("every token shown links to its address, its terms and, if it has a value, 
     link(t.confirmedBy);
     link(t.redemption.source);
     link(explorer(t));
-    if (t.value) link(t.price!.source);
+    if (t.value) link(t.price.source);
     else assert.equal(value(t), "Not published", t.code);
     assert.ok(t.holders, `${t.code} has no count`);
   }

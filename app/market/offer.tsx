@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SHARES, UNIT, money } from "../../lib/demo";
 import { CHOICES, FIRST, left, type Chosen } from "../../lib/market";
+import { QUARTERLY } from "../../lib/quarterly";
 import { splitOver } from "../../lib/quote";
 import { MAKE_WALLET, SAY } from "../flow";
 import { Progress, useSteps } from "../steps";
@@ -47,6 +48,17 @@ export function Offer() {
       <article>
         <h2>Your terms for 100 test shares</h2>
         <div className="set one">
+          {QUARTERLY !== "" && (
+            <fieldset>
+              <legend>The fund you are stuck in</legend>
+              {([false, true] as const).map((q) => (
+                <label key={String(q)} data-on={c.quarterly === q}>
+                  <input type="radio" name="fund" checked={c.quarterly === q} onChange={() => set({ quarterly: q })} />
+                  {q ? "Lets out 40 shares a quarter" : "Pays when you say"}
+                </label>
+              ))}
+            </fieldset>
+          )}
           <Slider name="Lowest bid" value={c.lowest} range={CHOICES.lowest} show={`${c.lowest} TUSD`} set={(lowest) => set({ lowest })} />
           <Slider name="Your share of the rest" value={c.share} range={CHOICES.share} show={`${c.share}%`} set={(share) => set({ share })} />
           <Slider
@@ -74,7 +86,7 @@ export function Offer() {
         </p>
         <p>
           And up to <b className="num">{money(stub)}</b> TUSD more from your stub, if the fund pays 100%, before
-          interest.
+          interest.{c.quarterly && " The buyer waits three quarters for it, and you do not wait for the first part."}
         </p>
         {working ? (
           <Progress steps={steps} />

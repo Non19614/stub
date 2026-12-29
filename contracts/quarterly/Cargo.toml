@@ -1,0 +1,17 @@
+[package]
+name = "quarterly"
+version = "0.1.0"
+edition = "2021"
+description = "TEST STAND-IN: a fund that buys back a few shares each quarter. Not a real fund. Testnet demo only."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+testutils = ["soroban-sdk/testutils"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

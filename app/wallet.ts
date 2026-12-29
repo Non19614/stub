@@ -25,6 +25,7 @@ import { BID_SECS, CUTOFF_SECS, LOWEST, RATE_BPS, SELLER_BPS, SHARES } from "../
 import { ownTerms, type Chosen } from "../lib/market";
 import { EXPIRES_SECS, askText, markOf, type Ask, type Signed, type StepName } from "../lib/request";
 import { M2 } from "../lib/m2";
+import { QUARTERLY } from "../lib/quarterly";
 import { Keypair, NETWORK, Transaction, bidTooSoon, balance, sendCall, sendList, submit, type Call } from "../lib/stellar";
 
 export type Kind = "instant" | "passkey";
@@ -40,8 +41,7 @@ export const useOnly = (k: Kind | null): void => {
 };
 
 /** The two kinds never share anything that is kept. */
-const NAMES = ["wallet", "ticket", "sale", "percent", "break_sale", "bought_sale", "address", "credential", "arc_tx"] as const;
-type Name = (typeof NAMES)[number];
+type Name = "wallet" | "ticket" | "sale" | "percent" | "break_sale" | "bought_sale" | "address" | "credential" | "arc_tx";
 const at = (n: Name, k: Kind): string => (k === "passkey" ? `stub_passkey_${n}` : `stub_${n}`);
 // A step that takes time says which kind it began with, in case the visitor switches.
 const kept = (n: Name, k = kind()): string => localStorage.getItem(at(n, k)) ?? "";
@@ -310,7 +310,8 @@ export function terms(fund = deployment.fund, chosen?: Chosen): Terms {
 }
 
 export async function list(chosen?: Chosen): Promise<{ id: number; hash: string }> {
-  const r = await act(listCall(deployment.stub, terms(deployment.fund, chosen)));
+  const fund = chosen?.quarterly ? QUARTERLY : deployment.fund;
+  const r = await act(listCall(deployment.stub, terms(fund, chosen)));
   approving[kind()] = null; // it was for this sale; the next one has another address
   return { id: Number(r.value), hash: r.hash };
 }

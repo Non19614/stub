@@ -6,8 +6,9 @@ import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { approvalCall } from "./calls";
-import { CASH_CODE, SHARE_CODE } from "./demo";
+import { allowCall, approvalCall } from "./calls";
+import { CASH_CODE, SHARE_CODE, UNIT } from "./demo";
+import { quarterlyRules } from "./quarterly";
 import {
   Address,
   Asset,
@@ -41,6 +42,8 @@ export interface Deployment {
   fakeFund?: string;
   /** A second test fund, which pays in Circle's testnet USDC: see scripts/usdc.ts. */
   usdcFund?: string;
+  /** A third test fund, which lets out a few shares each quarter: contracts/quarterly. */
+  quarterlyFund?: string;
 }
 
 /**
@@ -51,7 +54,7 @@ const LOCAL =
   process.env.CONTRACTS_DIR ??
   fileURLToPath(new URL("../contracts/target/wasm32v1-none/release", import.meta.url));
 
-type Name = "sale" | "fund" | "holder";
+type Name = "sale" | "fund" | "quarterly" | "holder";
 
 /** Puts the code on the ledger and returns its hash. */
 async function uploadWasm(issuer: Keypair, name: Name, dir: string): Promise<Buffer> {
@@ -90,11 +93,26 @@ async function assetContract(issuer: Keypair, asset: Asset): Promise<string> {
   return id;
 }
 
+/**
+ * The fund that lets out a few shares each quarter. Nobody runs it: the rules are set
+ * here, once, and the clock does the rest. Safe to run again after a failure half-way.
+ */
+export async function addQuarterlyFund(issuer: Keypair, d: Deployment, dir = LOCAL): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  const rules = quarterlyRules(d.shares, d.cash, now);
+  const fund = await deployWasm(issuer, "quarterly", [rules], dir);
+  for (const token of [d.shares, d.cash]) await sendCall(issuer, allowCall(token, fund, true));
+  // Enough for 10,000 sales. It gives nobody more than their shares are worth.
+  await sendCall(issuer, { contract: d.cash, fn: "mint", args: [addr(fund), i128(1_000_000n * UNIT)] });
+  await sendCall(issuer, approvalCall(d.stub, "approve", fund, d.shares, d.cash));
+  return fund;
+}
+
 /** `issuer` must already be funded. Runs one transaction at a time. */
 export async function deployContracts(issuer: Keypair, dir = LOCAL): Promise<Deployment> {
   await send(
     issuer,
-    Operation.setOptions({ setFlags: (FLAG_REQUIRED | FLAG_REVOCABLE | FLAG_CLAWBACK) as number }),
+    Operation.setOptions({ setFlags: (FLAG_REQUIRED | FLAG_REVOCABLE | FLAG_CLAWBACK) }),
     { soroban: false },
   );
   const me = issuer.publicKey();

@@ -53,7 +53,7 @@ export interface Signed {
   auth: string[];
 }
 export const markOf = (s: Signed): string =>
-  Array.from(hash(new TextEncoder().encode(JSON.stringify([s.func, s.auth])) as never), (b) =>
+  Array.from(hash(new TextEncoder().encode(JSON.stringify([s.func, s.auth]))), (b) =>
     b.toString(16).padStart(2, "0"),
   ).join("");
 

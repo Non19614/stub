@@ -23,7 +23,7 @@ const USED = "Error(Auth, ExistingValue)";
 async function main(): Promise<void> {
   const [issuer, one, two] = await Promise.all([friendbot(), friendbot(), friendbot()]);
   const asset = new Asset("TFUND", issuer.publicKey());
-  await send(issuer, Operation.setOptions({ setFlags: 3 as number }), { soroban: false });
+  await send(issuer, Operation.setOptions({ setFlags: 3 }), { soroban: false });
   await send(issuer, Operation.createStellarAssetContract({ asset }));
   const token = asset.contractId(NETWORK);
   // Any contract address will do: nothing has to exist there yet.

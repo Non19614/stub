@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { Address, Asset, Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import { LedgerState, type Watched } from "../../lib/ledger-state";
 
-const key = (n: number): Keypair => Keypair.fromRawEd25519Seed(Buffer.alloc(32, n) as never);
+const key = (n: number): Keypair => Keypair.fromRawEd25519Seed(Buffer.alloc(32, n));
 const issuer = key(1).publicKey();
 const [ann, bob, cat] = [2, 3, 4].map((n) => key(n).publicKey()) as [string, string, string];
 const TOKEN = new Asset("FUND", issuer).contractId("x");

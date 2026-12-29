@@ -52,6 +52,7 @@ export async function make(pay: Pay): Promise<{ address: string; credential: str
   };
   const name = `Stub test wallet, ${new Date().toLocaleDateString("en-GB")}`;
   const r = await device(() => k.createWallet("Stub testnet demo", name, { autoSubmit: true }));
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- it is what the kit threw, kept as it was
   if (!r.submitResult?.success) throw failed ?? new Error("Your wallet was not made. Please try again.");
   return { address: r.contractId, credential: r.credentialId };
 }

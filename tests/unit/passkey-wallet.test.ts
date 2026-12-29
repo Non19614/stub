@@ -8,7 +8,7 @@ import { Address, Keypair, StrKey, nativeToScVal, xdr } from "@stellar/stellar-s
 import { NotPaidFor, PASSKEY_CHECKER, WALLET_CODE, newWallet, paidCall } from "../../lib/passkey-wallet";
 import { markOf } from "../../lib/request";
 
-const contract = (n: number): string => StrKey.encodeContract(Buffer.alloc(32, n) as never);
+const contract = (n: number): string => StrKey.encodeContract(Buffer.alloc(32, n));
 const [STUB, WALLET, OTHER] = [contract(1), contract(2), contract(3)] as [string, string, string];
 const sc = (a: string) => new Address(a).toScAddress();
 const invoke = (to: string, fn: string) =>
@@ -61,18 +61,18 @@ test("rubbish is refused, not a crash", () => {
     refused(s, /not a call/);
   }
   refused({ func: func(STUB, "accept"), auth: ["A".repeat(30_000)] }, /not a call/);
-  const upload = xdr.HostFunction.hostFunctionTypeUploadContractWasm(Buffer.alloc(100) as never).toXdr("base64");
+  const upload = xdr.HostFunction.hostFunctionTypeUploadContractWasm(Buffer.alloc(100)).toXdr("base64");
   refused({ func: upload, auth: [] }, /not a call/);
 });
 
 // --- making a wallet ------------------------------------------------------------
 const passkey = (checker = PASSKEY_CHECKER) =>
-  xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("External"), new Address(checker).toScVal(), xdr.ScVal.scvBytes(Buffer.alloc(80, 7) as never)]);
+  xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("External"), new Address(checker).toScVal(), xdr.ScVal.scvBytes(Buffer.alloc(80, 7))]);
 const make = (o: { code?: string; signers?: xdr.ScVal[]; rules?: xdr.ScVal } = {}): string =>
   xdr.HostFunction.hostFunctionTypeCreateContractV2(
     new xdr.CreateContractArgsV2({
       contractIdPreimage: xdr.ContractIdPreimage.contractIdPreimageFromAddress(
-        new xdr.ContractIdPreimageFromAddress({ address: sc(Keypair.random().publicKey()), salt: Buffer.alloc(32, 5) as never }),
+        new xdr.ContractIdPreimageFromAddress({ address: sc(Keypair.random().publicKey()), salt: Buffer.alloc(32, 5) }),
       ),
       executable: xdr.ContractExecutable.contractExecutableWasm(xdr.Hash.fromXdr(Buffer.from(o.code ?? WALLET_CODE, "hex") as never)),
       constructorArgs: [xdr.ScVal.scvVec(o.signers ?? [passkey()]), o.rules ?? xdr.ScVal.scvMap([])],

@@ -187,7 +187,7 @@ async function main(): Promise<void> {
   const fresh = await open(true);
   let broken = false;
   await fresh.route("**/api/demo", async (r) => {
-    if (broken || r.request().postDataJSON().step !== "accept") return r.continue();
+    if (broken || (r.request().postDataJSON() as { step: string }).step !== "accept") return r.continue();
     broken = true;
     return r.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "The test made this fail." }) });
   });

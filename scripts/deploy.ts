@@ -10,7 +10,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { Keypair } from "@stellar/stellar-sdk";
-import { deployContracts, deployWasm, type Deployment } from "../lib/deploy";
+import { addQuarterlyFund, deployContracts, deployWasm, type Deployment } from "../lib/deploy";
 import { ledgerBuild, linuxBuild } from "../lib/linux-build";
 import { BIDS, CASH_CODE } from "../lib/demo";
 import { POOL_SIZE, buyerKey, issuerKey, poolKey, upkeepKey } from "../lib/keys";
@@ -19,11 +19,21 @@ import { Asset, Operation, addr, friendbotFor, send } from "../lib/stellar";
 const OUT = "deployment.json";
 const build = async (): Promise<string> => (process.argv.includes("--from-ledger") ? ledgerBuild() : linuxBuild());
 
+const save = (d: Deployment): void => writeFileSync(OUT, `${JSON.stringify(d, null, 2)}\n`);
+
 /** A second desk that is never approved, for the "list a fake fund" attack. */
-async function addFakeFund(issuer: Keypair, d: Deployment): Promise<void> {
+async function addFakeFund(issuer: Keypair, d: Deployment): Promise<Deployment> {
   const args = [addr(issuer.publicKey()), addr(d.shares), addr(d.cash)];
   const fakeFund = await deployWasm(issuer, "fund", args, await build());
-  writeFileSync(OUT, `${JSON.stringify({ ...d, fakeFund }, null, 2)}\n`);
+  save({ ...d, fakeFund });
+  return { ...d, fakeFund };
+}
+
+/** The fund that lets out a few shares each quarter. */
+async function addQuarterly(issuer: Keypair, d: Deployment): Promise<void> {
+  const quarterlyFund = await addQuarterlyFund(issuer, d, await build());
+  save({ ...d, quarterlyFund });
+  console.log(`Added the quarterly test fund: ${quarterlyFund}`);
 }
 
 async function main(): Promise<void> {
@@ -42,7 +52,9 @@ async function main(): Promise<void> {
   const old = JSON.parse(readFileSync(OUT, "utf8")) as Deployment;
   if (old.stub && !process.argv.includes("--force")) {
     await fund([...pool, upkeepKey()]);
-    if (!old.fakeFund) await addFakeFund(issuer, old);
+    if (old.issuer !== issuer.publicKey()) throw new Error(`the key in .env is not the issuer in ${OUT}`);
+    const now = old.fakeFund ? old : await addFakeFund(issuer, old);
+    if (!now.quarterlyFund) await addQuarterly(issuer, now);
     console.log(`${OUT} already has a deployment; it was kept, and all setup accounts exist.`);
     console.log('Add "-- --force" to deploy new contracts.');
     return;
@@ -63,7 +75,7 @@ async function main(): Promise<void> {
     ];
   });
   await send(issuer, ops, { soroban: false, signers: [issuer, ...buyers] });
-  await addFakeFund(issuer, d);
+  await addQuarterly(issuer, await addFakeFund(issuer, d));
   console.log(`Wrote ${OUT}:`, d);
 }
 

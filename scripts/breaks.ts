@@ -11,7 +11,7 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-type Name = "sale" | "holder" | "fund";
+type Name = "sale" | "holder" | "fund" | "quarterly";
 interface Break {
   file: Name;
   at: number;
@@ -29,6 +29,7 @@ const source: Record<Name, string> = {
   sale: readFileSync(path("sale"), "utf8"),
   holder: readFileSync(path("holder"), "utf8"),
   fund: readFileSync(path("fund"), "utf8"),
+  quarterly: readFileSync(path("quarterly"), "utf8"),
 };
 const all: Break[] = [];
 const line = (s: string, at: number): number => s.slice(0, at).split("\n").length;
@@ -49,7 +50,7 @@ function put(file: Name, old: string, now: string, why = `${file}: ${old.trim().
   all.push({ file, at, old, put: now, why });
 }
 
-for (const f of ["sale", "holder", "fund"] as const) del(f, /^[^\n/]*require_auth\(\);\n/gm, "nobody has to sign");
+for (const f of ["sale", "holder", "fund", "quarterly"] as const) del(f, /^[^\n/]*require_auth\(\);\n/gm, "nobody has to sign");
 del("sale", /^ {8}if [^{]*\{\n(?: {12}\/\/[^\n]*\n)* {12}return Err\(Error::\w+\);\n {8}\}\n/gm, "not refused");
 del("sale", /^ {8}check_shares\(&e, &s\)\?;\n/gm, "shares not checked");
 del("sale", /^ +s\.(stage|principal|interest_raw|payable|accrued_at|claim|t\.seller_cutoff|t\.bids_close) \+?= [^;\n]*;[^\n]*\n/gm, "not recorded");
@@ -84,6 +85,20 @@ put("fund", "        token::Client::new(&e, &m.cash).transfer(&me, &holder, &out
 put("fund", ".map(|c: Cfg| c.open)", ".map(|_: Cfg| true)");
 put("fund", ".map(|c: Cfg| c.open)", ".map(|_: Cfg| false)");
 put("fund", ".unwrap_or(false)", ".unwrap_or(true)");
+put("quarterly", "since % r.every < r.window", "since % r.every <= r.window");
+put("quarterly", "since % r.every < r.window", "true", "quarterly: the window never shuts");
+put("quarterly", "since / r.every", "0u64", "quarterly: the limit never starts again");
+put("quarterly", "if q == quarter", "if q <= quarter", "quarterly: an old quarter counts against a new one");
+put("quarterly", "total > r.limit", "total >= r.limit");
+put("quarterly", "total > r.limit", "n > r.limit", "quarterly: the limit is per request");
+put("quarterly", "r.limit - used(&e, &holder, q)", "r.limit", "quarterly: shows room that is not there");
+put("quarterly", "n * r.price_bps / 10_000", "n", "quarterly: always pays the full price");
+put("quarterly", "            .set(&Key::Used(holder.clone()), &(quarter, total));\n", "            .set(&Key::Used(e.current_contract_address()), &(quarter, total));\n", "quarterly: writes the use down under another name");
+put("quarterly", "        token::Client::new(&e, &r.shares).transfer(&holder, &me, &n);\n", "", "quarterly: takes no shares");
+put("quarterly", "        token::Client::new(&e, &r.cash).transfer(&me, &holder, &pays);\n", "", "quarterly: pays nothing");
+for (const bad of ["r.window == 0 || ", "r.window > r.every || ", "r.limit <= 0 || ", " || r.price_bps <= 0"]) {
+  put("quarterly", bad, "", `quarterly: accepts rules with ${bad.replaceAll("||", "").trim()}`);
+}
 
 const run = (cmd: string, ...args: string[]): { ok: boolean; out: string } => {
   const r = spawnSync(cmd, args, {

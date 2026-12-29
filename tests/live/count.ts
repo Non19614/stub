@@ -56,8 +56,8 @@ async function main(): Promise<void> {
     Number(localStorage.getItem("stub_sale")),
   ]);
   await browser.close();
-  const visitor = Keypair.fromSecret(secret as string).publicKey();
-  const { holder } = (await readSale(deployment.stub, id as number))!;
+  const visitor = Keypair.fromSecret(secret).publicKey();
+  const { holder } = (await readSale(deployment.stub, id))!;
   // Our server may still be tidying up after the last answer.
   await new Promise((r) => setTimeout(r, 20_000));
   const to = await latest();

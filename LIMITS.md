@@ -16,11 +16,11 @@ every milestone by attacking our own work.
 
 ## The demo page
 
-- **The visitor limit is per network address.** One address can make 20 new test
+- **The visitor limit is per network address.** One address can make 60 new test
   wallets a day, and each wallet gets 40 server steps, about 8 sales. Clearing browser data does not
   reset it: every new wallet uses up a testnet account that can only be created
   once, so the ledger does the counting. People who share one address (an office,
-  a conference) share the 20. Someone with many addresses can still get past it.
+  a conference) share the 60. Someone with many addresses can still get past it.
   The address comes from a header that Vercel sets itself. On a host that lets
   visitors set it, this limit would not hold.
 - **Every request to our server is signed by the visitor's wallet**, for one step,
@@ -154,12 +154,29 @@ every milestone by attacking our own work.
   life a seller cannot. It is there so that two people can see a whole sale in minutes.
 - **We cannot tell who is behind a wallet.** One person can sell and bid in two browsers,
   and push the price up. A seller sees only addresses.
-- **Nobody is told about a new bid.** The pages read the contract every 8 seconds while they
-  are open. There is no email or message.
+- **A seller is told about a new bid only while the page is open.** It reads the contract every
+  8 seconds, puts the bid in the tab's title and, if asked, shows a message from the browser.
+  There is no email.
+- **The quarterly fund's limit is for each sale**, so that visitors do not use up each other's.
+  A real fund has one limit for everybody, and may give each holder only part of what they ask
+  for. That case is in `contracts/sale/src/test_other_fund.rs`.
+- **It says it is open for the whole window**, also to a sale that has used its 40 shares. Until
+  the window shuts, anyone could then stop that buyer's interest, though they cannot cash out
+  more. On testnet that is a minute at most. A real fund should answer for each sale.
+- **Its quarter lasts 90 seconds** and it pays 100%. Its rules can never be changed, not even by us.
 - **The seller's wallet is in one browser.** If it is lost, nobody can accept. Bidders are not
   stuck: anyone can end the sale a day after bidding closes, and the best bidder then collects.
 - **Any visitor can bid on a sale that is meant for somebody else**, including one from a
   test seller on the Buy page. That page then lists another.
+
+## The page "Issuers"
+
+- **It reads settings and names, not behaviour.** A contract with the right two functions can
+  still pay nothing. Stub's admin has to approve each fund, and that is why.
+- **Tokens issued as Stellar assets only.** A token that is only a contract is not looked up.
+- **The number of accounts includes any with none left.** Our own count on "Who is stuck" leaves
+  those out, so it can be lower.
+- **None of the issuers named there works with us.**
 
 ## M7: the robot visitor
 
@@ -185,7 +202,7 @@ nobody outside has audited it. The contract was not changed: only tests were add
   were gaps in the tests. Each now has a test, and all 20 are noticed.
 - **That tool never deletes a line**, so `npm run breaks` does: every signature, every refusal,
   every record. It also sends money to the wrong
-  person. Of 112 such breaks in all three contracts, 111 are noticed. The last one sends a payment of
+  person. Of 128 such breaks in all four contracts, 127 are noticed. The last one sends a payment of
   zero, which is then refused. On the first run of an earlier list of 111, 20 were missed.
 - **The worst gap:** the contract's own tests did not notice if "only the admin approves a
   fund" was deleted. The live test did. Now both do (`contracts/sale/src/test_edges.rs`).

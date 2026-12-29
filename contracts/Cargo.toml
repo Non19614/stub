@@ -1,5 +1,5 @@
 [workspace]
-members = ["sale", "fund", "holder"]
+members = ["sale", "fund", "quarterly", "holder"]
 resolver = "2"
 
 [workspace.dependencies]

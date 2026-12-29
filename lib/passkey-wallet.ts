@@ -77,12 +77,12 @@ export function newWallet(s: unknown): { address: string; func: xdr.HostFunction
   const id = hash(
     xdr.HashIdPreimage.envelopeTypeContractId(
       new xdr.HashIdPreimageContractId({
-        networkId: hash(new TextEncoder().encode(NETWORK) as never) as never,
+        networkId: hash(new TextEncoder().encode(NETWORK)),
         contractIdPreimage: make.contractIdPreimage,
       }),
-    ).toXdr("raw") as never,
+    ).toXdr("raw"),
   );
-  return { address: StrKey.encodeContract(id as never), func, auth };
+  return { address: StrKey.encodeContract(id), func, auth };
 }
 
 /** A call on the Stub contract that `wallet` itself has signed. Refuses anything else. */

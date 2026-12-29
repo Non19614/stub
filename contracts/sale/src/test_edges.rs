@@ -254,7 +254,7 @@ fn shares_that_come_back_go_to_the_stubs_owner() {
 fn cash_sent_by_a_stranger_changes_no_payout() {
     let w = world();
     let id = sold(&w);
-    TokenClient::new(&w.e, &w.cash).transfer(&w.a, &w.holder(id), &7);
+    TokenClient::new(&w.e, &w.cash).transfer(&w.a, w.holder(id), &7);
     w.open_desk(id, 10_000);
     assert_eq!(w.stub.settle(&id, &100, &0), (90, 10));
 }

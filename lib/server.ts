@@ -41,6 +41,7 @@ import { arcBalance, attested, burn } from "./arc";
 import { FORWARDER, readMessage } from "./cctp";
 import { ARC_BID, ARC_LOWEST, FROM_ARC, HAS_ARC, TUSD, USDC, USDC_ISSUER, type Money } from "./money";
 import { POOL_SIZE, buyerKey, issuerKey, poolKey, senderFor, sign } from "./keys";
+import { isQuarterly, readRoom } from "./quarterly";
 import { NotPaidFor, newWallet, paidCall } from "./passkey-wallet";
 import { EXPIRES_SECS, STEPS, askText, markOf, type Ask, type Signed } from "./request";
 import {
@@ -117,7 +118,7 @@ export function readAsk(body: Record<string, unknown>): Ask {
 // the ledger itself holds the count: shared by every server, and not reset by
 // clearing cookies or changing wallets.
 
-const PER_ADDRESS = Math.min(200, Number(process.env.NEW_VISITORS_PER_ADDRESS ?? 20));
+const PER_ADDRESS = Math.min(200, Number(process.env.NEW_VISITORS_PER_ADDRESS ?? 60));
 
 /** Refuse things that are taken, as far as this server instance knows. */
 function holder(ms: number) {
@@ -474,7 +475,9 @@ async function ownSale(ask: Ask, mine: string, tester = ""): Promise<SaleView> {
   const s = ask.sale > 0 ? await readSale(deployment.stub, ask.sale) : null;
   if (!s) throw new Refusal("There is no such sale.", 404);
   if (s.seller !== mine && s.seller !== tester) throw new Refusal("That sale is not yours.", 403);
-  const demo = [TUSD, FROM_ARC].some((m) => m.fund && s.fund === m.fund && s.count === m.shares);
+  const demo =
+    [TUSD, FROM_ARC].some((m) => m.fund && s.fund === m.fund && s.count === m.shares) ||
+    (isQuarterly(s.fund) && s.count === SHARES);
   if (!demo) throw new Refusal("Not a demo sale.");
   return s;
 }
@@ -497,6 +500,7 @@ export async function setFund(ask: Ask, ticket: unknown, open: boolean): Promise
   if (!(PAYOUTS as readonly number[]).includes(ask.percent)) throw new Refusal("Not a demo payout.");
   const s = await ownSale(ask, address, sender.publicKey());
   if (s.stage !== "sold") throw new Refusal("This sale is not waiting for the fund.");
+  if (isQuarterly(s.fund)) throw new Refusal("Nobody can open this fund. Its clock does.");
   const desk = setDeskCall(s.fund, ask.sale, open, ask.percent * 100);
   return (await sendFor(sender, issuerKey(), desk)).hash;
 }
@@ -513,7 +517,10 @@ export async function cashOut(ask: Ask, ticket: unknown): Promise<string> {
   if (s.claim && s.claim !== buyerKey(2).publicKey()) {
     throw new Refusal("Somebody else outbid our test buyer. Only they can cash out.", 409);
   }
-  const n = owed?.shares ?? s.left; // the issuer may have taken some
+  const there = owed?.shares ?? s.left; // the issuer may have taken some
+  const room = isQuarterly(s.fund) ? await readRoom(s.fund, s.holder) : there;
+  const n = room < there ? room : there;
+  if (n === 0n) throw new Refusal("The fund is not buying right now. Please wait for its next window.", 409);
   const min = (n * BigInt(ask.percent)) / 100n;
   const call = settleCall(deployment.stub, ask.sale, n, min > 0n ? min : 1n);
   return (await sendFor(sender, buyerKey(2), call)).hash;
@@ -651,7 +658,7 @@ export async function deliver(ask: Ask, ticket: unknown): Promise<string> {
   if (!d.forwarded || d.recipient !== address) {
     throw new Refusal("That USDC is for somebody else's wallet.", 403);
   }
-  const bytes = (h: string) => xdr.ScVal.scvBytes(Buffer.from(h.slice(2), "hex") as never);
+  const bytes = (h: string) => xdr.ScVal.scvBytes(Buffer.from(h.slice(2), "hex"));
   const call = { contract: FORWARDER, fn: "mint_and_forward", args: [bytes(m.message), bytes(m.attestation)] };
   try {
     return (await sendCall(sender, call)).hash;

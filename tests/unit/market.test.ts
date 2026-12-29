@@ -45,7 +45,7 @@ test("a bid that the contract or the wallet would refuse is stopped with a reaso
 test("a seller's own terms always fit the contract's limits", () => {
   for (const hours of CHOICES.hours) {
     for (const lowest of [CHOICES.lowest.from, CHOICES.lowest.to]) {
-      const t = ownTerms({ lowest, share: CHOICES.share.to, interest: CHOICES.interest.to, hours }, 1_000);
+      const t = ownTerms({ lowest, share: CHOICES.share.to, interest: CHOICES.interest.to, hours, quarterly: false }, 1_000);
       assert.ok(t.lowest > 0n && t.sellerBps <= 10_000 && t.rateBps <= 10_000);
       assert.ok(t.bidsClose > 1_000 && t.bidsClose - 1_000 <= 30 * DAY, "30 days at most");
       assert.ok(t.sellerCutoff >= t.bidsClose && t.sellerCutoff <= t.bidsClose + 365 * DAY);

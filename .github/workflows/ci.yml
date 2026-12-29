@@ -42,7 +42,7 @@ jobs:
       - name: The build matches contracts/linux.sha256
         run: |
           cd target/wasm32v1-none/release
-          sha256sum sale.wasm fund.wasm holder.wasm
+          sha256sum sale.wasm fund.wasm quarterly.wasm holder.wasm
           sha256sum --check --strict ../../../linux.sha256 ||
             { echo "::error::The contracts changed. Put the hashes above in contracts/linux.sha256."; exit 1; }
 
@@ -53,11 +53,15 @@ jobs:
           path: |
             contracts/target/wasm32v1-none/release/sale.wasm
             contracts/target/wasm32v1-none/release/fund.wasm
+            contracts/target/wasm32v1-none/release/quarterly.wasm
             contracts/target/wasm32v1-none/release/holder.wasm
           if-no-files-found: error
 
       - name: Format check
         run: cargo fmt --check
+
+      - name: Lint (clippy, every warning is an error)
+        run: cargo clippy --locked --all-targets -- -D warnings
 
   app:
     runs-on: ubuntu-latest
@@ -70,6 +74,8 @@ jobs:
       - run: npm ci
       - name: TypeScript check (strict)
         run: npm run typecheck
+      - name: Lint (floating promises, unsafe values, wrong hooks)
+        run: npm run lint
       - name: Unit tests (counting rules and page A)
         run: npm run test:unit
       - name: App build, fails if a secret key reaches the browser

@@ -77,7 +77,7 @@ async function main(): Promise<void> {
     if (!m) throw new Error(`Circle has not signed ${hash} yet`);
     const d = readMessage(m.message);
     if (!d.forwarded || d.recipient !== fund) throw new Error("the message names somebody else");
-    const bytes = (h: string) => xdr.ScVal.scvBytes(Buffer.from(h.slice(2), "hex") as never);
+    const bytes = (h: string) => xdr.ScVal.scvBytes(Buffer.from(h.slice(2), "hex"));
     const r = await sendCall(issuer, { contract: FORWARDER, fn: "mint_and_forward", args: [bytes(m.message), bytes(m.attestation)] });
     say(`It arrived in the fund on Stellar: ${txLink(r.hash)}`);
   }
