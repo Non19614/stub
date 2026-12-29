@@ -79,6 +79,33 @@ every milestone by attacking our own work.
 - **Clear the browser's data while your USDC is crossing and it is lost.** It arrives at the
   test wallet this browser made, and only this browser has that key.
 
+## The lenders' pool
+
+- **It suits one kind of fund.** It pays 96% of a price that is fixed in the fund's own code.
+  A real fund's value moves, so a real pool would need a price source and a way to handle a
+  late or wrong price. This one refuses the question instead of answering it badly.
+- **The 96%, the 10% interest and the even split are our choices**, made for the demo. Nobody
+  can change them, us included, and nothing says a real lender would accept them.
+- **If the fund does not pay, the lenders lose.** The seller keeps the cash. The pool does not
+  put more than half of its money into one sale, but many sales of one bad fund add up.
+- **A lender may have to wait.** They can take out what is in Blend. While much of the pool is
+  in shares, the rest comes back only when the fund pays.
+- **Joining and leaving again can cost a little.** Who joins pays for waiting shares at the
+  most they can bring in, and who leaves gets what they cost. That stops people from joining
+  just before a payout, and it is why a short stay can end a little below what was put in.
+- **It carries Blend's risk.** It only lends there and never borrows, but a loss in Blend, or
+  a day on which Blend has lent everything out, would hit it too. Blend's contracts are not ours.
+- **Shares taken back count as a loss when somebody calls `collect`**, not at that second.
+  A lender who leaves in between is paid as if nothing had happened, and the others bear it.
+  Our server and the page call it, and so can anyone.
+- **One such sale can land in each ledger**, about every five seconds. The seller's signature
+  names the sale's number, so if somebody else's sale takes it first, the network refuses this
+  one, nothing moves, and the page sends it again after a short wait. Eight people pressing at
+  once all sold: the first in 13 seconds, the last in 53. With a fingerprint wallet the visitor
+  has to confirm again. A busier market would need a queue.
+- **The lenders so far are us and visitors with test money.** Our server puts it back to work
+  when the site is used, and once a day. The test USDC is borrowed from Blend's testnet pool.
+
 ## The passkey wallet
 
 - **The kit is not audited.** We use Stellar's Smart Account Kit 0.11.1 and
@@ -94,7 +121,7 @@ every milestone by attacking our own work.
   the device, but the site makes a new wallet. The same on a second device.
 - **A passkey belongs to one web address.** If this site moves, these wallets stay behind.
 - **Our server pays for two things only:** making this one kind of wallet, and calls to
-  the Stub contract that the visitor's own wallet has signed. `lib/passkey-wallet.ts`
+  Stub or to the lenders' pool that the visitor's own wallet has signed. `lib/passkey-wallet.ts`
   decides, and `tests/unit/passkey-wallet.test.ts` tries to get past it.
 - **A visitor who chooses it uses two of the day's places**, because the instant wallet
   is prepared as soon as somebody moves on the page.
@@ -205,7 +232,8 @@ nobody outside has audited it. The contract was not changed: only tests were add
   were gaps in the tests. Each now has a test, and all 20 are noticed.
 - **That tool never deletes a line**, so `npm run breaks` does: every signature, every refusal,
   every record. It also sends money to the wrong
-  person. Of 128 such breaks in all four contracts, 127 are noticed. The last one sends a payment of
+  person. Of 174 such breaks in all five contracts, 172 are noticed. One of the others can only matter
+  once a lender's unit is worth ten million times what it cost. The last one sends a payment of
   zero, which is then refused. On the first run of an earlier list of 111, 20 were missed.
 - **The worst gap:** the contract's own tests did not notice if "only the admin approves a
   fund" was deleted. The live test did. Now both do (`contracts/sale/src/test_edges.rs`).

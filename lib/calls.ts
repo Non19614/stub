@@ -13,10 +13,12 @@ import {
   xdr,
   type Call,
 } from "./stellar";
+import { POOL_ERRORS } from "./pool";
 import type { Split } from "./quote";
 
-/** Error numbers from contracts/sale/src/lib.rs, in plain words. */
+/** Error numbers from contracts/sale/src/lib.rs, in plain words. The pool's begin at 101. */
 export const STUB_ERRORS: Record<number, string> = {
+  ...POOL_ERRORS,
   1: "there is no such sale",
   2: "the terms are not valid",
   3: "the bid is too low",

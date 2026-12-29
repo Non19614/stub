@@ -25,6 +25,8 @@ async function main(): Promise<void> {
     ["fund.wasm", live.fakeFund],
     ["fund.wasm", live.usdcFund],
     ["quarterly.wasm", live.quarterlyFund],
+    ["quarterly.wasm", live.poolFund],
+    ["pool.wasm", live.pool],
   ] as const) {
     if (!id) continue;
     const got = createHash("sha256").update(await server.getContractWasmByContractId(id)).digest("hex");

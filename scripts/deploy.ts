@@ -13,6 +13,7 @@ import type { Keypair } from "@stellar/stellar-sdk";
 import { addQuarterlyFund, deployContracts, deployWasm, type Deployment } from "../lib/deploy";
 import { ledgerBuild, linuxBuild } from "../lib/linux-build";
 import { BIDS, CASH_CODE } from "../lib/demo";
+import { addPool } from "../lib/pool-setup";
 import { POOL_SIZE, buyerKey, issuerKey, poolKey, upkeepKey } from "../lib/keys";
 import { Asset, Operation, addr, friendbotFor, send } from "../lib/stellar";
 
@@ -30,10 +31,18 @@ async function addFakeFund(issuer: Keypair, d: Deployment): Promise<Deployment> 
 }
 
 /** The fund that lets out a few shares each quarter. */
-async function addQuarterly(issuer: Keypair, d: Deployment): Promise<void> {
+async function addQuarterly(issuer: Keypair, d: Deployment): Promise<Deployment> {
   const quarterlyFund = await addQuarterlyFund(issuer, d, await build());
   save({ ...d, quarterlyFund });
   console.log(`Added the quarterly test fund: ${quarterlyFund}`);
+  return { ...d, quarterlyFund };
+}
+
+/** The lenders' pool, with a fund of its own that pays in Blend's test USDC. */
+async function addLenders(issuer: Keypair, d: Deployment): Promise<void> {
+  const now = await addPool(issuer, d, await build());
+  save(now);
+  console.log(`Added the lenders' pool: ${now.pool}`);
 }
 
 async function main(): Promise<void> {
@@ -54,7 +63,8 @@ async function main(): Promise<void> {
     await fund([...pool, upkeepKey()]);
     if (old.issuer !== issuer.publicKey()) throw new Error(`the key in .env is not the issuer in ${OUT}`);
     const now = old.fakeFund ? old : await addFakeFund(issuer, old);
-    if (!now.quarterlyFund) await addQuarterly(issuer, now);
+    const next = now.quarterlyFund ? now : await addQuarterly(issuer, now);
+    if (!next.pool) await addLenders(issuer, next);
     console.log(`${OUT} already has a deployment; it was kept, and all setup accounts exist.`);
     console.log('Add "-- --force" to deploy new contracts.');
     return;
@@ -75,7 +85,7 @@ async function main(): Promise<void> {
     ];
   });
   await send(issuer, ops, { soroban: false, signers: [issuer, ...buyers] });
-  await addQuarterly(issuer, await addFakeFund(issuer, d));
+  await addLenders(issuer, await addQuarterly(issuer, await addFakeFund(issuer, d)));
   console.log(`Wrote ${OUT}:`, d);
 }
 

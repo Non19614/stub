@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "contracts:build": "cd contracts && stellar contract build",
-    "contracts:test": "cd contracts && stellar contract build --package holder && cargo test",
+    "contracts:test": "cd contracts && stellar contract build && cargo test",
     "deploy": "tsx scripts/deploy.ts",
     "check:live": "tsx scripts/check-live.ts",
     "test:live": "tsx tests/live/m1.ts",

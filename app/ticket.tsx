@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { CASH_CODE } from "../lib/demo";
 
-export function Amount({ value, plus = false }: { value: string; plus?: boolean }) {
+export function Amount({ value, plus = false, unit = CASH_CODE }: { value: string; plus?: boolean; unit?: string }) {
   return (
     <p className="amount">
       <span className="num">
         {plus && "+"}
         {value}
       </span>{" "}
-      <span className="unit">{CASH_CODE}</span>
+      <span className="unit">{unit}</span>
     </p>
   );
 }
@@ -26,17 +26,18 @@ export function Ticket(p: {
   stubMore?: ReactNode;
   stub: "maybe" | "paid" | "nothing";
   torn?: boolean;
+  unit?: string;
 }) {
   return (
     <section className="ticket" data-torn={p.torn ?? false} data-stub={p.stub} aria-label="Your ticket">
       <div className="half cash">
         <p className="what">{p.cashLabel}</p>
-        <Amount value={p.cash} />
+        <Amount value={p.cash} unit={p.unit} />
         {p.cashMore}
       </div>
       <div className="half stub">
         <p className="what">{p.stubLabel}</p>
-        <Amount value={p.stubValue} plus={p.stub !== "nothing"} />
+        <Amount value={p.stubValue} plus={p.stub !== "nothing"} unit={p.unit} />
         {p.stubMore}
       </div>
     </section>

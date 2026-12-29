@@ -51,6 +51,20 @@ main:has(.home) { max-width: none; padding: 0; }
 .statement p { margin: 0 auto; font-size: 14px; color: var(--muted); }
 .home a { color: inherit; }
 
+/* --- one press: four things in one transaction, joined --- */
+.press { text-align: center; }
+.press > .sub { margin: 16px auto 0; max-width: 52ch; }
+.chain { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 56px; text-align: left; border-radius: 32px; overflow: hidden; background: var(--card); }
+.chain li { position: relative; display: grid; align-content: end; gap: 6px; min-height: 208px; padding: 28px 28px 28px 40px; }
+.chain li:first-child { padding-left: 28px; }
+.chain li:not(:last-child)::after { content: ""; position: absolute; z-index: 1; top: 50%; right: -20px; width: 40px; height: 40px; margin-top: -20px; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; }
+.chain li + li { border-left: 1px solid #fff; }
+.chain b { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; }
+.chain span { font-size: 16px; line-height: 1.4; color: var(--muted); }
+.chain li:last-child { background: var(--blue); color: #fff; }
+.chain li:last-child span { color: #fff; }
+.press .choose { display: flex; justify-content: center; gap: 10px; max-width: none; margin: 36px auto 0; }
+
 /* --- one sale, four cards --- */
 .flow { text-align: center; }
 .flow > .sub { margin: 16px auto 0; max-width: none; }
@@ -140,6 +154,10 @@ body:has(.home) > footer a { color: #6b6b6b; }
   .string { left: calc(50% + var(--x) * 0.82); height: calc(var(--y) * 0.72); }
   .home > .hero { padding-top: 268px; }
   .four { grid-template-columns: 1fr 1fr; }
+  .chain { grid-template-columns: 1fr; }
+  .chain li, .chain li:first-child { min-height: 0; padding: 26px 28px; }
+  .chain li + li { border-left: 0; border-top: 1px solid #fff; }
+  .chain li:not(:last-child)::after { top: auto; bottom: -20px; right: 28px; margin: 0; rotate: 90deg; }
   .bento { grid-template-columns: 1fr 1fr; }
   .tile.tall { grid-row: auto; }
   .tile.wide { grid-column: auto; }
@@ -158,7 +176,8 @@ body:has(.home) > footer a { color: #6b6b6b; }
   .string:nth-child(2) { height: 92px; }
   .string:nth-child(1), .string:nth-child(3) { height: 146px; }
   .tag { transform: scale(0.86); transform-origin: 50% 0; }
-  .hero .choose { flex-direction: column; }
+  .hero .choose, .press .choose { flex-direction: column; }
+  .chain { margin-top: 32px; border-radius: 24px; }
   .asked { height: 56px; margin-top: 32px; }
   .four, .bento, .split { grid-template-columns: 1fr; }
   .four, .bento { margin-top: 32px; }
@@ -180,17 +199,18 @@ body:has(.home) > footer a { color: #6b6b6b; }
 .hero .choose { animation-delay: 260ms; }
 .hero .note { animation-delay: 340ms; }
 
-[data-play="wait"] :is(h2, .sub, .asked, .four > li, .tile, .night li, .bids span, .bars i, .night small) { opacity: 0; }
+[data-play="wait"] :is(h2, .sub, .asked, .chain li, .four > li, .tile, .night li, .bids span, .bars i, .night small) { opacity: 0; }
 [data-play="go"] :is(h2, .sub) { animation: rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 [data-play="go"] .sub { animation-delay: 80ms; }
 [data-play="go"] .asked span { animation: rise 400ms backwards; }
 @keyframes grow { from { width: 0; } }
 [data-play="go"] .asked span:first-child { animation: grow 1200ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms backwards; overflow: hidden; }
 [data-play="go"] :is(.four > li, .tile, .end li) { animation: rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(120ms + var(--i, 0) * 110ms) backwards; }
-:is(.four > li, .tile, .end li, .bids span, .night li):nth-child(2) { --i: 1; }
-:is(.four > li, .tile, .end li, .bids span, .night li):nth-child(3) { --i: 2; }
-:is(.four > li, .tile, .bids span, .night li):nth-child(4) { --i: 3; }
+:is(.four > li, .chain li, .tile, .end li, .bids span, .night li):nth-child(2) { --i: 1; }
+:is(.four > li, .chain li, .tile, .end li, .bids span, .night li):nth-child(3) { --i: 2; }
+:is(.four > li, .chain li, .tile, .end li, .bids span, .night li):nth-child(4) { --i: 3; }
 .night li:nth-child(5) { --i: 4; }
+[data-play="go"] .chain li { animation: arrive 460ms ease-out calc(250ms + var(--i, 0) * 320ms) backwards; }
 @keyframes arrive { from { opacity: 0; transform: translateX(-14px); } }
 [data-play="go"] .four .lines li { animation: arrive 400ms ease-out backwards; }
 [data-play="go"] .four .lines li:nth-child(1) { animation-delay: 700ms; }

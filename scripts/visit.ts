@@ -1,5 +1,6 @@
 // A robot that uses the live site as a new visitor: sells, buys, buys with USDC from
-// Arc, trades between three browsers, and waits out a quarterly fund, by pressing the
+// Arc, trades between three browsers, waits out a quarterly fund, sells to the lenders'
+// pool in one press, and lends, by pressing the
 // buttons in a real browser. Then it asks the contract, not the page, whether it happened. A failed visit is written down and never tried again.
 //
 // Run: npm run visit -- [url] [file for the result]
@@ -12,7 +13,8 @@ import { readSale } from "../lib/calls";
 import { FROM_ARC, USDC } from "../lib/money";
 import { UNIT } from "../lib/demo";
 import { QUARTERLY } from "../lib/quarterly";
-import { balance } from "../lib/stellar";
+import { BLEND_USDC, HAS_POOL, POOL, POOL_FUND, readUnits } from "../lib/pool";
+import { Keypair, balance } from "../lib/stellar";
 import type { Check, Run, Visit } from "./record";
 
 const CENT = UNIT / 100n;
@@ -21,9 +23,9 @@ const FILE = process.argv[3] ?? "";
 const short = (e: unknown): string => (e instanceof Error ? e.message : String(e)).split("\n")[0]!.slice(0, 300);
 
 /** Press a button and wait for the page to reach `next`, or to say what went wrong. */
-async function press(page: Page, name: RegExp, next: string): Promise<void> {
+async function press(page: Page, name: RegExp, next: string, patience = 30_000): Promise<void> {
   const button = page.getByRole("button", { name });
-  const said = await button.innerText({ timeout: 30_000 });
+  const said = await button.innerText({ timeout: patience });
   await button.click({ timeout: 30_000 });
   const end = await page.waitForSelector(`[data-phase="${next}"][data-busy="false"], [role=alert].error p`, { timeout: 180_000 });
   if (await end.evaluate((e) => e.tagName === "P")) throw new Error(`after "${said}", the page said: ${await end.innerText()}`);
@@ -126,6 +128,33 @@ async function waitOut(page: Page): Promise<number> {
     await other.close();
   }
 }
+/** One press: the shares are locked, Blend pays the pool, the pool buys. Then the fund's clock, and the stub. */
+async function sellNow(page: Page): Promise<number> {
+  await page.goto(`${URL}/now`, { waitUntil: "networkidle" });
+  await press(page, /^Sell now for 9\.60 USDC$/, "sold");
+  const id = Number(await page.locator("[data-sale]").getAttribute("data-sale"));
+  const s = (await readSale(deployment.stub, id))!;
+  if (s.stage !== "sold" || s.claim !== POOL || s.fund !== POOL_FUND) throw new Error(`the pool did not buy sale ${id}`);
+  if ((await balance(BLEND_USDC, s.seller)) !== 960n * CENT) throw new Error(`the seller of sale ${id} does not have 9.60 USDC`);
+  await press(page, /^The fund is open: collect$/, "done", 120_000); // the fund's clock, not ours
+  await settled(id, BLEND_USDC);
+  const end = (await readSale(deployment.stub, id))!;
+  if ((await balance(BLEND_USDC, s.seller)) !== 960n * CENT + end.toSeller || end.toSeller <= 0n) throw new Error(`the stub of sale ${id} is not in the seller's wallet`);
+  return id;
+}
+/** Put test USDC in the pool, and take it out. There is no sale, so the number is 0. */
+async function lend(page: Page): Promise<number> {
+  await page.goto(`${URL}/lend`, { waitUntil: "networkidle" });
+  await stepOf(page, /^Put 10 test USDC in$/, "Your 10 USDC is in the pool, and in Blend");
+  const key = await page.evaluate(() => localStorage.getItem("stub_wallet") ?? "");
+  const me = Keypair.fromSecret(key).publicKey();
+  if ((await readUnits(me)) <= 0n) throw new Error("the pool knows nothing of this lender");
+  await stepOf(page, /^Take it all out$/, "Your money left Blend and reached your wallet");
+  const has = await balance(BLEND_USDC, me);
+  // Joining pays for waiting shares at what they will bring in, so a short stay can cost a little.
+  if ((await readUnits(me)) !== 0n || has < 990n * CENT || has > 1_001n * CENT) throw new Error(`the lender ended with ${has}`);
+  return 0;
+}
 /** Press a button on a sale's page and wait until the step is in its list of transactions. */
 async function stepOf(page: Page, name: RegExp, done: string, patience = 60_000, times = 1): Promise<void> {
   await page.getByRole("button", { name }).click({ timeout: patience });
@@ -184,13 +213,15 @@ async function main(): Promise<void> {
   run.visits.push(await visit(browser, "buy with USDC from Arc", (p) => buy(p, true)));
   run.visits.push(await visit(browser, "sell to another visitor", trade));
   if (QUARTERLY) run.visits.push(await visit(browser, "sell in a quarterly fund", waitOut));
+  if (HAS_POOL) run.visits.push(await visit(browser, "sell to the pool in one press", sellNow));
+  if (HAS_POOL) run.visits.push(await visit(browser, "lend to the pool", lend));
   await browser.close();
   run.checks.push(command("the live contracts match the source", "check:live"));
   // Last, so that the sales just made are kept too.
   run.checks.push(command("no record is about to be archived", "keep"));
   if (FILE) writeFileSync(FILE, `${JSON.stringify(run, null, 1)}\n`);
   const bad = [...run.visits, ...run.checks].filter((x) => !x.ok).length;
-  console.log(bad ? `FAILED: ${bad}` : "PASS: a new visitor can sell, buy, buy from Arc, trade with another visitor, and wait out a quarterly fund");
+  console.log(bad ? `FAILED: ${bad}` : "PASS: a new visitor can sell, buy, buy from Arc, trade with another visitor, wait out a quarterly fund, sell in one press, and lend");
   process.exit(bad ? 1 : 0);
 }
 

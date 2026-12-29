@@ -3,10 +3,12 @@
 import Link from "next/link";
 import "./bar.css";
 import { useEffect, useRef } from "react";
+import { HAS_POOL } from "../lib/pool";
 
 const MAIN = [
   ["/market", "Market"],
   ["/buy", "Buy"],
+  ...(HAS_POOL ? ([["/lend", "Lend"]] as const) : []),
   ["/issuers", "Issuers"],
 ] as const;
 const MORE = [
@@ -68,7 +70,7 @@ export function Bar() {
           </div>
         </details>
       </nav>
-      <Link href="/sell" className="pill dark small-pill">
+      <Link href={HAS_POOL ? "/now" : "/sell"} className="pill dark small-pill">
         Sell
       </Link>
     </header>

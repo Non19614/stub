@@ -5,6 +5,7 @@
 
 import { Address, Operation, SorobanDataBuilder } from "@stellar/stellar-sdk";
 import type { Deployment } from "./deploy";
+import { BLEND, BLEND_USDC } from "./pool";
 import { friendbot, patient, send, server, u32, view, xdr } from "./stellar";
 
 const P = xdr.ContractDataDurability.persistent;
@@ -21,14 +22,27 @@ const code = (hash: string): xdr.LedgerKey =>
 /** What the demo cannot run without: its contracts, their code, and the approved funds. */
 export function essentials(d: Deployment, hashes: Iterable<string>, usdc: string): xdr.LedgerKey[] {
   const at = (a: string) => new Address(a).toScVal();
-  const contracts = [d.stub, d.shares, d.cash, d.fund, d.fakeFund, d.usdcFund, d.quarterlyFund].filter((c) => c !== undefined);
+  const contracts = [d.stub, d.shares, d.cash, d.fund, d.fakeFund, d.usdcFund, d.quarterlyFund, d.poolFund, d.pool].filter((c) => c !== undefined);
   return [
     ...contracts.map(instance),
     ...[...hashes].map(code),
     record(d.stub, "Approved", at(d.fund), at(d.shares), at(d.cash)),
     ...(d.quarterlyFund ? [record(d.stub, "Approved", at(d.quarterlyFund), at(d.shares), at(d.cash))] : []),
+    ...(d.poolFund ? [record(d.stub, "Approved", at(d.poolFund), at(d.shares), at(BLEND_USDC))] : []),
+    ...(d.pool ? [record(BLEND, "Positions", at(d.pool))] : []),
     ...(d.usdcFund ? [record(d.stub, "Approved", at(d.usdcFund), at(d.shares), at(usdc))] : []),
   ];
+}
+/** What the pool wrote down about each sale it bought. */
+export async function claims(pool: string): Promise<xdr.LedgerKey[]> {
+  const { totals } = (await view(pool, "state")) as { totals: { sales: number } };
+  const ns = Array.from({ length: totals.sales }, (_, i) => i + 1);
+  const out: xdr.LedgerKey[] = [];
+  for (let i = 0; i < ns.length; i += 20) {
+    const ids = await Promise.all(ns.slice(i, i + 20).map((n) => view(pool, "nth", u32(n))));
+    for (const [j, id] of ids.entries()) out.push(record(pool, "Nth", u32(ns[i + j]!)), record(pool, "Claim", u32(Number(id))));
+  }
+  return out;
 }
 /** The sales themselves, newest last: what was agreed, the best bid, and the contract that holds the shares. */
 export async function sales(stub: string): Promise<xdr.LedgerKey[]> {

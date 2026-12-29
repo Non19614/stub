@@ -226,12 +226,17 @@ export function SaleView({ id }: { id: number }) {
           room={quarterly.room}
           mine={mine}
           busy={steps.busy !== ""}
-          cashOut={(n, pays, ours) =>
+          cashOut={(n, pays, by) =>
             act(
               step("settle", "Cashing out this quarter's shares", `Cashed out ${shares(n)} shares`),
               async () => {
                 try {
-                  const hash = ours ? (await me.ask("cashout", id, 100)).hash! : await me.cashOutClaim(id, n, pays);
+                  const hash =
+                    by === "pool"
+                      ? await me.collectForPool(id)
+                      : by === "ours"
+                        ? (await me.ask("cashout", id, 100)).hash!
+                        : await me.cashOutClaim(id, n, pays);
                   // The testnet is several computers, and the next one to answer may be a few
                   // seconds behind. So remember it here: these shares are gone this quarter.
                   used.current = { quarter: quarterOf(quarterly.rules, Date.now() / 1000), room: quarterly.room - n };
@@ -241,7 +246,7 @@ export function SaleView({ id }: { id: number }) {
                   throw new Error("The window shut before this arrived. Nothing moved. Try again next quarter.");
                 }
               },
-              false, // whoever owns the claim has a wallet, and the window is short
+              by === "pool" && "wallet", // whoever owns the claim has one, and the window is short
             )
           }
         />

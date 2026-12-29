@@ -1,0 +1,32 @@
+# For an agent or a judge who wants to run this
+
+Everything is on Stellar testnet. Nothing here needs a real key or real money.
+
+| To | Run | Time |
+|---|---|---|
+| Use the live site | https://stub-puce.vercel.app/now, press one button | 15 seconds |
+| Run your own copy | `npm ci && npm run demo`, then open http://localhost:3000 | about 4 minutes |
+| Check that the live contracts are this source | `npm run check:live` | 10 seconds |
+| Test the app | `npm run typecheck && npm run lint && npm run test:unit` | 1 minute |
+| Test the contracts (Rust, Stellar CLI 30.1.0) | `npm run contracts:test` | some minutes the first time |
+| Visit the live site as a robot (Chrome) | `npm run visit` | about 10 minutes |
+
+`npm run demo` writes a throwaway key to `.env` and your own addresses to `deployment.json`.
+Bring the live ones back with `git checkout deployment.json`.
+
+## Where things are
+
+- `contracts/sale`: Stub. The auction, the wait and the split. `do_settle` divides the money.
+- `contracts/holder`: holds the shares of one sale, and nothing else.
+- `contracts/pool`: the lenders' pool. `sell_now` is the one-press sale. Its cash waits in Blend.
+- `contracts/fund`, `contracts/quarterly`: test funds, ours.
+- `app/`: the pages. `lib/`: everything they share. `lib/server.ts` is the only code with a key.
+- `LIMITS.md`: what is weak or missing. Please read it before you trust anything.
+- `SECURITY.md`: who has to be trusted for what.
+
+## Rules for changes
+
+- `contracts/linux.sha256` holds the hash of every live contract. A change to a contract's
+  source changes its hash, and CI fails until the file says so.
+- Every claim in the README has a command, a transaction or a link behind it.
+- Testnet only. Never put a key in the repository, the browser or a log.

@@ -6,6 +6,7 @@ import {
   bid,
   cashOut,
   deliver,
+  giveUsdc,
   makeWallet,
   offerSale,
   prepare,
@@ -15,6 +16,7 @@ import {
   setFund,
 } from "../../../lib/server";
 import { FROM_ARC } from "../../../lib/money";
+import { keepPool } from "../../../lib/pool-keeper";
 import { topUp } from "../../../lib/upkeep";
 
 export const runtime = "nodejs";
@@ -29,7 +31,7 @@ let lastTopUp = 0;
 function topUpLater(): void {
   if (Date.now() - lastTopUp < 300_000) return;
   lastTopUp = Date.now();
-  after(() => topUp().then(say, (e: unknown) => say([`failed: ${short(e)}`])));
+  for (const work of [topUp, keepPool]) after(() => work().then(say, (e: unknown) => say([`failed: ${short(e)}`])));
 }
 const say = (did: string[]): void => {
   if (did.length) console.log("top-up:", did.join("; "));
@@ -44,6 +46,13 @@ async function handle(req: Request): Promise<object> {
   switch (ask.step) {
     case "prepare":
       return prepare(ask.pub, addressOf(req), ticket);
+    case "now": {
+      const made = await prepare(ask.pub, addressOf(req), ticket, false, true);
+      topUpLater(); // the pool's own work: this visitor asks us for little else
+      return made;
+    }
+    case "gift":
+      return { hash: await giveUsdc(ask, ticket) };
     case "ready":
       return prepare(ask.pub, addressOf(req), ticket, true);
     case "passkey":

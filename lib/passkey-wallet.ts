@@ -24,6 +24,10 @@ const PAID = new Set([
 /** These need nobody's permission. The last two only ever pay the person it belongs to. */
 const OPEN = new Set(["mark_payable", "mark_closed", "withdraw", "return_shares"]);
 
+/** The same two kinds, on the lenders' pool: contracts/pool. */
+const POOL_PAID = new Set(["sell_now", "deposit", "leave"]);
+const POOL_OPEN = new Set(["collect"]);
+
 export class NotPaidFor extends Error {}
 const no = (why: string): never => {
   throw new NotPaidFor(why);
@@ -85,15 +89,18 @@ export function newWallet(s: unknown): { address: string; func: xdr.HostFunction
   return { address: StrKey.encodeContract(id), func, auth };
 }
 
-/** A call on the Stub contract that `wallet` itself has signed. Refuses anything else. */
-export function paidCall(s: unknown, stub: string, wallet: string): { fn: string; func: xdr.HostFunction; auth: xdr.SorobanAuthorizationEntry[] } {
+/** A call on Stub, or on the pool, that `wallet` itself has signed. Refuses anything else. */
+export function paidCall(s: unknown, stub: string, wallet: string, pool = ""): { fn: string; onPool: boolean; func: xdr.HostFunction; auth: xdr.SorobanAuthorizationEntry[] } {
   const { func, auth } = read(s);
   if (func.type !== "hostFunctionTypeInvokeContract") return no("not a call");
   const call = func.invokeContract;
-  if (Address.fromScAddress(call.contractAddress).toString() !== stub) return no("not the Stub contract");
+  const to = Address.fromScAddress(call.contractAddress).toString();
+  const onPool = pool !== "" && to === pool;
+  if (to !== stub && !onPool) return no("not the Stub contract");
+  const [open, paid] = onPool ? [POOL_OPEN, POOL_PAID] : [OPEN, PAID];
   const fn = String(call.functionName);
-  if (OPEN.has(fn)) return auth.length === 0 ? { fn, func, auth } : no("needs no permission");
-  if (!PAID.has(fn)) return no("not a visitor's call");
+  if (open.has(fn)) return auth.length === 0 ? { fn, onPool, func, auth } : no("needs no permission");
+  if (!paid.has(fn)) return no("not a visitor's call");
   if (auth.length !== 1 || giver(auth[0]!) !== wallet) return no("not signed by this wallet");
-  return { fn, func, auth };
+  return { fn, onPool, func, auth };
 }

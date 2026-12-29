@@ -40,7 +40,8 @@ import { openSaleOf } from "./live";
 import { arcBalance, attested, burn } from "./arc";
 import { FORWARDER, readMessage } from "./cctp";
 import { ARC_BID, ARC_LOWEST, FROM_ARC, HAS_ARC, TUSD, USDC, USDC_ISSUER, type Money } from "./money";
-import { POOL_SIZE, buyerKey, houseKey, issuerKey, poolKey, senderFor, sign } from "./keys";
+import { BLEND_USDC, BLEND_USDC_ISSUER, GIFT, HAS_POOL, MAX_GIFTS, POOL } from "./pool";
+import { POOL_SIZE, buyerKey, houseKey, issuerKey, lenderKey, poolKey, senderFor, sign } from "./keys";
 import { isQuarterly, readRoom } from "./quarterly";
 import { NotPaidFor, newWallet, paidCall } from "./passkey-wallet";
 import { EXPIRES_SECS, STEPS, askText, markOf, type Ask, type Signed } from "./request";
@@ -220,6 +221,8 @@ export async function prepare(
   ip: string,
   ticket: unknown,
   buys = false,
+  /** They sell to the lenders' pool, so they need to be able to hold its USDC. */
+  toPool = false,
 ): Promise<{ xdr: string; ticket: string; hash?: string }> {
   const issuer = issuerKey();
   const from = issuer.publicKey();
@@ -238,6 +241,7 @@ export async function prepare(
   if (String(ticket).split(".")[2]) return refill(whoIs(pub, ticket), String(ticket), buys, admit, pay);
 
   const usdc = new Asset("USDC", USDC_ISSUER);
+  const blendUsdc = new Asset("USDC", BLEND_USDC_ISSUER);
   const known = await accountExists(pub);
   let place = "";
   let payer: Keypair;
@@ -246,7 +250,13 @@ export async function prepare(
   if (known) {
     payer = whoIs(pub, ticket).sender;
     await mustHaveRuns(payer, MAX_RUNS * 5); // five steps to a run
-    ops = buys ? [] : [pay(pub, shares)];
+    ops = buys || toPool ? [] : [pay(pub, shares)];
+    if (toPool) {
+      const [mine, can] = await Promise.all([balance(deployment.shares, pub), canHold(BLEND_USDC, pub)]);
+      if (!can) ops.push(Operation.changeTrust({ asset: blendUsdc, source: pub }));
+      if (mine < SHARES) ops.push(pay(pub, shares));
+      if (ops.length === 0) return { xdr: "", ticket: String(ticket) };
+    }
     if (buys) {
       seller = payer;
       const who = payer.publicKey();
@@ -281,6 +291,7 @@ export async function prepare(
       Operation.createAccount({ destination: pub, startingBalance: "20" }),
       Operation.createAccount({ destination: sender, startingBalance: "20" }),
       ...admit(pub),
+      ...(HAS_POOL ? [Operation.changeTrust({ asset: blendUsdc, source: pub })] : []),
       ...(buys
         ? [
             ...admit(sender),
@@ -302,8 +313,8 @@ export async function prepare(
 }
 
 /** An ordinary account must first say that it accepts USDC. */
-const canHoldUsdc = async (who: string): Promise<boolean> =>
-  !HAS_ARC || balance(USDC, who).then(() => true, () => false);
+const canHold = (token: string, who: string): Promise<boolean> => balance(token, who).then(() => true, () => false);
+const canHoldUsdc = async (who: string): Promise<boolean> => !HAS_ARC || canHold(USDC, who);
 
 /** Give a passkey wallet what the next run needs. Everything is sent from here. */
 async function refill(
@@ -385,7 +396,7 @@ export async function makeWallet(
 export async function relay(ask: Ask, ticket: unknown, signed: unknown): Promise<{ hash: string; value: string }> {
   const w = whoIs(ask.pub, ticket);
   if (!w.passkey) throw new Refusal("Only a passkey wallet needs this.", 403);
-  const { fn, func, auth } = checked(() => paidCall(signed, deployment.stub, w.address));
+  const { fn, onPool, func, auth } = checked(() => paidCall(signed, deployment.stub, w.address, POOL));
   await mustHaveRuns(w.sender, PASSKEY_STEPS);
   const op = Operation.invokeHostFunction({ func, auth });
   if (auth.length === 0) {
@@ -396,8 +407,31 @@ export async function relay(ask: Ask, ticket: unknown, signed: unknown): Promise
   const r =
     fn === "list"
       ? await sendList(w.sender, { contract: deployment.stub, fn, args: [] }, 15, op)
-      : await send(w.sender, op);
-  return { hash: r.hash, value: String(r.value ?? "") };
+      : await send(w.sender, op, { room: onPool });
+  // The pool answers with the sale's number and what it paid.
+  return { hash: r.hash, value: String((Array.isArray(r.value) ? r.value[0] : r.value) ?? "") };
+}
+
+/** Test USDC for a visitor who lends, from our own test lender. A few times for each test wallet. */
+export async function giveUsdc(ask: Ask, ticket: unknown): Promise<string> {
+  if (!HAS_POOL) throw new Refusal("This site has no lenders' pool.", 404);
+  const { address, place } = whoIs(ask.pub, ticket);
+  if ((await balance(BLEND_USDC, address)) >= GIFT) return "";
+  const from = lenderKey();
+  if ((await balance(BLEND_USDC, from.publicKey())) < GIFT) {
+    throw new Refusal("Our test lender is out of test USDC. More is on its way: please try again in a minute.", 503);
+  }
+  const call = transferCall(BLEND_USDC, from.publicKey(), address, GIFT);
+  // The ledger takes each number once, so this place is good for so many gifts and no more.
+  for (let n = 0; n < MAX_GIFTS; n++) {
+    const number = Buffer.from(sign(`gift:${place}:${n}`), "base64url").readBigInt64BE();
+    try {
+      return (await send(freePayer(), callOp(call, [await permitOnce(from, call, number, PERMIT_LEDGERS)]))).hash;
+    } catch (e) {
+      if (n === MAX_GIFTS - 1 && !/exist|nonce/i.test(e instanceof Error ? e.message : "")) throw e;
+    }
+  }
+  throw new Refusal("This test wallet has had its test USDC. Please start again.", 410);
 }
 
 /** How many sales a wallet has listed, from the contract's own storage. */

@@ -44,6 +44,9 @@ export interface Deployment {
   usdcFund?: string;
   /** A third test fund, which lets out a few shares each quarter: contracts/quarterly. */
   quarterlyFund?: string;
+  /** The lenders' pool, and the quarterly fund whose shares it buys: contracts/pool. */
+  pool?: string;
+  poolFund?: string;
 }
 
 /**
@@ -54,7 +57,7 @@ const LOCAL =
   process.env.CONTRACTS_DIR ??
   fileURLToPath(new URL("../contracts/target/wasm32v1-none/release", import.meta.url));
 
-type Name = "sale" | "fund" | "quarterly" | "holder";
+type Name = "sale" | "fund" | "quarterly" | "holder" | "pool";
 
 /** Puts the code on the ledger and returns its hash. */
 async function uploadWasm(issuer: Keypair, name: Name, dir: string): Promise<Buffer> {

@@ -34,6 +34,7 @@ code. None of its code, pictures, icons or words are here: see `docs/design/syst
 | `eslint`, `typescript-eslint`, `eslint-plugin-react-hooks` | 9.39.5, 8.79.0, 7.1.1 | Find mistakes in the TypeScript | https://eslint.org |
 | `axe-core` | 4.14.1 | Find accessibility mistakes on the live pages | https://github.com/dequelabs/axe-core |
 | `cargo-mutants`, `cargo-nextest` | not in the app | Break the contracts on purpose (`LIMITS.md`, M6) | https://crates.io/crates/cargo-mutants, https://crates.io/crates/cargo-nextest |
+| Blend v2 lending pool, compiled | code `a41fc53d…1350e` | Only in the pool's tests: `contracts/pool/testdata/blend.json` is Blend's live contract and its public numbers, copied from testnet by `scripts/blend-copy.ts`. It is not part of the app or of our contracts, and keeps its own licence, MIT: `BLEND-LICENSE` beside it | https://github.com/blend-capital/blend-contracts-v2 |
 | `server-only` | 0.0.1 | Build error if server code is imported by the browser | https://www.npmjs.com/package/server-only |
 | Inter Tight | downloaded by `next/font` at build time | Font, SIL Open Font License 1.1 | https://fonts.google.com/specimen/Inter+Tight |
 
@@ -48,6 +49,7 @@ computer: the open Kokoro model (https://github.com/thewh1teagle/kokoro-onnx), v
 | Service | Use | Cost |
 |---|---|---|
 | Stellar **testnet** Soroban RPC | Deploy and call contracts | free, no real money |
+| Blend's lending pool on **testnet** | Where the lenders' pool keeps its cash; test USDC is borrowed there | free, testnet only |
 | Friendbot | Create and fund testnet accounts | free, testnet only |
 | Circle CCTP and its sandbox attestation service | Move test USDC from Arc to Stellar | free, testnet only |
 | Arc **testnet** RPC, Circle's faucet | Test USDC and its transactions | free, testnet only |

@@ -1,9 +1,10 @@
-// The two kinds of test money a sale can be priced in: our own TUSD, and Circle's
-// testnet USDC, which can come from another chain.
+// The kinds of test money a sale can be priced in: our own TUSD, Circle's testnet USDC,
+// which can come from another chain, and the test USDC that Blend lends.
 
 import live from "../deployment.json";
 import { CASH_CODE, SHARES, money } from "./demo";
 import type { Deployment } from "./deploy";
+import { BLEND_USDC, POOL_FUND } from "./pool";
 
 const deployment: Deployment = live;
 
@@ -43,10 +44,12 @@ export const FROM_ARC: Money = {
   shares: SHARES / 1000n,
   show: cents,
 };
+/** Blend's own test USDC, which the lenders' pool pays with. */
+export const FROM_BLEND: Money = { code: "USDC", token: BLEND_USDC, fund: POOL_FUND, shares: SHARES / 10n, show: money };
 /** What our test buyer sends from Arc, in Stellar's 7 decimals: 0.08 USDC. */
 export const ARC_BID = 800_000n;
 export const ARC_LOWEST = 700_000n;
 
-export const moneyOf = (token: string): Money => (token === USDC ? FROM_ARC : TUSD);
+export const moneyOf = (token: string): Money => (token === USDC ? FROM_ARC : token === BLEND_USDC ? FROM_BLEND : TUSD);
 /** Whether this site can show a bid from another chain. */
 export const HAS_ARC = FROM_ARC.fund !== "";

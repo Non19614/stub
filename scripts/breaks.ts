@@ -11,7 +11,7 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-type Name = "sale" | "holder" | "fund" | "quarterly";
+type Name = "sale" | "holder" | "fund" | "quarterly" | "pool";
 interface Break {
   file: Name;
   at: number;
@@ -20,7 +20,8 @@ interface Break {
   why: string;
 }
 /** Changes nothing that anyone could notice. */
-const HARMLESS = new Map([["holder: if got > 0 -> if got >= 0", "a payment of zero is sent, then refused as an empty payout"]]);
+const HARMLESS = new Map([["holder: if got > 0 -> if got >= 0", "a payment of zero is sent, then refused as an empty payout"],
+  ["pool:286 not refused: return Err(Error::TooSmall);", "a unit would have to be worth ten million times what it cost"]]);
 
 const dir = mkdtempSync(join(tmpdir(), "stub-breaks-"));
 cpSync("contracts", dir, { recursive: true, filter: (f) => !/target\/(?!wasm32v1-none(\/release(\/\w+\.wasm)?)?$)/.test(f) });
@@ -30,6 +31,7 @@ const source: Record<Name, string> = {
   holder: readFileSync(path("holder"), "utf8"),
   fund: readFileSync(path("fund"), "utf8"),
   quarterly: readFileSync(path("quarterly"), "utf8"),
+  pool: readFileSync(path("pool"), "utf8"),
 };
 const all: Break[] = [];
 const line = (s: string, at: number): number => s.slice(0, at).split("\n").length;
@@ -50,7 +52,7 @@ function put(file: Name, old: string, now: string, why = `${file}: ${old.trim().
   all.push({ file, at, old, put: now, why });
 }
 
-for (const f of ["sale", "holder", "fund", "quarterly"] as const) del(f, /^[^\n/]*require_auth\(\);\n/gm, "nobody has to sign");
+for (const f of ["sale", "holder", "fund", "quarterly", "pool"] as const) del(f, /^[^\n/]*require_auth\(\);\n/gm, "nobody has to sign");
 del("sale", /^ {8}if [^{]*\{\n(?: {12}\/\/[^\n]*\n)* {12}return Err\(Error::\w+\);\n {8}\}\n/gm, "not refused");
 del("sale", /^ {8}check_shares\(&e, &s\)\?;\n/gm, "shares not checked");
 del("sale", /^ +s\.(stage|principal|interest_raw|payable|accrued_at|claim|t\.seller_cutoff|t\.bids_close) \+?= [^;\n]*;[^\n]*\n/gm, "not recorded");
@@ -100,6 +102,24 @@ for (const bad of ["r.window == 0 || ", "r.window > r.every || ", "r.limit <= 0 
   put("quarterly", bad, "", `quarterly: accepts rules with ${bad.replaceAll("||", "").trim()}`);
 }
 
+del("pool", /^ {8}if [^{]*\{\n(?: {12}\/\/[^\n]*\n)* {12}return Err\(Error::\w+\);\n {8}\}\n/gm, "not refused");
+del("pool", /^ +(put_totals\(&e, &t\)|store\.set\(.*\)|e\.storage\(\)\.persistent\(\)\.set\(.*\)|t\.\w+ [+-]= .*);\n/gm, "not recorded");
+put("pool", "in_blend(&e, &s) + t.face", "in_blend(&e, &s) + t.cost", "pool: joining just before a payout is cheap");
+put("pool", "(free + t.cost)", "(free + t.face)", "pool: leaving pays for what has not come in");
+put("pool", "cash * t.units / worth", "cash");
+put("pool", "rate / RATE_ONE", "RATE_ONE / RATE_ONE", "pool: does not count Blend's interest");
+put("pool", "limits.pay_bps / BPS", "limits.pay_bps / (BPS - 1)");
+put("pool", "        blend(&e, &s, SUPPLY, &me, cash);\n", "", "pool: a lender's cash is not lent out");
+put("pool", "            blend(&e, &s, SUPPLY, &me, got);\n", "", "pool: the fund's cash is not lent out again");
+put("pool", "blend(&e, &s, WITHDRAW, &lender, cash)", "blend(&e, &s, WITHDRAW, &e.current_contract_address(), cash)", "pool: a lender's cash stays in the pool");
+put("pool", "held.min(sale(\"left\"))", "sale(\"left\")", "pool: counts shares that were taken back");
+put("pool", "rest.min(sale(\"principal\"))", "sale(\"principal\")", "pool: counts a loss at what it cost");
+put("pool", "paid - c.counted", "paid", "pool: counts the same cash twice");
+put("pool", "&face(&s, n)", "&0i128", "pool: takes any price from the fund");
+put("pool", "part.min(in_blend)", "part", "pool: offers cash that Blend does not have");
+put("pool", "* s.limits.sale_bps / BPS", "* BPS / BPS", "pool: one sale can take all of it");
+put("pool", "close.saturating_add(CUTOFF_SECS)", "close", "pool: the seller need not wait a day to make the fund pay");
+
 const run = (cmd: string, ...args: string[]): { ok: boolean; out: string } => {
   const r = spawnSync(cmd, args, {
     cwd: dir,
@@ -116,6 +136,8 @@ const quick = () => run("cargo", "nextest", "run", "-E", "not test(random_sequen
 const full = () => run("cargo", "nextest", "run");
 
 function main(): void {
+  const only = process.argv[2];
+  if (only) all.splice(0, all.length, ...all.filter((b) => b.file === only));
   console.log(`${all.length} breaks, in ${dir}`);
   if (!build().ok || !quick().ok) throw new Error("the unbroken contracts do not pass");
   let caught = 0;

@@ -25,6 +25,8 @@ export const senderFor = (place: string): Keypair =>
 export const upkeepKey = (): Keypair => Keypair.fromRawEd25519Seed(mac("upkeep"));
 /** Our test seller, who keeps a few sales open on the Market page: lib/house.ts. */
 export const houseKey = (): Keypair => Keypair.fromRawEd25519Seed(mac("house"));
+/** Our test lender: the first in the pool of lib/pool.ts, and who gives visitors test USDC. */
+export const lenderKey = (): Keypair => Keypair.fromRawEd25519Seed(mac("lender"));
 /** Our test buyer on Arc, another chain. */
 export const arcSecret = (): `0x${string}` => `0x${mac("arc:buyer").toString("hex")}`;
 /** The server's own mark on a text, so it can recognise it later. */

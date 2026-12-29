@@ -9,7 +9,9 @@ import { addr, nativeToScVal, view, type xdr } from "./stellar";
 
 /** Empty if this site has none. */
 export const QUARTERLY: string = (live as Deployment).quarterlyFund ?? "";
-export const isQuarterly = (fund: string): boolean => QUARTERLY !== "" && fund === QUARTERLY;
+/** The same code pays the lenders' pool, in another money: lib/pool.ts. */
+const SLOW = [QUARTERLY, (live as Deployment).poolFund ?? ""].filter(Boolean);
+export const isQuarterly = (fund: string): boolean => SLOW.includes(fund);
 
 /** On testnet a quarter is a minute and a half, so that a visitor can see three of them. */
 export const QUARTER = { every: 90, window: 60, limit: 40n * UNIT, priceBps: 10_000n } as const;

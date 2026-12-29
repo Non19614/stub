@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./home.css";
+import { HAS_POOL } from "../lib/pool";
 import { Count, Seen } from "./seen";
 
 export const metadata: Metadata = {
@@ -8,6 +9,8 @@ export const metadata: Metadata = {
   description: "Sell locked fund shares for cash now, and keep a share of what the fund pays later. Live on Stellar testnet.",
 };
 
+/** A copy of the site without the lenders' pool still sells to bidders. */
+const SELL = HAS_POOL ? "/now" : "/sell";
 const SOURCE = "https://investinglive.com/news/investors-demand-156-billion-from-private-credit-get-back-just-59-billion-20260703/";
 const TESTS = "https://github.com/Non19614/stub#how-it-was-tested";
 
@@ -68,14 +71,14 @@ export default function Home() {
         </h1>
         <p className="sub">Sell your locked shares now, and keep a share of what the fund pays later.</p>
         <p className="choose">
-          <Link className="pill dark" href="/sell">
-            Sell 100 test shares
+          <Link className="pill dark" href={SELL}>
+            {HAS_POOL ? "Sell in one press" : "Sell 100 test shares"}
           </Link>
           <Link className="pill light" href="#how">
             See how it works <Arrow />
           </Link>
         </p>
-        <p className="note">About a minute. No wallet, no sign-up.</p>
+        <p className="note">{HAS_POOL ? "Paid in about 15 seconds." : "About a minute."} No wallet, no sign-up.</p>
       </section>
 
       <Seen className="statement">
@@ -91,8 +94,45 @@ export default function Home() {
         </p>
       </Seen>
 
-      <Seen className="flow" id="how">
-        <h2>Sell the ticket. Keep the stub.</h2>
+      {HAS_POOL && (
+        <Seen className="press" id="how">
+          <h2>One press. One transaction.</h2>
+          <p className="sub">Nobody has to be there to buy. A pool of lenders is, and its cash earns in Blend until you need it.</p>
+          <ol className="chain">
+            <li>
+              <b>Your shares</b>
+              <span>10 locked, in a contract of their own</span>
+            </li>
+            <li>
+              <b>Blend</b>
+              <span>pays the pool its 9.60 USDC back</span>
+            </li>
+            <li>
+              <b>The pool</b>
+              <span>buys your shares</span>
+            </li>
+            <li>
+              <b>You</b>
+              <span>have 9.60 USDC, and a stub</span>
+            </li>
+          </ol>
+          <p className="choose">
+            <Link className="pill dark" href={SELL}>
+              Sell in one press
+            </Link>
+            <Link className="pill light" href="/lend">
+              Be a lender <Arrow />
+            </Link>
+          </p>
+        </Seen>
+      )}
+
+      <Seen className="flow" id={HAS_POOL ? undefined : "how"}>
+        <h2>
+          Can you wait an hour?
+          <br />
+          Let buyers compete.
+        </h2>
         <p className="sub">One real sale on testnet, from start to finish.</p>
         <ol className="four">
           <li>
@@ -229,11 +269,11 @@ export default function Home() {
           <p className="sub">Send real attacks at your own sale, and watch each one get refused on Stellar.</p>
           <dl>
             <div>
-              <dt>134</dt>
+              <dt>155</dt>
               <dd>contract tests pass</dd>
             </div>
             <div>
-              <dt>127 of 128</dt>
+              <dt>172 of 174</dt>
               <dd>
                 bugs planted on purpose are caught. <a href={TESTS}>How</a>
               </dd>
@@ -256,9 +296,9 @@ export default function Home() {
         </div>
         <ul>
           <li>
-            <Link href="/sell">
+            <Link href={SELL}>
               <b>I hold locked shares</b>
-              <span>Sell 100 test shares</span>
+              <span>{HAS_POOL ? "Sell them in one press" : "Sell 100 test shares"}</span>
               <Arrow />
             </Link>
           </li>
@@ -269,6 +309,15 @@ export default function Home() {
               <Arrow />
             </Link>
           </li>
+          {HAS_POOL && (
+            <li>
+              <Link href="/lend">
+                <b>I have cash that sits idle</b>
+                <span>Lend it, and buy shares below what the fund pays</span>
+                <Arrow />
+              </Link>
+            </li>
+          )}
           <li>
             <Link href="/issuers">
               <b>I issue a fund token</b>

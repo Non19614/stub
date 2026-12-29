@@ -3,6 +3,7 @@
 // only when something is needed, so it is safe for anyone to call.
 
 import { keepMarket } from "../../../lib/house";
+import { keepPool } from "../../../lib/pool-keeper";
 import { restartInterest, topUp } from "../../../lib/upkeep";
 
 export const runtime = "nodejs";
@@ -13,7 +14,7 @@ let running: Promise<object> | null = null;
 
 async function run(): Promise<object> {
   const restarted = await restartInterest();
-  return { restarted, topUp: await topUp(), market: await keepMarket() };
+  return { restarted, topUp: await topUp(), market: await keepMarket(), pool: await keepPool() };
 }
 
 export async function GET(): Promise<Response> {

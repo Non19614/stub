@@ -25,6 +25,7 @@ import { BID_SECS, CUTOFF_SECS, LOWEST, RATE_BPS, SELLER_BPS, SHARES } from "../
 import { ownTerms, type Chosen } from "../lib/market";
 import { EXPIRES_SECS, askText, markOf, type Ask, type Signed, type StepName } from "../lib/request";
 import { M2 } from "../lib/m2";
+import { BLEND_USDC, GIFT, POOL, collectCall, depositCall, leaveCall, readUnits, sellNowCall } from "../lib/pool";
 import { QUARTERLY } from "../lib/quarterly";
 import { Keypair, NETWORK, Transaction, bidTooSoon, balance, sendCall, sendList, submit, type Call } from "../lib/stellar";
 
@@ -41,7 +42,7 @@ export const useOnly = (k: Kind | null): void => {
 };
 
 /** The two kinds never share anything that is kept. */
-type Name = "wallet" | "ticket" | "sale" | "percent" | "break_sale" | "bought_sale" | "address" | "credential" | "arc_tx";
+type Name = "wallet" | "ticket" | "sale" | "now_sale" | "percent" | "break_sale" | "bought_sale" | "address" | "credential" | "arc_tx";
 const at = (n: Name, k: Kind): string => (k === "passkey" ? `stub_passkey_${n}` : `stub_${n}`);
 // A step that takes time says which kind it began with, in case the visitor switches.
 const kept = (n: Name, k = kind()): string => localStorage.getItem(at(n, k)) ?? "";
@@ -56,7 +57,7 @@ export function wallet(k = kind()): Keypair {
   return key;
 }
 /** Something left half-way, by either kind of wallet. That kind is then used again. */
-export function resume(what: "sale" | "bought_sale"): number {
+export function resume(what: "sale" | "bought_sale" | "now_sale"): number {
   const now = kind();
   for (const k of [now, now === "instant" ? "passkey" : "instant"] as const) {
     const id = Number(kept(what, k));
@@ -85,6 +86,8 @@ export function saveSale(id: number, percent: number): void {
   keep("percent", String(percent));
 }
 export const forgetSale = (): void => drop(kind(), "sale");
+export const nowSale = (): number => Number(kept("now_sale"));
+export const saveNow = (id: number): void => (id ? keep("now_sale", String(id)) : drop(kind(), "now_sale"));
 export const breakSale = (): number => Number(kept("break_sale"));
 export const saveBreakSale = (id: number): void => keep("break_sale", String(id));
 export const boughtSale = (): number => Number(kept("bought_sale"));
@@ -100,7 +103,7 @@ export class StillComing extends Error {
 /** Start with a new wallet, unless that would lose the visitor's own USDC. */
 function forgetWallet(k: Kind): void {
   if (kept("arc_tx", k)) throw new StillComing();
-  drop(k, "wallet", "ticket", "sale", "break_sale", "bought_sale", "address", "credential");
+  drop(k, "wallet", "ticket", "sale", "now_sale", "break_sale", "bought_sale", "address", "credential");
 }
 
 class Refused extends Error {
@@ -190,7 +193,11 @@ export async function makePasskey(): Promise<string> {
 
 /** Do one of the visitor's own steps: with the key, or with the passkey. */
 export async function act(c: Call): Promise<{ hash: string; value?: unknown }> {
-  if (kind() === "instant") return c.fn === "list" ? sendList(wallet(), c) : sendCall(wallet(), c);
+  if (kind() === "instant") {
+    // The pool shares its records with everybody: others can make a call cost a little more.
+    if (c.fn === "sell_now") return sellAgain(c);
+    return c.fn === "list" ? sendList(wallet(), c) : sendCall(wallet(), c, c.contract === POOL);
+  }
   const passkey = await load();
   return passkey.act(
     c,
@@ -257,9 +264,65 @@ export async function getCashToBid(least: bigint): Promise<void> {
   throw new Error("Your test cash has not arrived yet. Please try again.");
 }
 
+// --- the lenders' pool ------------------------------------------------------------
+
+/** Make sure this wallet exists, holds 100 test shares, and can be paid in the pool's USDC. */
+export async function getReady(toSell: boolean): Promise<string> {
+  const k = kind();
+  const [shares, usdc] = await Promise.all([
+    balance(deployment.shares, mine(k)).catch(() => 0n),
+    balance(BLEND_USDC, mine(k)).catch(() => null),
+  ]);
+  if (shares >= SHARES && usdc !== null && kept("ticket", k)) {
+    if (toSell && !approving[k]) void approve(k).catch(() => {});
+    return "";
+  }
+  return setUp(k, "now", (ticket) => {
+    if (toSell) void approve(k, ticket).catch(() => {});
+  });
+}
+/**
+ * What the seller signs names the sale's number, which the network only hands out when it
+ * lands. If somebody else's sale takes that number first, the network refuses this one and
+ * nothing moves, so it is safe to sign and send it again.
+ */
+async function sellAgain(c: Call): Promise<{ hash: string; value?: unknown }> {
+  for (let i = 0; ; i++) {
+    try {
+      return await sendCall(wallet(), c, true);
+    } catch (e) {
+      if (!(e instanceof Error && /^transaction \w+ failed/.test(e.message))) throw e;
+      if (i === 9) throw new Error("Many people are selling at this moment. Nothing moved. Please try again.");
+      // One can land in each ledger, about five seconds. Different waits keep people apart.
+      await new Promise((done) => setTimeout(done, Math.random() * 5_000));
+    }
+  }
+}
+/** Lock the shares, be bought and be paid, in one transaction. */
+export async function sellNow(n: bigint, min: bigint): Promise<{ id: number; hash: string }> {
+  const close = Math.floor(Date.now() / 1000) + clock + BID_SECS;
+  const r = await act(sellNowCall(mine(), n, min, close));
+  approving[kind()] = null; // it was for this sale
+  return { id: Number(Array.isArray(r.value) ? r.value[0] : r.value), hash: r.hash };
+}
+/** Get test USDC to lend. Waits until it can be seen, because the next step spends it. */
+export async function getUsdc(): Promise<string> {
+  const { hash } = await ask("gift");
+  for (let i = 0; i < 20 && (await balance(BLEND_USDC, mine())) < GIFT; i++) {
+    await new Promise((done) => setTimeout(done, 750));
+  }
+  return hash!;
+}
+export const lend = async (cash: bigint): Promise<string> => (await act(depositCall(mine(), cash))).hash;
+export const leave = async (units: bigint, min: bigint): Promise<string> => (await act(leaveCall(mine(), units, min))).hash;
+/** This wallet's part of the pool. */
+export const myUnits = async (): Promise<bigint> => (address() ? readUnits(address()) : 0n);
+/** The pool cashes out what the fund takes now. Anyone may ask for it. */
+export const collectForPool = async (id: number): Promise<string> => (await act(collectCall(id))).hash;
+
 async function setUp(
   k: Kind,
-  step: "prepare" | "ready",
+  step: "prepare" | "ready" | "now",
   started: (ticket?: string) => void = () => {},
 ): Promise<string> {
   // Another visitor may be using the same setup account: then try a different one.

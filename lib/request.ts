@@ -28,6 +28,9 @@ export const STEPS = [
   "offerown",
   "burn",
   "arrive",
+  // For the lenders' pool: a wallet that can take its USDC, and some to lend.
+  "now",
+  "gift",
 ] as const;
 export type StepName = (typeof STEPS)[number];
 

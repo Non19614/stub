@@ -50,6 +50,22 @@ test("another contract, or a function that is not a visitor's, is refused", () =
     refused({ func: func(STUB, fn), auth: [permit(by(WALLET), fn)] }, /not a visitor's call/);
   }
 });
+test("on the lenders' pool, only a visitor's own four calls are paid for", () => {
+  const POOL = contract(4);
+  const paid = (fn: string, auth: string[]) => paidCall({ func: func(POOL, fn), auth }, STUB, WALLET, POOL).fn;
+  for (const fn of ["sell_now", "deposit", "leave"]) {
+    assert.equal(paid(fn, [permit(by(WALLET), fn)]), fn);
+    assert.throws(() => paid(fn, [permit(by(OTHER), fn)]), /not signed by this wallet/);
+    assert.throws(() => paid(fn, [ours]), /no address/);
+    // The same name on Stub is not a visitor's call there.
+    assert.throws(() => paidCall({ func: func(STUB, fn), auth: [mine] }, STUB, WALLET, POOL), /not a visitor's call/);
+  }
+  assert.equal(paid("collect", []), "collect");
+  assert.throws(() => paid("collect", [ours]), /needs no permission/);
+  for (const fn of ["accept", "withdraw", "__constructor"]) assert.throws(() => paid(fn, [mine]), /not a visitor's call/);
+  // A site without a pool pays for nothing there.
+  refused({ func: func(POOL, "deposit"), auth: [mine] }, /not the Stub contract/);
+});
 test("a call that needs no permission may not carry one", () => {
   for (const fn of ["mark_payable", "mark_closed", "withdraw"]) {
     assert.equal(paidCall({ func: func(STUB, fn), auth: [] }, STUB, WALLET).fn, fn);

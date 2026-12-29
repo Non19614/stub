@@ -5,7 +5,7 @@
 
 import { readFileSync } from "node:fs";
 import type { Deployment } from "../lib/deploy";
-import { essentials, extend, lives, sales } from "../lib/keep";
+import { claims, essentials, extend, lives, sales } from "../lib/keep";
 import { linuxHashes } from "../lib/linux-build";
 import { USDC } from "../lib/money";
 import { txLink } from "../lib/stellar";
@@ -17,7 +17,7 @@ const LONG = 90 * DAY;
 async function main(): Promise<void> {
   const d = JSON.parse(readFileSync("deployment.json", "utf8")) as Deployment;
   const must = essentials(d, linuxHashes().values(), USDC);
-  const all = [...must, ...(await sales(d.stub))];
+  const all = [...must, ...(await sales(d.stub)), ...(d.pool ? await claims(d.pool) : [])];
   const now = await lives(all);
   const found = new Set(now.map((l) => l.key.toXDR("base64")));
   const missing = must.filter((k) => !found.has(k.toXDR("base64"))).length;

@@ -3,35 +3,13 @@
 // A sold sale in the fund that lets out a few shares each quarter: how long until the
 // window opens or shuts, what each quarter still pays and to whom, and the cash-out.
 
-import { useEffect, useState } from "react";
 import type { OwedView, SaleView } from "../../../lib/calls";
 import { BIDS, UNIT } from "../../../lib/demo";
+import { POOL } from "../../../lib/pool";
 import { moneyOf } from "../../../lib/money";
 import { payments, windowAt, type Rules } from "../../../lib/quarterly";
+import { inTime, useClock } from "../../clock";
 import * as me from "../../wallet";
-
-/** A transaction can need this long, so do not start one just before the window shuts. */
-const TOO_LATE = 20;
-
-/** Seconds since 1970 by our server's clock, because a visitor's may be wrong. 0 until the page runs in a browser. */
-function useClock(): number {
-  const [now, setNow] = useState(0);
-  useEffect(() => {
-    let off = 0;
-    void fetch("/icon.svg", { method: "HEAD", cache: "no-store" }).then(
-      (r) => {
-        const wrong = Date.parse(r.headers.get("date") ?? "") - Date.now();
-        if (Math.abs(wrong) > 3_000) off = wrong; // less is only the time the answer took
-      },
-      () => {},
-    );
-    const tick = () => setNow(Math.floor((Date.now() + off) / 1000));
-    tick();
-    const t = setInterval(tick, 1_000);
-    return () => clearInterval(t);
-  }, []);
-  return now;
-}
 
 export function Quarters({
   sale,
@@ -53,8 +31,8 @@ export function Quarters({
   /** The visitor is the seller. */
   mine: boolean;
   busy: boolean;
-  /** `ours`: our test buyer does it, because the seller asked. */
-  cashOut: (n: bigint, pays: bigint, ours: boolean) => void;
+  /** Who does it: the visitor, our test buyer because the seller asked, or the pool because anyone asked. */
+  cashOut: (n: bigint, pays: bigint, by: "visitor" | "ours" | "pool") => void;
 }) {
   const now = useClock();
   const cur = moneyOf(sale.cash);
@@ -69,9 +47,11 @@ export function Quarters({
 
   const isBuyer = me.address() !== "" && sale.claim === me.address();
   // Our server checks that our test buyer really has it: here we only guess from the bid.
-  const ours = mine && !isBuyer && bid === BIDS[1];
+  const pool = POOL !== "" && sale.claim === POOL;
+  const ours = mine && !isBuyer && !pool && bid === BIDS[1];
   // Both: the fund's last answer can be from before the window shut.
-  const can = n > 0n && open && changesIn > TOO_LATE;
+  const ok = inTime(rules, now);
+  const can = n > 0n && ok.can;
 
   return (
     <section className="quarters" data-window={now === 0 ? "" : open ? "open" : "shut"} data-room={n.toString()}>
@@ -84,15 +64,20 @@ export function Quarters({
             : open
               ? can
                 ? `The window is open for ${wait} more.`
-                : `The window shuts in ${wait}, too soon for a transaction. The next one opens in ${rules.every - rules.window + changesIn} seconds.`
+                : ok.wait <= rules.window / 2
+                  ? "The window has just opened. One moment."
+                  : `The window shuts in ${wait}, too soon for a transaction. The next one opens in ${rules.every - rules.window + changesIn} seconds.`
               : `The window is shut. It opens in ${wait}.`}
       </p>
-      {(isBuyer || ours) && (
-        <button className="main" disabled={busy || !can} onClick={() => cashOut(n, pays, !isBuyer)}>
+      {(isBuyer || ours || pool) && (
+        <button className="main" disabled={busy || !can} onClick={() => cashOut(n, pays, pool ? "pool" : isBuyer ? "visitor" : "ours")}>
           {!can
             ? "Waiting for the next quarter"
-            : `${isBuyer ? "Cash out" : "Let our test buyer cash out"} ${shares(n)} shares for ${cur.show(pays)} ${cur.code}`}
+            : `${pool ? "Collect for the pool:" : isBuyer ? "Cash out" : "Let our test buyer cash out"} ${shares(n)} shares for ${cur.show(pays)} ${cur.code}`}
         </button>
+      )}
+      {pool && (
+        <p className="small">The lenders&apos; pool bought this one. Anyone can press this, and the cash goes to the pool.</p>
       )}
       <table className="count">
         <thead>

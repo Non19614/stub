@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
 const URL = process.argv[2] ?? "https://stub-puce.vercel.app";
-const PAGES = ["", "sell", "buy", "market", "issuers", "stuck", "real-case", "break", "sale/84"];
+const PAGES = ["", "now", "lend", "sell", "buy", "market", "issuers", "stuck", "real-case", "break", "sale/84"];
 const axe = readFileSync("node_modules/axe-core/axe.min.js", "utf8");
 const LOOK = `axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] })
   .then((r) => r.violations.map((v) => v.id + ": " + v.nodes[0].target))`;
