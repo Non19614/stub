@@ -113,8 +113,8 @@ async function waitOut(page: Page): Promise<number> {
     const id = Number(page.url().split("/").at(-1));
     await bidOn(buyer, page.url(), "82");
     await stepOf(page, /^Accept 82\.00 TUSD$/, "You accepted 82.00 TUSD");
-    for (const n of [40, 40, 20]) {
-      await stepOf(buyer, new RegExp(`^Cash out ${n} shares for ${n}\\.00 TUSD$`), `Cashed out ${n} shares`, 120_000);
+    for (const [n, times] of [[40, 1], [40, 2], [20, 1]] as const) {
+      await stepOf(buyer, new RegExp(`^Cash out ${n} shares for ${n}\\.00 TUSD$`), `Cashed out ${n} shares`, 120_000, times);
     }
     await stepOf(buyer, /^Collect 91\.\d\d TUSD$/, "The money reached your wallet");
     await stepOf(page, /^Collect 8\.99 TUSD$/, "The money reached your wallet");
@@ -127,9 +127,11 @@ async function waitOut(page: Page): Promise<number> {
   }
 }
 /** Press a button on a sale's page and wait until the step is in its list of transactions. */
-async function stepOf(page: Page, name: RegExp, done: string, patience = 60_000): Promise<void> {
+async function stepOf(page: Page, name: RegExp, done: string, patience = 60_000, times = 1): Promise<void> {
   await page.getByRole("button", { name }).click({ timeout: patience });
-  const end = await page.waitForSelector(`[data-step="${done}"], [role=alert].error p`, { state: "attached", timeout: 180_000 });
+  // The same step can be done more than once: wait until it is there this many times.
+  const seen = `:nth-match([data-step="${done}"], ${times}), [role=alert].error p`;
+  const end = await page.waitForSelector(seen, { state: "attached", timeout: 180_000 });
   if (await end.evaluate((e) => e.tagName === "P")) throw new Error(`waiting for "${done}", the page said: ${await end.innerText()}`);
 }
 async function bidOn(page: Page, link: string, amount: string): Promise<void> {

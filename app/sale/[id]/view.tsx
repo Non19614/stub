@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import deployment from "../../../deployment.json";
 import {
   readBest,
@@ -16,7 +16,7 @@ import {
 import { M2 } from "../../../lib/m2";
 import { BID_RULES, UNIT } from "../../../lib/demo";
 import { moneyOf } from "../../../lib/money";
-import { isQuarterly, readRoom, readRules, type Rules } from "../../../lib/quarterly";
+import { isQuarterly, quarterOf, readRoom, readRules, roomLeft, type Rules, type Used } from "../../../lib/quarterly";
 import { u32, view } from "../../../lib/stellar";
 import { Progress, Transactions, useSteps, type Plan } from "../../steps";
 import * as me from "../../wallet";
@@ -83,11 +83,13 @@ export function SaleView({ id }: { id: number }) {
   const [seen, setSeen] = useState<Seen | null | "loading" | "failed">("loading");
   const [mine, setMine] = useState(false);
   const steps = useSteps();
+  const used = useRef<Used | null>(null);
 
   const refresh = useCallback(async () => {
     if (!valid) return setSeen(null);
     try {
       const now = await look(id);
+      if (now?.quarterly) now.quarterly.room = roomLeft(now.quarterly, used.current, Date.now() / 1000);
       setMine(now?.sale.seller === me.address());
       setSeen(now);
     } catch {
@@ -229,13 +231,17 @@ export function SaleView({ id }: { id: number }) {
               step("settle", "Cashing out this quarter's shares", `Cashed out ${shares(n)} shares`),
               async () => {
                 try {
-                  return ours ? (await me.ask("cashout", id, 100)).hash! : await me.cashOutClaim(id, n, pays);
+                  const hash = ours ? (await me.ask("cashout", id, 100)).hash! : await me.cashOutClaim(id, n, pays);
+                  // The testnet is several computers, and the next one to answer may be a few
+                  // seconds behind. So remember it here: these shares are gone this quarter.
+                  used.current = { quarter: quarterOf(quarterly.rules, Date.now() / 1000), room: quarterly.room - n };
+                  return hash;
                 } catch (e) {
                   if ((await readRoom(sale.fund, sale.holder)) >= n) throw e;
                   throw new Error("The window shut before this arrived. Nothing moved. Try again next quarter.");
                 }
               },
-              ours ? false : "wallet",
+              false, // whoever owns the claim has a wallet, and the window is short
             )
           }
         />
@@ -275,7 +281,7 @@ export function SaleView({ id }: { id: number }) {
         <section>
           <h2>Your money is waiting</h2>
           {button(`Collect ${cur.show(waiting)} ${cur.code}`, () =>
-            act(step("collect", "Collecting", "The money reached your wallet"), () => me.withdraw(sale.cash)),
+            act(step("collect", "Collecting", "The money reached your wallet"), () => me.withdraw(sale.cash), false),
           )}
         </section>
       )}
@@ -284,8 +290,10 @@ export function SaleView({ id }: { id: number }) {
           <h2>Your claim</h2>
           <p>The fund is open. Cash out when you like.</p>
           {button(`Cash out for ${cur.show(pays)} ${cur.code}`, () =>
-            act(step("settle", "Cashing out", "You cashed the shares out"), () =>
-              me.cashOutClaim(id, there, pays),
+            act(
+              step("settle", "Cashing out", "You cashed the shares out"),
+              () => me.cashOutClaim(id, there, pays),
+              false,
             ),
           )}
         </section>

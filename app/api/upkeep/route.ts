@@ -2,6 +2,7 @@
 // fund has shut, then tops up the demo's own accounts. It takes no input and acts
 // only when something is needed, so it is safe for anyone to call.
 
+import { keepMarket } from "../../../lib/house";
 import { restartInterest, topUp } from "../../../lib/upkeep";
 
 export const runtime = "nodejs";
@@ -12,7 +13,7 @@ let running: Promise<object> | null = null;
 
 async function run(): Promise<object> {
   const restarted = await restartInterest();
-  return { restarted, topUp: await topUp() };
+  return { restarted, topUp: await topUp(), market: await keepMarket() };
 }
 
 export async function GET(): Promise<Response> {

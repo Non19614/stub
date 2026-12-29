@@ -40,7 +40,7 @@ import { openSaleOf } from "./live";
 import { arcBalance, attested, burn } from "./arc";
 import { FORWARDER, readMessage } from "./cctp";
 import { ARC_BID, ARC_LOWEST, FROM_ARC, HAS_ARC, TUSD, USDC, USDC_ISSUER, type Money } from "./money";
-import { POOL_SIZE, buyerKey, issuerKey, poolKey, senderFor, sign } from "./keys";
+import { POOL_SIZE, buyerKey, houseKey, issuerKey, poolKey, senderFor, sign } from "./keys";
 import { isQuarterly, readRoom } from "./quarterly";
 import { NotPaidFor, newWallet, paidCall } from "./passkey-wallet";
 import { EXPIRES_SECS, STEPS, askText, markOf, type Ask, type Signed } from "./request";
@@ -572,15 +572,16 @@ export async function offerSale(
   return { hash: r.hash, id: String(r.value) };
 }
 
-/** The test seller accepts, but only while this visitor's bid is the best one. */
+/** The visitor's own test seller, or the one of the Market page, accepts: only while this visitor's bid is the best one. */
 export async function acceptSale(ask: Ask, ticket: unknown): Promise<string> {
-  const { sender: seller, address } = whoIs(ask.pub, ticket);
+  const { sender, address } = whoIs(ask.pub, ticket);
   const [s, best] = await Promise.all([
     readSale(deployment.stub, ask.sale),
     readBest(deployment.stub, ask.sale),
   ]);
   if (!s) throw new Refusal("There is no such sale.", 404);
-  if (s.seller !== seller.publicKey()) throw new Refusal("That sale is not from your test seller.", 403);
+  const seller = [sender, houseKey()].find((k) => k.publicKey() === s.seller);
+  if (!seller) throw new Refusal("That sale is not from your test seller.", 403);
   if (s.stage === "sold" && s.claim === address) return "";
   if (s.stage !== "open") throw new Refusal("This sale is no longer open.");
   if (best?.buyer !== address) throw new Refusal("Your bid is not the best one.", 409);

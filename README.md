@@ -32,13 +32,16 @@ I also counted who is locked in on Stellar today: see [what I measured](#what-i-
 
 The fund's own board told holders to refuse, because the price was well below what it thought the shares would be worth later. A stub partly answers that objection: the seller no longer gives up everything that comes later.
 
-| For 100 shares bought at 80 | Buys them outright | Buys through Stub |
-|---|---|---|
-| The fund pays 100 | gets 100 | gets 90 |
-| The fund pays 80 | gets 80 | gets 80 |
-| The fund pays 60 | gets 60 | gets 60 |
+So what price would make a buyer say yes? One at which they earn the same as by buying outright. Worked out on [a real fund's payouts](https://stub-puce.vercel.app/real-case), with half of the rest for the seller and 10% interest a year for the buyer:
 
-Before interest, which goes to the buyer first. So a buyer earns less through Stub when things go well, and should bid less for it. What they get in return is a seller who may say yes. Whether that trade is worth it to them is the open question, and no real buyer has tested it yet.
+| KBS Legacy, for one share | Bought outright | Bought through Stub |
+|---|---|---|
+| The buyer pays | $6.19 | **$4.96** |
+| The buyer gets back | $8.47 | $6.79 |
+| The buyer's return | 37% | **37%** |
+| The seller ends with | $6.19 | **$6.63** |
+
+The buyer earns the same and has $1.23 less at risk. The seller ends with about 7% more. **The catch:** the seller gets that $1.23 less on day one, and only comes out ahead if the fund pays well. It is one fund with a good ending, worked out afterwards, and no real buyer has tested it yet. `npm run test:unit` checks these numbers, and the page works them out for other splits.
 
 ## What Stub does
 
@@ -74,7 +77,7 @@ The buyer, the bid and the fund in the demo are ours. If the fund pays less than
 |---|---|---|
 | [Sell](https://stub-puce.vercel.app/sell) | Sell, accept, let the fund pay, collect your stub. Or start with your fingerprint | 80 TUSD when you accept. If the fund then pays 100%, about 10 more from your stub |
 | [Buy](https://stub-puce.vercel.app/buy) | Pay with test cash, with USDC that crosses from Arc, or with your own MetaMask | With test cash, your bid of 80 is repaid first. If the fund pays 100% at once, you end about 10 ahead. If it pays 70%, you lose 10 |
-| [Market](https://stub-puce.vercel.app/market) | Set your lowest price, your share and the buyer's interest, then send the link. To play both sides, open the link in a private window | Their bid appears on your page. Accept, and the cash is yours in the same transaction. Outbid buyers collect their money back. In the fund that lets out 40 shares a quarter, three payouts go to the buyer first, and your stub is paid from the last |
+| [Market](https://stub-puce.vercel.app/market) | Set your lowest price, your share and the buyer's interest, then send the link. To play both sides, open the link in a private window | Their bid appears on your page. Accept, and the cash is yours in the same transaction. Outbid buyers collect their money back. Alone? Bid on one of our two test sales, which are always open, and ask our test seller to accept. In the fund that lets out 40 shares a quarter, three payouts go to the buyer first, and your stub is paid from the last |
 | [Issuers](https://stub-puce.vercel.app/issuers) | Enter a token from Stellar mainnet, or a fund's contract from testnet | What the issuer would have to do, what they keep control of, and whether the two functions are there |
 | [Try to break it](https://stub-puce.vercel.app/break) | Send real attacks at your own sale and watch the contract refuse them | "Attack stopped. No money moved." on all four |
 | [Real case](https://stub-puce.vercel.app/real-case) | Move a bid and compare three endings of KBS Legacy, from its own filings | With a bid of $5.00 and half of the rest: $6.65 a share. Selling outright paid $6.19, waiting paid $8.47 |
@@ -135,7 +138,7 @@ flowchart LR
 | | |
 |---|---|
 | **Real** | The contracts, and every transaction linked on the site. Approval, freeze and clawback on the shares, as Stellar's own asset rules do them. Circle's testnet USDC and its bridge from Arc. The fingerprint wallet. The mainnet count. The figures of the real funds, from their SEC filings |
-| **Test, made by us** | The fund, its shares and the test cash (TUSD). The buyers on the Sell page, the seller on the Buy page and the buyer on Arc. On the Market page the seller and the bidders are visitors, and our test buyer bids only if the seller asks. The issuer, which approves everyone at once; a real one checks who you are |
+| **Test, made by us** | The fund, its shares and the test cash (TUSD). The buyers on the Sell page, the seller on the Buy page and the buyer on Arc. On the Market page the seller and the bidders are visitors, and our test buyer bids only if the seller asks. Two sales there are ours and say so. The issuer, which approves everyone at once; a real one checks who you are |
 | **Sped up** | The first fund pays when you press a button. The second runs by its own clock, but its quarter lasts 90 seconds. In life it can take years. Interest and dates over years are covered by the contract tests |
 | **Assumed** | On the Real case page, the bid and the split are yours to choose. No such sale happened |
 
@@ -158,7 +161,7 @@ Then open http://localhost:3000. The first start takes two to three minutes: it 
 Checks that need no key and use the live contracts (run `git checkout deployment.json` first if you ran the demo):
 
 ```
-npm run test:unit        # 78 tests of the app
+npm run test:unit        # 83 tests of the app
 npm run lint             # finds promises nobody waits for, and unsafe values
 npm run check:live       # the live contracts are this source
 npm run visit            # a robot sells and buys on the live site (needs Chrome)

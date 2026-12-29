@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import deployment from "../../deployment.json";
 import { liveSales, type LiveSale } from "../../lib/live";
 import { left } from "../../lib/market";
 import { moneyOf } from "../../lib/money";
+import { useHouse } from "../house";
 import * as me from "../wallet";
 
 const SHOWN = 12;
@@ -14,26 +15,30 @@ const SHOWN = 12;
 export function Board() {
   const [sales, setSales] = useState<LiveSale[] | "loading" | "failed">("loading");
   const [my, setMy] = useState("");
-  useEffect(() => {
-    const look = () =>
+  const look = useCallback(
+    () =>
       void liveSales(deployment.stub).then(
         (all) => {
           setMy(me.address());
           setSales(all.filter((s) => s.stage === "open"));
         },
         () => setSales((old) => (old === "loading" ? "failed" : old)),
-      );
+      ),
+    [],
+  );
+  const house = useHouse(look);
+  useEffect(() => {
     look();
     const t = setInterval(look, 15_000);
     return () => clearInterval(t);
-  }, []);
+  }, [look]);
   const list = Array.isArray(sales) ? sales : [];
   const now = Date.now() / 1000;
 
   return (
     <section data-market={Array.isArray(sales) ? list.length : sales}>
       <h2>Open for bids now</h2>
-      <p className="intro">Read from the contract. Sales by visitors, and by the test sellers of visitors who tried the Buy page.</p>
+      <p className="intro">Read from the contract. The ones marked “our test sale” are always open, so you can bid without waiting for anybody. The others are by visitors.</p>
       {sales === "loading" && <p className="small">Reading the contract.</p>}
       {sales === "failed" && <p className="small">The testnet did not answer. Trying again.</p>}
       {Array.isArray(sales) && list.length === 0 && <p className="small">None right now. Open the first one above.</p>}
@@ -54,6 +59,7 @@ export function Board() {
                 <tr key={s.id}>
                   <th scope="row">
                     <Link href={`/sale/${s.id}`}>{s.seller === my ? `Sale ${s.id}, yours` : `Bid on sale ${s.id}`}</Link>
+                    {s.seller === house && <span className="small">Our test sale</span>}
                   </th>
                   <td data-label="Best bid" className="num">
                     {s.bid ? `${cur.show(s.bid)} ${cur.code}` : `from ${cur.show(s.lowest)} ${cur.code}`}

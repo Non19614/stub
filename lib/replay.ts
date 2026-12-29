@@ -57,6 +57,18 @@ export function replay(bid: bigint, sellerBps: number, rateBps: number, start: s
   return { rows, cash: bid, stub, total: bid + stub, buyer: rows.reduce((a, r) => a + r.buyer, 0n) };
 }
 
+/**
+ * The highest bid, in whole cents, at which a buyer earns at least the same return as by
+ * buying outright for `offer` and keeping everything. A fair price for a share with a stub.
+ */
+export function sameReturnBid(offer: bigint, sellerBps: number, rateBps: number, start: string, paid: readonly Fact[]): bigint {
+  const all = sum(paid);
+  for (let bid = offer; bid > 0n; bid -= DOLLAR / 100n) {
+    if (replay(bid, sellerBps, rateBps, start, paid).buyer * offer >= all * bid) return bid;
+  }
+  return 0n;
+}
+
 /** The lowest bid, in whole cents, that is at least as good as selling outright. */
 export function lowestBid(offer: bigint, sellerBps: number, rateBps: number, start: string, paid: readonly Fact[]): bigint {
   for (let bid = DOLLAR / 100n; bid < offer; bid += DOLLAR / 100n) {

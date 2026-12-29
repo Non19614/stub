@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { FAILED, FINISHED, UNFINISHED } from "../../lib/cases";
 import { YEAR, quote } from "../../lib/quote";
-import { DOLLAR, dollars, lowestBid, replay, sum, units } from "../../lib/replay";
+import { DOLLAR, dollars, lowestBid, replay, sameReturnBid, sum, units } from "../../lib/replay";
 
 const { offer, paid } = FINISHED;
 const run = (bid: string, split = 5_000, rate = 1_000) => replay(units(bid), split, rate, offer.day, paid);
@@ -22,6 +22,17 @@ test("the same answer as a separate calculation, at two bids", () => {
   near(run("6.19").buyer, 7.4477);
   near(run("5").total, 6.6576);
   near(run("5").buyer, 6.8173);
+});
+test("at the same return for the buyer, the seller still ends with more", () => {
+  const bid = sameReturnBid(units("6.19"), 5_000, 1_000, offer.day, paid);
+  assert.equal(dollars(bid), "$4.96");
+  const r = run("4.96");
+  const percent = (got: bigint, put: bigint) => Math.floor((Number(got) / Number(put) - 1) * 100);
+  assert.equal(percent(r.buyer, bid), 37);
+  assert.equal(percent(sum(paid), units("6.19")), 36, "36.9: buying outright earns no more");
+  assert.equal(dollars(r.total), "$6.63");
+  // One cent more and the buyer would earn less than by buying outright.
+  assert.ok(Number(run("4.97").buyer) / 4.97e8 < Number(sum(paid)) / Number(units("6.19")));
 });
 test("one payment gives what the contract's own quote gives", () => {
   const one = [{ amount: "8", day: "2018-09-28", source: "" }];

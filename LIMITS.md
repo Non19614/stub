@@ -152,6 +152,9 @@ every milestone by attacking our own work.
   our test fund for test cash. Visitors who bid get 100 test TUSD, so no bid can be higher.
 - **The seller decides when the test fund pays**, with a button on the sale's page. In real
   life a seller cannot. It is there so that two people can see a whole sale in minutes.
+- **Two sales there are always ours**, and the page says which. Our server opens a new one when
+  somebody opens the page and one is missing. Our test seller accepts any best bid as soon as
+  the bidder asks, so its price says nothing about what a real seller would take.
 - **We cannot tell who is behind a wallet.** One person can sell and bid in two browsers,
   and push the price up. A seller sees only addresses.
 - **A seller is told about a new bid only while the page is open.** It reads the contract every

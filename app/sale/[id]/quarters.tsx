@@ -10,14 +10,22 @@ import { moneyOf } from "../../../lib/money";
 import { payments, windowAt, type Rules } from "../../../lib/quarterly";
 import * as me from "../../wallet";
 
-/** A transaction needs about this long, so do not start one just before the window shuts. */
-const TOO_LATE = 8;
+/** A transaction can need this long, so do not start one just before the window shuts. */
+const TOO_LATE = 20;
 
-/** Seconds since 1970, once a second. 0 until the page runs in a browser. */
+/** Seconds since 1970 by our server's clock, because a visitor's may be wrong. 0 until the page runs in a browser. */
 function useClock(): number {
   const [now, setNow] = useState(0);
   useEffect(() => {
-    const tick = () => setNow(Math.floor(Date.now() / 1000));
+    let off = 0;
+    void fetch("/icon.svg", { method: "HEAD", cache: "no-store" }).then(
+      (r) => {
+        const wrong = Date.parse(r.headers.get("date") ?? "") - Date.now();
+        if (Math.abs(wrong) > 3_000) off = wrong; // less is only the time the answer took
+      },
+      () => {},
+    );
+    const tick = () => setNow(Math.floor((Date.now() + off) / 1000));
     tick();
     const t = setInterval(tick, 1_000);
     return () => clearInterval(t);
@@ -62,7 +70,8 @@ export function Quarters({
   const isBuyer = me.address() !== "" && sale.claim === me.address();
   // Our server checks that our test buyer really has it: here we only guess from the bid.
   const ours = mine && !isBuyer && bid === BIDS[1];
-  const can = n > 0n && (!open || changesIn > TOO_LATE);
+  // Both: the fund's last answer can be from before the window shut.
+  const can = n > 0n && open && changesIn > TOO_LATE;
 
   return (
     <section className="quarters" data-window={now === 0 ? "" : open ? "open" : "shut"} data-room={n.toString()}>
@@ -73,12 +82,14 @@ export function Quarters({
           : usedUp
             ? `This quarter's ${limit} shares are done. The next quarter begins in ${rules.every - rules.window + changesIn} seconds.`
             : open
-              ? `The window is open for ${wait} more.`
+              ? can
+                ? `The window is open for ${wait} more.`
+                : `The window shuts in ${wait}, too soon for a transaction. The next one opens in ${rules.every - rules.window + changesIn} seconds.`
               : `The window is shut. It opens in ${wait}.`}
       </p>
       {(isBuyer || ours) && (
         <button className="main" disabled={busy || !can} onClick={() => cashOut(n, pays, !isBuyer)}>
-          {n === 0n
+          {!can
             ? "Waiting for the next quarter"
             : `${isBuyer ? "Cash out" : "Let our test buyer cash out"} ${shares(n)} shares for ${cur.show(pays)} ${cur.code}`}
         </button>

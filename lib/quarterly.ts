@@ -67,6 +67,16 @@ export function windowAt(r: Rules, now: number): { open: boolean; changesIn: num
   return into < r.window ? { open: true, changesIn: r.window - into } : { open: false, changesIn: r.every - into };
 }
 
+export const quarterOf = (r: Rules, now: number): number => Math.floor((now - r.start) / r.every);
+/** What this page has cashed out itself: what was left of that quarter's shares afterwards. */
+export interface Used {
+  quarter: number;
+  room: bigint;
+}
+/** What the fund says is left, or what this page knows if the answer is older than that. */
+export const roomLeft = (seen: { rules: Rules; room: bigint }, used: Used | null, now: number): bigint =>
+  used && used.quarter === quarterOf(seen.rules, now) && used.room < seen.room ? used.room : seen.room;
+
 export interface Payment {
   shares: bigint;
   buyer: bigint;

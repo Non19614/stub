@@ -12,6 +12,7 @@ import { isQuarterly } from "../../../lib/quarterly";
 import { USDC, moneyOf } from "../../../lib/money";
 import { splitOver } from "../../../lib/quote";
 import type { Plan } from "../../steps";
+import { useHouse } from "../../house";
 import * as me from "../../wallet";
 import { News } from "./news";
 import type { Needs } from "./view";
@@ -40,6 +41,8 @@ export function Deal({
   const seconds = sale.bidsClose - Date.now() / 1000;
   const taking = seconds > 0;
   const winning = bid > 0n && bidder === me.address();
+  const house = useHouse();
+  const ours = sale.seller === house;
   const props = { id, sale, bid, act, busy };
 
   return (
@@ -55,7 +58,7 @@ export function Deal({
         {mine && <News id={id} best={bid > 0n ? `${cur.show(bid)} ${cur.code}` : ""} />}
       </article>
       <article>
-        {mine ? <Seller {...props} /> : winning ? <Winning taking={taking} /> : taking ? <Bid {...props} /> : <Closed {...props} />}
+        {mine ? <Seller {...props} /> : winning ? <Winning {...props} taking={taking} ours={ours} /> : taking ? <Bid {...props} /> : <Closed {...props} />}
       </article>
     </section>
   );
@@ -145,7 +148,29 @@ function Seller({ id, sale, bid, act, busy }: Part) {
   );
 }
 
-function Winning({ taking }: { taking: boolean }) {
+function Winning({ id, act, busy, taking, ours }: Part & { taking: boolean; ours: boolean }) {
+  if (ours) {
+    return (
+      <>
+        <h2>Your bid is the best</h2>
+        <p>This is our test sale, so nobody has to be there. Ask, and our test seller accepts.</p>
+        <button
+          className="main"
+          disabled={busy}
+          onClick={() =>
+            act(
+              step("accept", "Our test seller accepts", "Our test seller is accepting", "Our test seller accepted your bid"),
+              async () => (await me.ask("accept", id)).hash!,
+              false,
+            )
+          }
+        >
+          Ask our test seller to accept
+        </button>
+        <p className="small">Then the fund pays you over three quarters of 90 seconds each.</p>
+      </>
+    );
+  }
   return (
     <>
       <h2>Your bid is the best</h2>

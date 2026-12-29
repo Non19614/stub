@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { FINISHED } from "../../lib/cases";
 import { RATE_BPS, SELLER_BPS } from "../../lib/demo";
-import { DOLLAR, dollars, lowestBid, replay, sum, units } from "../../lib/replay";
+import { DOLLAR, dollars, lowestBid, replay, sameReturnBid, sum, units } from "../../lib/replay";
 
 const { offer, paid } = FINISHED;
 const OUTRIGHT = units(offer.amount);
@@ -12,6 +12,8 @@ const SPLITS = [3_000, 5_000, 7_000];
 const CENT = DOLLAR / 100n;
 const day = (iso: string): string =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(iso));
+
+const percent = (got: bigint, put: bigint): string => `${Math.round((Number(got) / Number(put) - 1) * 100)}%`;
 
 /** How much more or less than another ending. */
 function against(total: bigint, other: bigint, what: string): string {
@@ -25,6 +27,8 @@ export function ReplayView() {
   const [split, setSplit] = useState(SELLER_BPS);
   const bid = BigInt(cents) * CENT;
   const r = replay(bid, split, RATE_BPS, offer.day, paid);
+  const fair = sameReturnBid(OUTRIGHT, split, RATE_BPS, offer.day, paid);
+  const atFair = replay(fair, split, RATE_BPS, offer.day, paid);
   const low = lowestBid(OUTRIGHT, split, RATE_BPS, offer.day, paid);
 
   return (
@@ -117,6 +121,44 @@ export function ReplayView() {
           The buyer is first repaid their bid, with {RATE_BPS / 100}% interest a year. We count interest from{" "}
           {day(offer.day)}, the date of the fund&apos;s letter about the offer, because we found no closing date. Amounts are
           rounded down.
+        </p>
+      </section>
+
+      <section data-fair={dollars(fair)}>
+        <h2>What would make a buyer say yes?</h2>
+        <p className="intro">A price at which they earn the same as by buying outright. With your split, that is {dollars(fair)}.</p>
+        <table className="count">
+          <thead>
+            <tr>
+              <th scope="col">For one share</th>
+              <th scope="col">Bought outright</th>
+              <th scope="col">Bought through Stub</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(
+              [
+                ["The buyer pays", dollars(OUTRIGHT), dollars(fair)],
+                ["The buyer gets back", dollars(WAITED), dollars(atFair.buyer)],
+                ["The buyer's return", percent(WAITED, OUTRIGHT), percent(atFair.buyer, fair)],
+                ["The seller ends with", dollars(OUTRIGHT), dollars(atFair.total)],
+              ] as const
+            ).map(([what, a, b]) => (
+              <tr key={what}>
+                <th scope="row">{what}</th>
+                <td data-label="Bought outright" className="num">
+                  {a}
+                </td>
+                <td data-label="Bought through Stub" className="num">
+                  <b>{b}</b>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="small after">
+          The buyer has {dollars(OUTRIGHT - fair)} less at risk. The catch: the seller gets that much less on day one, and only
+          comes out ahead if the fund pays well. This is one fund with a good ending, worked out afterwards.
         </p>
       </section>
 

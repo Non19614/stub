@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { UNIT } from "../../lib/demo";
-import { payments, windowAt, type Rules } from "../../lib/quarterly";
+import { payments, quarterOf, roomLeft, windowAt, type Rules } from "../../lib/quarterly";
 
 const rules: Rules = { start: 1_000, every: 90, window: 60, limit: 40n * UNIT, priceBps: 10_000n };
 const whole = (p: { shares: bigint; buyer: bigint; stub: bigint }[]) =>
@@ -36,6 +36,16 @@ test("nothing is lost or invented, whatever is owed", () => {
     assert.equal(all.reduce((n, p) => n + p.buyer + p.stub, 0n), 73n * UNIT);
     assert.equal(all.reduce((n, p) => n + p.shares, 0n), 100n * UNIT);
   }
+});
+
+test("an old answer never brings back shares that were just cashed out", () => {
+  const seen = { rules, room: 40n * UNIT };
+  const used = { quarter: quarterOf(rules, 1_100), room: 0n };
+  assert.equal(quarterOf(rules, 1_100), 1);
+  assert.equal(roomLeft(seen, used, 1_120), 0n, "same quarter: the answer is old");
+  assert.equal(roomLeft(seen, used, 1_180), 40n * UNIT, "next quarter: a new 40");
+  assert.equal(roomLeft({ rules, room: 0n }, { ...used, room: 10n }, 1_120), 0n, "the fund says less: believe it");
+  assert.equal(roomLeft(seen, null, 1_120), 40n * UNIT);
 });
 
 test("a finished sale has nothing to come", () => {
