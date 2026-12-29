@@ -65,6 +65,7 @@ import {
   sendCall,
   sendList,
   server,
+  signNeeded,
   simulateOp,
   type Call,
   type Op,
@@ -308,7 +309,7 @@ export async function prepare(
   });
   for (const op of ops) b = b.addOperation(op);
   const tx = b.setTimeout(60).build();
-  tx.sign(...new Set([payer, issuer, ...(seller ? [seller] : [])]));
+  signNeeded(tx, [payer, issuer, ...(seller ? [seller] : [])]);
   return { xdr: tx.toXDR(), ticket: known ? String(ticket) : ticketFor(pub, place) };
 }
 

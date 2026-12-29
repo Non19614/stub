@@ -228,6 +228,15 @@ export async function permitOnce(
   return authorizeEntry(entry, signer, (await recentLedger()) + ledgers, NETWORK);
 }
 
+/**
+ * Sign with those of `keys` that this transaction needs, and no others: the network
+ * refuses a signature that nothing asked for.
+ */
+export function signNeeded(tx: Transaction, keys: Keypair[]): void {
+  const needed = new Set([tx.source, ...tx.operations.map((o) => o.source ?? tx.source)]);
+  for (const k of keys) if (needed.delete(k.publicKey())) tx.sign(k);
+}
+
 /** Simulation is sometimes a little short, so allow 15% more, and more bytes. */
 async function prepareWithRoom(tx: Transaction): Promise<Transaction> {
   const sim = await patient(() => server.simulateTransaction(tx));

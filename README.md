@@ -200,7 +200,7 @@ Then open http://localhost:3000. The first start takes about four minutes: it ma
 Checks that need no key and use the live contracts (run `git checkout deployment.json` first if you ran the demo):
 
 ```
-npm run test:unit        # 85 tests of the app
+npm run test:unit        # 86 tests of the app
 npm run lint             # finds promises nobody waits for, and unsafe values
 npm run a11y             # every live page: accessibility, console errors, sideways scrolling (needs Chrome)
 npm run check:live       # the live contracts are this source
