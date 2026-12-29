@@ -23,7 +23,7 @@ async function main(): Promise<void> {
     await page.getByRole("button", { name }).click();
     await page.waitForSelector(`[data-phase="${next}"][data-busy="false"]`, { timeout: 90_000 });
   };
-  await page.goto(URL, { waitUntil: "networkidle" });
+  await page.goto(`${URL}/sell`, { waitUntil: "networkidle" });
   await press(/^Sell 100/, "offers");
   await press(/^Accept/, "stub");
   const [secret, sale] = await page.evaluate(() => [

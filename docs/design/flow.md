@@ -1,12 +1,19 @@
 # Flow
 
-The visitor is the **seller**. Our two **test buyers** bid. The visitor signs list, accept and withdraw with a test wallet made in their browser. The server signs only for the issuer, the test fund and the test buyers. "Testnet demo. Test money only." is on every screen at every size.
+The visitor is the **seller**. Our two **test buyers** bid. The visitor signs list, accept and withdraw with a test wallet made in their browser. The server signs only for the issuer, the test fund and the test buyers. "Testnet" and "Test money only" (on the homepage: "On Stellar testnet, with test money") stand above every title at every size.
 
-## 1. Start (`/`)
+## 0. Home (`/`)
 
-- Title, on two lines: **Stuck in a fund?** / **Get cash today.** Line: Keep a share of what it pays later.
+- Title: **Stuck in a fund?** / **Get cash today.** Line: Sell your locked shares now, and keep a share of what the fund pays later.
+- Sees, in order: the problem with its number and source, one real sale in four cards, the other sides of the deal, the attacks, and three doors: I hold locked shares, I can wait, I issue a fund token.
+- Main action: **Sell 100 test shares**, which opens `/sell`. It is one press away on every page, in the menu.
+- The four cards show sale 84 and say whose the buyers and the fund are.
+
+## 1. Sell (`/sell`)
+
+- Title: **Sell your shares.** / **Keep the stub.** Line: Cash today, and a share of what the fund pays later.
 - Sees: the ticket (80.00 TUSD cash now, +10.00 TUSD stub, lighter, only if the fund pays 100%), the line **"Two test buyers will bid. Both are ours, and so is the test fund."**, then Waited against Sold with Stub at 100, 85, 70 and 38%, with "If the fund pays more than 80%, waiting gets you more."
-- Lower half: the real problem with its number and source, then how it works in 3 steps.
+- Lower half: how it works in 3 steps, with the bidding rules.
 - Main action: **Sell 100 test shares**
 - Next: the wallet is made, gets test shares, and signs the listing. Four steps are ticked off one by one: "You got 100 test shares", "You locked your 100 shares", "Test buyer 1 bid 75.00", "Test buyer 2 bid 80.00".
 

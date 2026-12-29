@@ -1,37 +1,60 @@
-# Design system (direction A, Ticket)
+# Design system
 
-Every value is in [`tokens.css`](tokens.css). Components use the tokens and never a raw value.
+The look starts from **Saro** by Viyako Design, a free template on the Framer Marketplace: https://www.framer.com/marketplace/templates/saro/. Free templates may be used and changed inside your own project (https://www.framer.com/legal/community-terms, read on 29 December 2026). They may not be shared as a template by themselves.
 
-- **Colour.** One accent, blue, for the main action, links and focus. Pale blue means "stub" and nothing else. Red is only for danger and errors. Green is only for an attack that was stopped. Gains are not green: a plus sign and the word do that work.
-- **Fonts.** Archivo for words, slightly wide for titles. Spline Sans Mono for every number, and only numbers. Both are under the SIL Open Font License; they are downloaded when the site is built and served from it. The font files are not in this repository.
-- **Sizes.** Title 56 px (38 on a phone). Amounts are the biggest thing on the page: 72 (58 on a tablet, 60 on a phone), section 24, text 16, label 15. Nothing smaller than 15.
-- **Spacing.** Steps of 4: 4, 8, 12, 16, 24, 32, 48, 64. Content is 1120 px wide at most.
-- **Corners.** 14 for the ticket, 8 for buttons and inputs. Shadow only on the ticket.
-- **Motion.** One moment: the ticket tears when the sale is accepted (400 ms), because that is what happened. Other changes take 150 ms. With reduced motion, neither moves.
+I measured the live page at 1200, 810 and 390 px and wrote our own code. No code, photo, logo, icon or text of the template is in this repository.
 
-| Component | Rule |
+Every shared value is in [`tokens.css`](tokens.css). The homepage has its own file, `app/home.css`; the floating menu is in `app/bar.css`.
+
+| | Saro | Stub |
+|---|---|---|
+| Page | white, with a #f0f0f0 glow at the top | same |
+| Ink | #141414 | same |
+| Accent | #0066ff | same on the homepage, #0061f2 for small text and buttons |
+| Cards | #f7f7f7, corners 24 and 32 px, white sheets inside | same |
+| Titles | 88 / 56 / 28 px, weight 600, spacing −4% | same; 64 px on the inside pages |
+| Phone titles | 42 and 34 px | same |
+| Text | 20 px lead, 16 px text, 14 px notes | same |
+| Buttons | round, black, 47 px high | same, 48 px |
+| Menu | floating, round, 56 px | same |
+| Font | Switzer | Inter Tight, SIL Open Font License, served from here |
+| Hanging from strings | app icons | tickets with amounts of real testnet sales (84 and 143) |
+
+Changed on purpose: no photos, no customer logos, no reviews, and three colours besides black instead of seven. Pale blue means "stub, not paid yet". Solid blue means "yours". Lime is only for "accepted" and "paid to your stub". Red is only for errors and money being lost. Green is only for an attack that was stopped.
+
+## Movement
+
+Each one shows something the product does, and plays once.
+
+| Where | What it shows |
 |---|---|
-| Main button | One per screen. 52 px high, accent, white text. Says what happens: "Accept 80.00" |
-| Second button | 52 px, white, accent border and text |
-| Ticket | White part is cash now; pale blue part after the row of holes is the stub. On a phone the stub goes below |
-| Stub | Pale blue with a thin number while it is only possible. Solid blue with a bold number once paid. Grey when it pays nothing. Always said in words too |
-| Steps | While waiting, the steps take the place of the button: a ring to do, a turning ring now, a tick when done, a red dot if it failed |
-| Transactions | One line with the count. Opens to the full list with links |
-| Table | Thin lines, no boxes, numbers right-aligned. No sideways scroll at 390 px |
-| Input | 52 px, visible label above, `--field-line` border, error in red below |
-| Tag | Plain text, "Test buyer", "Test fund". Never colour alone |
-| Notice | Red background and text when money is being lost or something went wrong. Green when an attack was stopped |
-| Focus | 3 px accent outline with a 2 px gap |
+| Top of the homepage | Tickets drop onto their strings |
+| The problem | The part that was paid fills up |
+| One sale | Bids arrive, the cash counts up, the stub tears off |
+| Quarterly fund | One quarter after the other is paid |
+| Attacks | Each one is refused |
+| Sell | The ticket tears when the cash is yours. The stub lands when it is paid |
 
-**Numbers.** Two decimals on screen, rounded down so the page never promises more than the contract pays. The exact figure is in the transaction. The unit, TUSD, is written once per block.
+With "reduce motion" set, nothing moves and nothing is hidden. Without JavaScript the homepage is complete.
 
-## Contrast, measured (WCAG AA needs 4.5 for text, 3 for borders of inputs)
+## Waiting
+
+A step on a blockchain takes seconds. While one runs, the page says which step it is, of how many, and for how long, with a bar that keeps moving. The finished steps stay in view with a tick.
+
+## Contrast, measured (WCAG AA needs 4.5 for text)
 
 | Pair | Ratio |
 |---|---|
-| Ink on page / on stub | 14.47 / 13.03 |
-| Muted on page / white / stub | 5.65 / 6.36 / 5.09 |
-| White on accent / pressed accent | 6.63 / 9.19 |
-| Accent on page | 5.89 |
-| Red on white / red background | 6.57 / 5.75 |
-| Input border on white | 3.75 |
+| Ink on white | 18.42 |
+| Muted on white | 5.74 |
+| Muted on card | 5.36 |
+| Muted on the glow | 5.04 |
+| Homepage muted on card | 4.97 |
+| White on accent | 5.26 |
+| White on homepage blue | 4.83 |
+| Accent on card | 4.91 |
+| Possible stub on pale blue | 5.65 |
+| Muted on pale blue | 4.63 |
+| Ink on lime | 15.68 |
+| Red on red background | 5.75 |
+| Green on green background | 6.64 |

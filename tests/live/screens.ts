@@ -183,7 +183,7 @@ async function problems(browser: Browser, width: number): Promise<void> {
   const { page, shot } = await open(browser, width, "/sale/4000000");
   await page.getByText("There is no such sale.").waitFor({ timeout: 20_000 });
   await shot("13-no-such-sale");
-  await page.goto(URL, { waitUntil: "networkidle" });
+  await page.goto(`${URL}/sell`, { waitUntil: "networkidle" });
   // Our server cannot be reached: the page must say so and offer one way on.
   await page.route("**/api/demo", (r) => r.abort());
   await press(page, /^Sell 100/);

@@ -1,0 +1,36 @@
+/* The floating menu, and the round links it shares with the homepage. */
+.bar, .pill { --blue: var(--accent); }
+.pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 100px;
+  font-size: 16px; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; transition: background-color 150ms;
+}
+.pill.dark { background: var(--ink); color: #fff; }
+.pill.dark:hover { background: #333; }
+.pill.light { background: var(--grey); color: var(--ink); }
+.pill.light:hover { background: #e4e4e4; }
+
+/* --- menu --- */
+.bar {
+  position: fixed; z-index: 20; top: 16px; left: 50%; transform: translateX(-50%); width: max-content; display: flex; align-items: center; gap: 20px; padding: 6px;
+  background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(14px); border-radius: 28px;
+  box-shadow: rgba(20, 20, 20, 0.28) 0 16px 40px -20px, rgba(255, 255, 255, 0.8) 0 1px 0 inset;
+}
+.mark { display: inline-flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 600; letter-spacing: -0.04em; color: var(--ink); text-decoration: none; }
+.bar nav { order: 0; width: auto; display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; }
+.bar nav a, .bar summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 16px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; cursor: pointer; border-radius: 12px; }
+.bar nav a:hover, .bar summary:hover { background: var(--grey); text-decoration: none; }
+.bar summary { list-style: none; gap: 6px; }
+.bar summary::-webkit-details-marker { display: none; }
+.bar summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: translateY(-2px) rotate(45deg); }
+.bar details { position: relative; }
+.bar details > div { position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%); display: grid; min-width: 232px; padding: 8px; background: #fff; border-radius: 20px; box-shadow: rgba(20, 20, 20, 0.3) 0 20px 44px -18px, 0 0 0 1px rgba(20, 20, 20, 0.05); }
+.bar .small-pill { min-height: 44px; }
+.phone-only { display: none !important; }
+
+@media (max-width: 700px) {
+  .bar { width: calc(100% - 32px); justify-content: space-between; gap: 8px; }
+  .wide-only { display: none !important; }
+  .phone-only { display: inline-flex !important; }
+  .bar nav { margin-left: auto; }
+  .bar details > div { left: auto; right: -70px; transform: none; }
+}

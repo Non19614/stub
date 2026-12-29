@@ -107,7 +107,7 @@ export default function Page() {
         </p>
       </section>
       <section>
-        <Link href="/" className="go">
+        <Link href="/sell" className="go">
           Try a test sale
         </Link>
       </section>

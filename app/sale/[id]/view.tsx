@@ -58,7 +58,8 @@ async function look(id: number): Promise<Seen | null> {
   const [owed, best, cfg, claim, stub, waiting, rules, room] = await Promise.all([
     sale.stage === "sold" ? readOwed(deployment.stub, id) : null,
     readBest(deployment.stub, id),
-    slow ? null : (view(sale.fund, "cfg", u32(id)) as Promise<{ rate_bps: bigint } | null>),
+    // Only our own test fund says what it pays. The page works for any other fund too.
+    slow ? null : (view(sale.fund, "cfg", u32(id)) as Promise<{ rate_bps: bigint } | null>).catch(() => null),
     sold ? readOffer(deployment.stub, id, "claim") : "",
     sold ? readOffer(deployment.stub, id, "stub") : "",
     M2 && me.address() ? me.waiting(sale.cash) : 0n,
@@ -349,7 +350,7 @@ function Message({ title, text, busy }: { title: string; text: string; busy?: bo
     <div data-busy={busy ?? false}>
       <h1>{title}</h1>
       <p className="lead">{text}</p>
-      {!busy && <Link href="/">Start a sale</Link>}
+      {!busy && <Link href="/sell">Start a sale</Link>}
     </div>
   );
 }

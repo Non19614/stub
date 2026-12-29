@@ -79,7 +79,7 @@ export function Offer() {
           </fieldset>
         </div>
       </article>
-      <article>
+      <article className="result">
         <h2>If somebody bids your lowest</h2>
         <p className="figure">
           <span className="num">{money(cash)}</span> TUSD at once

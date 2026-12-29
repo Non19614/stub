@@ -63,7 +63,7 @@ The buyer, the bid and the fund in the demo are ours. If the fund pays less than
 
 | Question | Look here |
 |---|---|
-| **Working product** | [Sell on the live site](https://stub-puce.vercel.app), about a minute and no wallet. Then [sell to another person](https://stub-puce.vercel.app/market): set your own terms, send the link, and take their bid. Choose the fund that lets out 40 shares a quarter to see the real problem: you have cash at once, and the buyer waits for the fund's clock. `npm run demo` for your own copy. [What a robot found](https://github.com/Non19614/stub/tree/proof) using the site as a new visitor, failures included |
+| **Working product** | [Sell on the live site](https://stub-puce.vercel.app/sell), about a minute and no wallet. Then [sell to another person](https://stub-puce.vercel.app/market): set your own terms, send the link, and take their bid. Choose the fund that lets out 40 shares a quarter to see the real problem: you have cash at once, and the buyer waits for the fund's clock. `npm run demo` for your own copy. [What a robot found](https://github.com/Non19614/stub/tree/proof) using the site as a new visitor, failures included |
 | **Innovation** | [Sale 84](https://stub-puce.vercel.app/sale/84): the seller is paid on accept, and again when the fund pays. The rule that splits the money is [`do_settle`](contracts/sale/src/lib.rs). Keeping a right to a later payment is not a new idea: company takeovers do it with contingent value rights. What Stub adds is doing it for a locked fund token, in the same transaction as the cash, with a contract making the split instead of a promise |
 | **Market fit** | [The problem](#the-problem), [why a buyer would bid](#why-would-a-buyer-bid), [a real fund replayed from its filings](https://stub-puce.vercel.app/real-case), [who is stuck on Stellar today](https://stub-puce.vercel.app/stuck), and [a page for issuers](https://stub-puce.vercel.app/issuers): enter any Stellar asset or a fund's contract, and see whether Stub can use it. A fund needs [two functions](docs/for-issuers.md) |
 | **Code quality** | 134 contract tests, [128 bugs planted on purpose](scripts/breaks.ts), a check that the live contracts are this source, strict linting of both languages on every push, and [every weakness we know](LIMITS.md) |
@@ -72,7 +72,7 @@ The buyer, the bid and the fund in the demo are ours. If the fund pays less than
 
 | Page | What to press | What you should see |
 |---|---|---|
-| [Sell](https://stub-puce.vercel.app) | Sell, accept, let the fund pay, collect your stub. Or start with your fingerprint | 80 TUSD when you accept. If the fund then pays 100%, about 10 more from your stub |
+| [Sell](https://stub-puce.vercel.app/sell) | Sell, accept, let the fund pay, collect your stub. Or start with your fingerprint | 80 TUSD when you accept. If the fund then pays 100%, about 10 more from your stub |
 | [Buy](https://stub-puce.vercel.app/buy) | Pay with test cash, with USDC that crosses from Arc, or with your own MetaMask | With test cash, your bid of 80 is repaid first. If the fund pays 100% at once, you end about 10 ahead. If it pays 70%, you lose 10 |
 | [Market](https://stub-puce.vercel.app/market) | Set your lowest price, your share and the buyer's interest, then send the link. To play both sides, open the link in a private window | Their bid appears on your page. Accept, and the cash is yours in the same transaction. Outbid buyers collect their money back. In the fund that lets out 40 shares a quarter, three payouts go to the buyer first, and your stub is paid from the last |
 | [Issuers](https://stub-puce.vercel.app/issuers) | Enter a token from Stellar mainnet, or a fund's contract from testnet | What the issuer would have to do, what they keep control of, and whether the two functions are there |
@@ -184,6 +184,6 @@ npm run breaks           # breaks the contracts on purpose, needs cargo-nextest
 - Nobody knows yet what real buyers would bid. They may bid less because you keep a share.
 - A seller can bid on their own sale from a second wallet to push the price up.
 
-The full list is in [LIMITS.md](LIMITS.md). Who you have to trust is in [SECURITY.md](SECURITY.md). Outside code is in [PROVENANCE.md](PROVENANCE.md).
+The full list is in [LIMITS.md](LIMITS.md). Who you have to trust is in [SECURITY.md](SECURITY.md). Outside code is in [PROVENANCE.md](PROVENANCE.md). The design starts from [Saro](https://www.framer.com/marketplace/templates/saro/), a free template by Viyako Design, [measured and rebuilt in our own code](docs/design/system.md).
 
 MIT licence.

@@ -6,6 +6,12 @@ earlier work is our own throwaway proof, made before this repository and not
 included in it. The contracts in `contracts/` were written fresh, not copied from
 it.
 
+## Design
+
+The look starts from Saro by Viyako Design, a free template on the Framer Marketplace
+(https://www.framer.com/marketplace/templates/saro/). It was measured and rebuilt in our own
+code. None of its code, pictures, icons or words are here: see `docs/design/system.md`.
+
 ## Dependencies (all official or published libraries, added normally)
 
 | What | Version | Why | Source |
@@ -28,8 +34,7 @@ it.
 | `eslint`, `typescript-eslint`, `eslint-plugin-react-hooks` | 9.39.5, 8.79.0, 7.1.1 | Find mistakes in the TypeScript | https://eslint.org |
 | `cargo-mutants`, `cargo-nextest` | not in the app | Break the contracts on purpose (`LIMITS.md`, M6) | https://crates.io/crates/cargo-mutants, https://crates.io/crates/cargo-nextest |
 | `server-only` | 0.0.1 | Build error if server code is imported by the browser | https://www.npmjs.com/package/server-only |
-| Archivo | downloaded by `next/font` at build time | Font for words, SIL Open Font License 1.1 | https://fonts.google.com/specimen/Archivo |
-| Spline Sans Mono | downloaded by `next/font` at build time | Font for numbers, SIL Open Font License 1.1 | https://fonts.google.com/specimen/Spline+Sans+Mono |
+| Inter Tight | downloaded by `next/font` at build time | Font, SIL Open Font License 1.1 | https://fonts.google.com/specimen/Inter+Tight |
 
 TypeScript tooling is pinned to the stable 5.x line (not the brand-new 7.x /
 Node-26 types) for compatibility with the Next.js app that M1's page uses.

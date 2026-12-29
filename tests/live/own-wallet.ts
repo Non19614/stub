@@ -221,7 +221,7 @@ async function main(): Promise<void> {
   await fresh.route("**/api/demo", (r) =>
     r.fulfill({ status: 410, contentType: "application/json", body: JSON.stringify({ error: "used up" }) }),
   );
-  await fresh.goto(URL, { waitUntil: "networkidle" });
+  await fresh.goto(`${URL}/sell`, { waitUntil: "networkidle" });
   await fresh.locator("button.main").first().click();
   t = await says(fresh);
   check(`the Sell page keeps that wallet: ${t}`, t.includes("on its way") && (await key()) === was);

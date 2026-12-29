@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usePasskey } from "./use-passkey";
-import deployment from "../deployment.json";
-import { readBest, readSale } from "../lib/calls";
-import { BIDS, PAYOUTS, SELLER_BPS, SHARES, money } from "../lib/demo";
-import { M2 } from "../lib/m2";
-import { splitOver } from "../lib/quote";
-import { MAKE_WALLET, SAY } from "./flow";
-import { Progress, Transactions, useSteps } from "./steps";
-import { Ticket } from "./ticket";
-import * as me from "./wallet";
+import { usePasskey } from "../use-passkey";
+import deployment from "../../deployment.json";
+import { readBest, readSale } from "../../lib/calls";
+import { BIDS, PAYOUTS, SELLER_BPS, SHARES, money } from "../../lib/demo";
+import { M2 } from "../../lib/m2";
+import { splitOver } from "../../lib/quote";
+import { MAKE_WALLET, SAY } from "../flow";
+import { Progress, Transactions, useSteps } from "../steps";
+import { Ticket } from "../ticket";
+import * as me from "../wallet";
 
 type Phase = "start" | "offers" | "stub" | "paid" | "done";
 
@@ -177,12 +177,12 @@ export function Sell({ children }: { children: React.ReactNode }) {
     if (phase === "start") {
       const lines = (
         <>
-          Stuck in a fund?
+          Sell your shares.
           <br />
-          Get cash today.
+          Keep the stub.
         </>
       );
-      return [lines, "Keep a share of what it pays later."];
+      return [lines, "Cash today, and a share of what the fund pays later."];
     }
     if (phase === "offers") {
       const lead = "Your shares stay locked until the fund pays.";

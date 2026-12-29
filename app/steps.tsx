@@ -104,10 +104,38 @@ function Confirm() {
   );
 }
 
+/** How far along, and for how long. It counts, so a slow step never looks stuck. */
+function HowFar({ now, failed }: { now: Step[]; failed: boolean }) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (failed) return;
+    const t = setInterval(() => setSeconds((s) => s + 1), 1_000);
+    return () => clearInterval(t);
+  }, [failed]);
+  const done = now.filter((s) => s.state === "done").length;
+  const at = Math.min(done + 1, now.length);
+  // Half a step for the one that is running.
+  const far = done === now.length ? 100 : ((done + (failed ? 0 : 0.5)) / now.length) * 100;
+  return (
+    <div className="wait">
+      <p className="far">
+        <span>{failed ? "Stopped" : `Step ${at} of ${now.length}`}</span>
+        <span>
+          {seconds} second{seconds === 1 ? "" : "s"}
+        </span>
+      </p>
+      <div className="track" aria-hidden="true">
+        <i style={{ width: `${far}%` }} />
+      </div>
+    </div>
+  );
+}
+
 export function Progress({ steps }: { steps: Steps }) {
   return (
     <>
       <Confirm />
+      {steps.now.length > 0 && <HowFar now={steps.now} failed={steps.error !== ""} />}
       {steps.now.length > 0 && (
         <ol className="progress" aria-live="polite">
           {steps.now.map((s) => (

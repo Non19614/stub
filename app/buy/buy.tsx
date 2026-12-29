@@ -352,7 +352,7 @@ export function Buy({ children }: { children: React.ReactNode }) {
             </button>
           )}
         </article>
-        <article>
+        <article className="result">
           <h2>{phase === "paid" ? "You got back" : "You are paid first"}</h2>
           <p className="figure">
             <span className="num" data-owed={owed?.toString()}>

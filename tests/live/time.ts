@@ -38,7 +38,7 @@ async function main(): Promise<void> {
     const context = await browser.newContext();
     const page = await context.newPage();
     try {
-      await page.goto(URL, { waitUntil: "networkidle" });
+      await page.goto(`${URL}/sell`, { waitUntil: "networkidle" });
       const parts = [
         await press(page, /^Sell 100/, "offers"),
         await press(page, /^Accept/, "stub"),

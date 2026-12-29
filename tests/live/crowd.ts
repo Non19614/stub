@@ -13,7 +13,7 @@ async function main(): Promise<void> {
   const pages = await Promise.all(
     Array.from({ length: VISITORS }, async () => {
       const page = await (await browser.newContext()).newPage();
-      await page.goto(URL, { waitUntil: "networkidle" });
+      await page.goto(`${URL}/sell`, { waitUntil: "networkidle" });
       return page;
     }),
   );

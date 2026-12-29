@@ -37,7 +37,7 @@ async function settled(id: number, cash: string): Promise<void> {
 }
 
 async function sell(page: Page): Promise<number> {
-  await page.goto(URL, { waitUntil: "networkidle" });
+  await page.goto(`${URL}/sell`, { waitUntil: "networkidle" });
   await press(page, /^Sell 100/, "offers");
   await press(page, /^Accept/, "stub");
   await press(page, /^Fund pays/, "paid");

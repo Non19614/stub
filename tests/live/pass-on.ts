@@ -35,7 +35,7 @@ const LONG = { timeout: 60_000 };
 async function main(): Promise<void> {
   const browser = await chromium.launch({ channel: "chrome" });
   const [one, two] = [await visitor(browser, 1440), await visitor(browser, 390)];
-  await one.goto(URL, { waitUntil: "networkidle" });
+  await one.goto(`${URL}/sell`, { waitUntil: "networkidle" });
   await button(one, /^Sell 100/).click();
   await button(one, /^Accept 80/).click(LONG);
   await one.waitForSelector('[data-phase="stub"][data-busy="false"]', LONG);

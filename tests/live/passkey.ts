@@ -68,7 +68,7 @@ async function main(): Promise<void> {
     cdp.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified });
 
   // --- sell ---
-  await page.goto(URL, { waitUntil: "networkidle" });
+  await page.goto(`${URL}/sell`, { waitUntil: "networkidle" });
   const sell = page.getByRole("button", { name: "Sell with your fingerprint or face" });
   await finger(false);
   await sell.click();
@@ -141,7 +141,7 @@ async function main(): Promise<void> {
   check("the wallet never held any XLM", (await balance(XLM, wallet).catch(() => 0n)) === 0n);
 
   // --- the instant wallet is still there, and separate ---
-  await page.goto(URL, { waitUntil: "networkidle" });
+  await page.goto(`${URL}/sell`, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Sell 100 test shares" }).click();
   await at(page, "offers");
   const other = await page.evaluate(() => Number(localStorage.getItem("stub_sale")));

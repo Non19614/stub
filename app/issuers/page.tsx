@@ -19,16 +19,18 @@ export default function Page() {
         Sell nothing the fund owns.
       </h1>
       <p className="lead">A buyer pays them today, and waits for your fund instead of them.</p>
-      <section>
+      <div className="locked checks-two">
+      <article>
         <h2>Can Stub sell your token?</h2>
         <p>Reads the token from Stellar mainnet now. It works for any token issued as a Stellar asset.</p>
         <CheckToken examples={examples} />
-      </section>
-      <section>
+      </article>
+      <article>
         <h2>Does your fund have what Stub calls?</h2>
         <p>Two functions are enough. This reads your contract&apos;s own description of itself on testnet.</p>
         <CheckFund />
-      </section>
+      </article>
+      </div>
       <section>
         <h2>What it asks of you</h2>
         <ol className="how">

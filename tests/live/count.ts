@@ -37,7 +37,7 @@ async function main(): Promise<void> {
   const browser = await chromium.launch({ channel: "chrome" });
   const page = await (await browser.newContext()).newPage();
   const from = await latest();
-  await page.goto(URL, { waitUntil: "networkidle" });
+  await page.goto(`${URL}/sell`, { waitUntil: "networkidle" });
   for (const [name, next] of [
     [/^Sell 100/, "offers"],
     [/^Accept/, "stub"],

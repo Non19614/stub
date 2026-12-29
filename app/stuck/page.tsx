@@ -120,7 +120,7 @@ export default function Page() {
       <section className="problem">
         <h2>Stub is for this wait: cash now, and a share of what is paid later.</h2>
         <p>
-          <Link href="/" className="go">
+          <Link href="/sell" className="go">
             Try a test sale
           </Link>
         </p>
