@@ -13,6 +13,7 @@ import {
   readBest,
   readSale,
   readCredit,
+  returnSharesCall,
   saleCall,
   settleCall,
   takeCall,
@@ -21,9 +22,10 @@ import {
   type Terms,
 } from "../lib/calls";
 import { BID_SECS, CUTOFF_SECS, LOWEST, RATE_BPS, SELLER_BPS, SHARES } from "../lib/demo";
+import { ownTerms, type Chosen } from "../lib/market";
 import { EXPIRES_SECS, askText, markOf, type Ask, type Signed, type StepName } from "../lib/request";
 import { M2 } from "../lib/m2";
-import { Keypair, NETWORK, Transaction, balance, sendCall, sendList, submit, type Call } from "../lib/stellar";
+import { Keypair, NETWORK, Transaction, bidTooSoon, balance, sendCall, sendList, submit, type Call } from "../lib/stellar";
 
 export type Kind = "instant" | "passkey";
 const KIND = "stub_kind";
@@ -241,6 +243,19 @@ export async function getShares(toSell = false): Promise<string> {
 
 /** Make sure this wallet exists and holds test cash, and that its test seller has shares. */
 export const getCash = (): Promise<string> => setUp(kind(), "ready");
+/**
+ * The same, for a bid that comes straight after. The testnet is several computers, and the
+ * one that answers next may not know the new wallet yet: then the bid would be refused.
+ */
+export async function getCashToBid(least: bigint): Promise<void> {
+  await getCash();
+  for (let i = 0; i < 20; i++) {
+    const seen = await balance(deployment.cash, mine()).catch(() => 0n);
+    if (seen >= least) return;
+    await new Promise((done) => setTimeout(done, 750));
+  }
+  throw new Error("Your test cash has not arrived yet. Please try again.");
+}
 
 async function setUp(
   k: Kind,
@@ -276,8 +291,8 @@ async function setUp(
   throw new Error("The testnet was busy. Please try again.");
 }
 
-/** The terms of every demo sale, for this wallet. */
-export function terms(fund = deployment.fund): Terms {
+/** The terms of every demo sale, for this wallet, or the ones the seller chose. */
+export function terms(fund = deployment.fund, chosen?: Chosen): Terms {
   const now = Math.floor(Date.now() / 1000) + clock;
   return {
     seller: mine(),
@@ -290,11 +305,12 @@ export function terms(fund = deployment.fund): Terms {
     sellerBps: SELLER_BPS,
     bidsClose: now + BID_SECS,
     sellerCutoff: now + BID_SECS + CUTOFF_SECS,
+    ...(chosen && ownTerms(chosen, now)),
   };
 }
 
-export async function list(): Promise<{ id: number; hash: string }> {
-  const r = await act(listCall(deployment.stub, terms()));
+export async function list(chosen?: Chosen): Promise<{ id: number; hash: string }> {
+  const r = await act(listCall(deployment.stub, terms(deployment.fund, chosen)));
   approving[kind()] = null; // it was for this sale; the next one has another address
   return { id: Number(r.value), hash: r.hash };
 }
@@ -335,8 +351,17 @@ export const arrive = async (onArc: string): Promise<string> =>
 
 /** Bid test cash. Bidding the same again does nothing. */
 export async function bid(id: number, cash: bigint): Promise<string> {
-  if (await hasBid(id, cash)) return "";
-  return (await act(bidCall(deployment.stub, id, mine(), cash))).hash;
+  for (let i = 0; ; i++) {
+    if (await hasBid(id, cash)) return "";
+    try {
+      return (await act(bidCall(deployment.stub, id, mine(), cash))).hash;
+    } catch (e) {
+      // Refused before it was sent, by a testnet computer that is a few seconds behind.
+      if (!bidTooSoon(e)) throw e;
+      if (i === 3) throw new Error("The testnet does not know this new wallet yet. Please try again in a moment.");
+      await new Promise((done) => setTimeout(done, 2_500));
+    }
+  }
 }
 async function hasBid(id: number, cash: bigint): Promise<boolean> {
   const top = await readBest(deployment.stub, id);
@@ -350,9 +375,16 @@ export async function waitsForSeller(id: number, money: string): Promise<boolean
 
 /** Steps that take only the sale number. */
 export const signSale = async (
-  fn: "accept" | "mark_payable" | "mark_closed",
+  fn: "accept" | "cancel" | "mark_payable" | "mark_closed",
   id: number,
 ): Promise<string> => (await act(saleCall(deployment.stub, fn, id))).hash;
+
+/** End an open sale, and bring its shares back to the seller. Two calls, so either may be done already. */
+export async function callOff(id: number): Promise<string> {
+  const s = await readSale(deployment.stub, id);
+  const hash = s?.stage === "open" ? await signSale("cancel", id) : "";
+  return (await act(returnSharesCall(deployment.stub, id))).hash || hash;
+}
 
 export const waiting = (token = deployment.cash): Promise<bigint> =>
   readCredit(deployment.stub, token, mine());

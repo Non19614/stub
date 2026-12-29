@@ -897,4 +897,6 @@ mod test_m2;
 #[cfg(test)]
 mod test_money;
 #[cfg(test)]
+mod test_other_fund;
+#[cfg(test)]
 mod test_pass;

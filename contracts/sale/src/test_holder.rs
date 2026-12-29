@@ -4,7 +4,7 @@
 use crate::test::{sold, world, World};
 use crate::{Error, HolderClient, Sale};
 use soroban_sdk::{
-    testutils::{Address as _, IssuerFlags, Ledger as _, MockAuth, MockAuthInvoke},
+    testutils::{IssuerFlags, MockAuth, MockAuthInvoke},
     token::{Client as TokenClient, StellarAssetClient},
     Address, BytesN, IntoVal,
 };

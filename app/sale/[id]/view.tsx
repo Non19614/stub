@@ -19,7 +19,11 @@ import { moneyOf } from "../../../lib/money";
 import { u32, view } from "../../../lib/stellar";
 import { Progress, Transactions, useSteps, type Plan } from "../../steps";
 import * as me from "../../wallet";
+import { Deal } from "./deal";
 import { Pass } from "./pass";
+
+/** What a visitor needs before a step: any test wallet, or one with this much test cash. */
+export type Needs = "wallet" | { cash: bigint } | false;
 
 interface Seen {
   sale: Sale;
@@ -104,17 +108,17 @@ export function SaleView({ id }: { id: number }) {
   }
   if (!seen) return <Message title="There is no such sale." text="Check the number in the link." />;
 
-  const { sale, buyer, rate, offers, waiting } = seen;
+  const { sale, buyer, bid, rate, offers, waiting } = seen;
   const my = me.address();
   const cur = moneyOf(sale.cash);
   // Shares that are really there: the issuer may have taken some.
   const there = owed?.shares ?? sale.left;
   const gone = sale.left - there;
-  const act = (p: Plan, go: () => Promise<string>, needsWallet = true) =>
+  const act = (p: Plan, go: () => Promise<string>, needs: Needs = "wallet") =>
     void steps.press(async () => {
-      if (needsWallet) {
+      if (needs) {
         steps.setBusy("Getting your test wallet ready");
-        await me.getShares();
+        await (needs === "wallet" ? me.getShares() : me.getCashToBid(needs.cash));
       }
       steps.plan([p]);
       await steps.run(p, go);
@@ -137,7 +141,11 @@ export function SaleView({ id }: { id: number }) {
     <div data-losing={losing} data-running={running} data-busy={steps.busy !== ""}>
       <h1>Sale {id}</h1>
       <p className="lead">{stage}. Read live from the contract.</p>
-      {sale.stage === "open" && M2 && (
+      {M2 && sale.stage === "open" && (
+        <Deal id={id} sale={sale} bid={bid} bidder={buyer} mine={mine} act={act} busy={steps.busy !== ""} />
+      )}
+      <Progress steps={steps} />
+      {sale.stage === "open" && M2 && !mine && (
         <section>
           <h2>Before you bid</h2>
           <p>{BID_RULES.lost}</p>
@@ -195,11 +203,10 @@ export function SaleView({ id }: { id: number }) {
           )}
         </div>
       )}
-      <Progress steps={steps} />
 
       <dl className="facts-list">
         {sale.acceptedAt > 0 && (
-          <Fact name={`The seller got, on ${when(sale.acceptedAt)}`} value={`${cur.show(seen.bid)} ${cur.code}`} strong />
+          <Fact name={`The seller got, on ${when(sale.acceptedAt)}`} value={`${cur.show(bid)} ${cur.code}`} strong />
         )}
         {sale.toSeller > 0n && (
           <Fact name="And later, from the stub" value={`+${cur.show(sale.toSeller)} ${cur.code}`} strong />
@@ -223,7 +230,8 @@ export function SaleView({ id }: { id: number }) {
         {sale.toSeller === 0n && <Fact name="Seller's stub so far" value={`${cur.show(0n)} ${cur.code}`} />}
         <Fact name="Seller may cash out from" value={when(sale.sellerCutoff)} />
         <Fact name="Seller" value={mine ? "You" : short(sale.seller)} />
-        <Fact name="Test buyer" value={buyer ? name(buyer) : "none yet"} />
+        <Fact name={sale.stage === "open" ? "Best bidder" : "Buyer"} value={buyer ? name(buyer) : "none yet"} />
+        <Fact name="Seller's stub" value={`${sale.sellerBps / 100}% of anything above what the buyer is owed`} />
         {M2 && <Fact name="Owner of the stub" value={name(sale.stub)} />}
       </dl>
 

@@ -146,6 +146,21 @@ every milestone by attacking our own work.
 - **"Live in the contract" looks at the newest 100 sales** and shows up to 6. It cannot
   tell which are ours. All of them are test sales.
 
+## The page "Market"
+
+- **The people can be real, the money and the fund are not.** A visitor sells 100 shares of
+  our test fund for test cash. Visitors who bid get 100 test TUSD, so no bid can be higher.
+- **The seller decides when the test fund pays**, with a button on the sale's page. In real
+  life a seller cannot. It is there so that two people can see a whole sale in minutes.
+- **We cannot tell who is behind a wallet.** One person can sell and bid in two browsers,
+  and push the price up. A seller sees only addresses.
+- **Nobody is told about a new bid.** The pages read the contract every 8 seconds while they
+  are open. There is no email or message.
+- **The seller's wallet is in one browser.** If it is lost, nobody can accept. Bidders are not
+  stuck: anyone can end the sale a day after bidding closes, and the best bidder then collects.
+- **Any visitor can bid on a sale that is meant for somebody else**, including one from a
+  test seller on the Buy page. That page then lists another.
+
 ## M7: the robot visitor
 
 - **It is ours, not a customer.** `scripts/visit.ts` sells, buys, and buys with USDC from Arc on

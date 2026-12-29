@@ -178,6 +178,8 @@ export interface SaleView {
   shares: string;
   cash: string;
   count: bigint;
+  /** Lowest first bid. */
+  lowest: bigint;
   left: bigint;
   rateBps: number;
   sellerBps: number;
@@ -207,6 +209,7 @@ export async function readSale(stub: string, id: number): Promise<SaleView | nul
     shares: String(t.shares),
     cash: String(t.cash),
     count: BigInt(t.count as bigint),
+    lowest: BigInt(t.lowest as bigint),
     left: BigInt(s.left as bigint),
     rateBps: Number(t.rate_bps),
     sellerBps: Number(t.seller_bps),

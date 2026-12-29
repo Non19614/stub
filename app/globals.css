@@ -301,3 +301,12 @@ pre { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); borde
 @media (max-width: 700px) {
   .ways label { padding: var(--s2); }
 }
+
+/* --- market, and a sale between two visitors --- */
+.slide { display: block; }
+.slide > span { display: flex; justify-content: space-between; gap: var(--s3); }
+.deal { margin-top: var(--s6); }
+.field.bid { margin: 0; }
+.field.bid input { font: 600 var(--size-section) var(--font-number); border-color: var(--field-line); border-radius: var(--corner-control); }
+.field.bid input[aria-invalid="true"] { border-color: var(--danger); }
+.share .small { margin-top: var(--s3); }

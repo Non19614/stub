@@ -10,6 +10,7 @@ import { UNIT } from "../../../lib/demo";
 import { moneyOf } from "../../../lib/money";
 import type { Plan } from "../../steps";
 import * as me from "../../wallet";
+import type { Needs } from "./view";
 
 const CENT = UNIT / 100n;
 const WHAT = {
@@ -32,7 +33,7 @@ export function Pass({
   sale: SaleView;
   owed: OwedView;
   offers: Record<Part, string>;
-  act: (p: Plan, go: () => Promise<string>, needsWallet?: boolean) => void;
+  act: (p: Plan, go: () => Promise<string>, needs?: Needs) => void;
   busy: boolean;
 }) {
   const [to, setTo] = useState("");

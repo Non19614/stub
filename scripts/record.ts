@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export interface Visit {
-  way: "sell" | "buy" | "buy with USDC from Arc";
+  way: "sell" | "buy" | "buy with USDC from Arc" | "sell to another visitor";
   ok: boolean;
   seconds: number;
   sale: number;
@@ -31,8 +31,10 @@ export interface Run {
   robot?: string;
 }
 
-const WAYS: Visit["way"][] = ["sell", "buy", "buy with USDC from Arc"];
-const good = (r: Run): boolean => !r.robot && r.visits.length === WAYS.length && [...r.visits, ...r.checks].every((x) => x.ok);
+const WAYS: Visit["way"][] = ["sell", "buy", "buy with USDC from Arc", "sell to another visitor"];
+/** The robot learned the last way on 29 December 2026, so earlier runs have three. */
+const FEWEST = 3;
+const good = (r: Run): boolean => !r.robot && r.visits.length >= FEWEST && [...r.visits, ...r.checks].every((x) => x.ok);
 /** Text from a page or a network, made harmless in a Markdown table. */
 const safe = (s: string): string => s.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}[\]<>()#|!~$@]/g, "\\$&").slice(0, 300);
 const link = (text: string, url: string): string => (/^https:\/\/[\w./-]+$/.test(url) ? `[${text}](${url})` : text);
@@ -74,7 +76,8 @@ export function page(runs: Run[]): string {
   return `# What a robot found on the live site
 
 A robot opens the live Stub demo in a new browser, sells, buys, and buys with USDC from
-Arc. It checks the result with the contract, not the page. A failed visit is not tried
+Arc. Then three browsers trade with each other: one sells on its own terms and two bid.
+It checks the result with the contract, not the page. A failed visit is not tried
 again and not removed. Everything is on test networks, and the robot is ours: these are
 not customers.
 
@@ -90,8 +93,8 @@ ${failed.length ? failed.map((r) => `### ${when(r.at)} UTC\n\n${details(r)}\n\n$
 
 ## The last 60 visits
 
-| UTC | Sell | Buy | Buy from Arc | Checks | Log |
-|---|---|---|---|---|---|
+| UTC | Sell | Buy | Buy from Arc | Sell to another visitor | Checks | Log |
+|---|---|---|---|---|---|---|
 ${newest
   .slice(0, 60)
   .map((r) => `| ${when(r.at)} | ${WAYS.map((w) => cell(r, w)).join(" | ")} | ${r.robot ? "**robot stopped**" : r.checks.every((c) => c.ok) ? "ok" : "**FAILED**"} | ${r.job ? link("log", r.job) : ""} |`)

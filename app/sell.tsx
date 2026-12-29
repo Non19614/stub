@@ -310,6 +310,7 @@ export function Sell({ children }: { children: React.ReactNode }) {
       )}
       {over && (
         <p className="links more">
+          <Link href="/market">Sell to a real person</Link>
           <Link href="/buy">Now try the buyer&apos;s side</Link>
           <Link href="/real-case">See it on a real fund</Link>
         </p>

@@ -397,6 +397,13 @@ export function codesIn(s: string): number[] {
   return [...new Set(found.map((m) => Number(m[1])))];
 }
 
+/**
+ * A bid was refused with 13. In `bid` that is never the Stub contract's own number: it is
+ * the cash token saying "this wallet has no trustline", which for a wallet made seconds
+ * ago means that the testnet computer that answered is a little behind.
+ */
+export const bidTooSoon = (e: unknown): boolean => e instanceof Error && codesIn(e.message).includes(13);
+
 /** Read-only call by simulation: fine for reads, never for signatures. */
 export async function view(contract: string, fn: string, ...args: xdr.ScVal[]): Promise<unknown> {
   const sim = await simulate(NOBODY, { contract, fn, args });

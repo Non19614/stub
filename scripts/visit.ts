@@ -1,5 +1,5 @@
-// A robot that uses the live site as a new visitor: sells, buys, and buys with USDC
-// from Arc, by pressing the buttons in a real browser. Then it asks the contract, not
+// A robot that uses the live site as a new visitor: sells, buys, buys with USDC from
+// Arc, and trades between three browsers, by pressing the buttons in a real browser. Then it asks the contract, not
 // the page, whether it happened. A failed visit is written down and never tried again.
 //
 // Run: npm run visit -- [url] [file for the result]
@@ -10,9 +10,11 @@ import { chromium, type Browser, type Page } from "playwright-core";
 import deployment from "../deployment.json";
 import { readSale } from "../lib/calls";
 import { FROM_ARC, USDC } from "../lib/money";
+import { UNIT } from "../lib/demo";
 import { balance } from "../lib/stellar";
 import type { Check, Run, Visit } from "./record";
 
+const CENT = UNIT / 100n;
 const URL = process.argv[2] ?? "https://stub-puce.vercel.app";
 const FILE = process.argv[3] ?? "";
 const short = (e: unknown): string => (e instanceof Error ? e.message : String(e)).split("\n")[0]!.slice(0, 300);
@@ -57,9 +59,61 @@ async function buy(page: Page, usdc: boolean): Promise<number> {
   return id;
 }
 
+/**
+ * Three strangers and one sale, each in a browser of their own: one sets the terms, two
+ * bid against each other from the link, and nobody here is our test buyer or seller.
+ */
+async function trade(page: Page): Promise<number> {
+  const browser = page.context().browser()!;
+  const others = [await browser.newContext(), await browser.newContext()];
+  try {
+    const [first, second] = [await others[0]!.newPage(), await others[1]!.newPage()];
+    await page.goto(`${URL}/market`, { waitUntil: "networkidle" });
+    await page.getByLabel(/^Lowest bid/).fill("60");
+    await page.getByLabel(/^Your share of the rest/).fill("70");
+    await page.getByRole("button", { name: "Open my sale" }).click();
+    await page.waitForURL(/\/sale\/\d+$/, { timeout: 180_000 });
+    const link = page.url();
+    const id = Number(link.split("/").at(-1));
+
+    await bidOn(first, link, "61.5");
+    await bidOn(second, link, "82.25");
+    // The page of the one who was outbid gives the money back.
+    await stepOf(first, /^Collect 61\.50 TUSD$/, "The money reached your wallet");
+    await stepOf(page, /^Accept 82\.25 TUSD$/, "You accepted 82.25 TUSD");
+    await stepOf(page, /^Open the test fund$/, "Test fund opened at 100%");
+    await stepOf(second, /^Cash out for 100\.00 TUSD$/, "You cashed the shares out");
+    await stepOf(second, /^Collect 87\.5\d TUSD$/, "The money reached your wallet");
+    await stepOf(page, /^Collect 12\.\d\d TUSD$/, "The money reached your wallet");
+
+    await settled(id, deployment.cash);
+    const s = (await readSale(deployment.stub, id))!;
+    if (new Set([s.seller, s.claim]).size !== 2 || s.sellerBps !== 7_000) throw new Error(`sale ${id} is not the one that was agreed`);
+    const buyer = await balance(deployment.cash, s.claim);
+    // 100 test TUSD, less the bid, plus the payout.
+    if (buyer !== 100n * UNIT - 8_225n * CENT + s.paidIn - s.toSeller) throw new Error(`the buyer of sale ${id} ended with ${buyer}`);
+    return id;
+  } finally {
+    for (const c of others) await c.close();
+  }
+}
+/** Press a button on a sale's page and wait until the step is in its list of transactions. */
+async function stepOf(page: Page, name: RegExp, done: string): Promise<void> {
+  await page.getByRole("button", { name }).click({ timeout: 60_000 });
+  const end = await page.waitForSelector(`[data-step="${done}"], [role=alert].error p`, { state: "attached", timeout: 180_000 });
+  if (await end.evaluate((e) => e.tagName === "P")) throw new Error(`waiting for "${done}", the page said: ${await end.innerText()}`);
+}
+async function bidOn(page: Page, link: string, amount: string): Promise<void> {
+  await page.goto(link, { waitUntil: "networkidle" });
+  await page.getByLabel(/^Your bid/).fill(amount);
+  const shown = Number(amount).toFixed(2);
+  await stepOf(page, new RegExp(`^Bid ${shown.replace(".", "\\.")} TUSD$`), `You bid ${shown} TUSD`);
+}
+
 async function visit(browser: Browser, way: Visit["way"], go: (page: Page) => Promise<number>): Promise<Visit> {
   const context = await browser.newContext();
   const page = await context.newPage();
+  const from = performance.now();
   const v: Visit = { way, ok: false, seconds: 0, sale: 0, error: "", steps: [] };
   try {
     v.sale = await go(page);
@@ -69,7 +123,8 @@ async function visit(browser: Browser, way: Visit["way"], go: (page: Page) => Pr
   }
   // Also after a failure: the transactions that were made before it are real.
   try {
-    v.seconds = Number(await page.locator("[data-seconds]").getAttribute("data-seconds", { timeout: 2000 })) || 0;
+    const said = await page.locator("[data-seconds]").getAttribute("data-seconds", { timeout: 2000 }).catch(() => null);
+    v.seconds = Number(said) || (performance.now() - from) / 1000; // a sale's own page does not time itself
     for (const s of await page.locator("[data-step]").all()) {
       const link = await s.locator("a").first().getAttribute("href", { timeout: 300 }).catch(() => "");
       v.steps.push({ what: (await s.getAttribute("data-step")) ?? "", ms: Number(await s.getAttribute("data-ms")), link: link ?? "" });
@@ -96,13 +151,14 @@ async function main(): Promise<void> {
   run.visits.push(await visit(browser, "sell", sell));
   run.visits.push(await visit(browser, "buy", (p) => buy(p, false)));
   run.visits.push(await visit(browser, "buy with USDC from Arc", (p) => buy(p, true)));
+  run.visits.push(await visit(browser, "sell to another visitor", trade));
   await browser.close();
   run.checks.push(command("the live contracts match the source", "check:live"));
   // Last, so that the sales just made are kept too.
   run.checks.push(command("no record is about to be archived", "keep"));
   if (FILE) writeFileSync(FILE, `${JSON.stringify(run, null, 1)}\n`);
   const bad = [...run.visits, ...run.checks].filter((x) => !x.ok).length;
-  console.log(bad ? `FAILED: ${bad}` : "PASS: a new visitor can sell, buy, and buy from Arc");
+  console.log(bad ? `FAILED: ${bad}` : "PASS: a new visitor can sell, buy, buy from Arc, and trade with another visitor");
   process.exit(bad ? 1 : 0);
 }
 

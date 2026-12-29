@@ -21,8 +21,8 @@ const PAID = new Set([
   "offer",
   "take",
 ]);
-/** These need nobody's permission. "withdraw" only ever pays the person it is owed to. */
-const OPEN = new Set(["mark_payable", "mark_closed", "withdraw"]);
+/** These need nobody's permission. The last two only ever pay the person it belongs to. */
+const OPEN = new Set(["mark_payable", "mark_closed", "withdraw", "return_shares"]);
 
 export class NotPaidFor extends Error {}
 const no = (why: string): never => {
