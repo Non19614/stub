@@ -36,6 +36,8 @@ The hackathon asks for "a clean way to exit" a tokenized fund. Two tokens on Ste
 
 **Who would use it first?** Holders of funds like VALTS, a private credit fund that [launched in October 2026](https://www.victoryparkcapital.com/article/victory-park-capital-and-tradable-launch-valts-tokenizing-access-to-asset-backed-credit/) with Stellar as its first network. The fund it invests in [offered to buy back up to 5% of its shares](https://www.sec.gov/Archives/edgar/data/2066579/000121390026125327/ea0313754-01_n23c3a.htm) in the last quarter of 2026. If more people ask, each may get only a part. They don't work with me.
 
+VALTS plans to let people out every quarter, so many holders may be happy to wait. Stub is for the ones who can't, or whose request is only partly filled. They could ask for more than 70% on the [Market](https://stub-puce.vercel.app/market). VALTS would have to approve Stub's contracts first, because its tokens can only move to approved holders. I haven't found the token on Stellar yet.
+
 **Isn't that an exit pool?** Exit pools work when the fund pays on time. Stub is for when it won't, and you keep a share of what comes later.
 
 ## How it works

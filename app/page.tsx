@@ -171,6 +171,9 @@ export default function Home() {
             <p>
               Not all at once. The fund that VALTS invests in <a href={VALTS_OFFER}>offered to buy back up to 5% of its shares</a> in the last quarter of 2026. If more people ask, each may get only a part.
             </p>
+            <p>
+              VALTS plans to let people out every quarter, and many may be happy to wait. Stub is for those who can&apos;t, or who get only a part. They could ask for more than 70% <Link href="/market">on the Market</Link>.
+            </p>
           </li>
           <li>
             <h3>Why would anyone lend?</h3>
@@ -185,7 +188,7 @@ export default function Home() {
         </ul>
         <p className="proof">
           <a href={VALTS}>The launch of VALTS</a>
-          <span>They don&apos;t work with us, and we haven&apos;t found the token on Stellar yet.</span>
+          <span>They don&apos;t work with us, and would have to approve Stub&apos;s contracts first. We haven&apos;t found the token on Stellar yet.</span>
         </p>
       </Seen>
 
