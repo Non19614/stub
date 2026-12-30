@@ -2,20 +2,23 @@
 
 A robot opens the live Stub demo in a new browser, sells, buys, and buys with USDC from
 Arc. Then three browsers trade with each other: one sells on its own terms and two bid.
-Last, it sells in a fund that lets out 40 shares a quarter, and waits for its clock.
+Then it sells in a fund that lets out 40 shares a quarter, and waits for its clock. Last,
+it sells to the lenders' pool in one press, and puts money in that pool and takes it out.
 It checks the result with the contract, not the page. A failed visit is not tried
 again and not removed. Everything is on test networks, and the robot is ours: these are
 not customers.
 
-**13 visits, 13 without any fault, 0 with one.** First 2026-12-25 14:23, last 2026-12-29 17:56 UTC.
+**14 visits, 14 without any fault, 0 with one.** First 2026-12-25 14:23, last 2026-12-29 23:57 UTC.
 
 | What it does | Tried | Worked | Failed | Usual time |
 |---|---|---|---|---|
-| sell | 13 | 13 | 0 | 41s, slowest 44s |
-| buy | 13 | 13 | 0 | 38s, slowest 39s |
-| buy with USDC from Arc | 13 | 13 | 0 | 48s, slowest 49s |
-| sell to another visitor | 1 | 1 | 0 | 83s, slowest 83s |
-| sell in a quarterly fund | 1 | 1 | 0 | 244s, slowest 244s |
+| sell | 14 | 14 | 0 | 40s, slowest 44s |
+| buy | 14 | 14 | 0 | 38s, slowest 39s |
+| buy with USDC from Arc | 14 | 14 | 0 | 48s, slowest 49s |
+| sell to another visitor | 2 | 2 | 0 | 75s, slowest 83s |
+| sell in a quarterly fund | 2 | 2 | 0 | 250s, slowest 255s |
+| sell to the pool in one press | 1 | 1 | 0 | 79s, slowest 79s |
+| lend to the pool | 1 | 1 | 0 | 20s, slowest 20s |
 
 ## Every fault
 
@@ -23,59 +26,71 @@ None so far.
 
 ## The last 60 visits
 
-| UTC | Sell | Buy | Buy from Arc | Sell to another visitor | Sell in a quarterly fund | Checks | Log |
-|---|---|---|---|---|---|---|---|
-| 2026-12-29 17:56 | [sale 154](https://stub-puce.vercel.app/sale/154), 42s | [sale 157](https://stub-puce.vercel.app/sale/157), 39s | [sale 158](https://stub-puce.vercel.app/sale/158), 48s | [sale 160](https://stub-puce.vercel.app/sale/160), 83s | [sale 161](https://stub-puce.vercel.app/sale/161), 244s | ok | [log](https://github.com/Non19614/stub/actions/runs/52579920503) |
-| 2026-12-29 10:48 | [sale 134](https://stub-puce.vercel.app/sale/134), 43s | [sale 135](https://stub-puce.vercel.app/sale/135), 38s | [sale 136](https://stub-puce.vercel.app/sale/136), 48s | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52504290171) |
-| 2026-12-29 02:55 | [sale 131](https://stub-puce.vercel.app/sale/131), 42s | [sale 132](https://stub-puce.vercel.app/sale/132), 38s | [sale 133](https://stub-puce.vercel.app/sale/133), 48s | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52436781389) |
-| 2026-12-28 19:58 | [sale 128](https://stub-puce.vercel.app/sale/128), 40s | [sale 129](https://stub-puce.vercel.app/sale/129), 37s | [sale 130](https://stub-puce.vercel.app/sale/130), 48s | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52373863677) |
-| 2026-12-28 08:53 | [sale 124](https://stub-puce.vercel.app/sale/124), 41s | [sale 125](https://stub-puce.vercel.app/sale/125), 37s | [sale 126](https://stub-puce.vercel.app/sale/126), 49s | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52260613417) |
-| 2026-12-28 01:28 | [sale 121](https://stub-puce.vercel.app/sale/121), 43s | [sale 122](https://stub-puce.vercel.app/sale/122), 38s | [sale 123](https://stub-puce.vercel.app/sale/123), 47s | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52202449699) |
-| 2026-12-27 16:41 | [sale 118](https://stub-puce.vercel.app/sale/118), 44s | [sale 119](https://stub-puce.vercel.app/sale/119), 38s | [sale 120](https://stub-puce.vercel.app/sale/120), 48s | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52139277802) |
-| 2026-12-27 09:30 | [sale 115](https://stub-puce.vercel.app/sale/115), 40s | [sale 116](https://stub-puce.vercel.app/sale/116), 38s | [sale 117](https://stub-puce.vercel.app/sale/117), 48s | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52088389518) |
-| 2026-12-26 23:06 | [sale 112](https://stub-puce.vercel.app/sale/112), 39s | [sale 113](https://stub-puce.vercel.app/sale/113), 38s | [sale 114](https://stub-puce.vercel.app/sale/114), 48s | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52022426362) |
-| 2026-12-26 15:21 | [sale 109](https://stub-puce.vercel.app/sale/109), 40s | [sale 110](https://stub-puce.vercel.app/sale/110), 37s | [sale 111](https://stub-puce.vercel.app/sale/111), 48s | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/51967367213) |
-| 2026-12-26 08:34 | [sale 106](https://stub-puce.vercel.app/sale/106), 40s | [sale 107](https://stub-puce.vercel.app/sale/107), 37s | [sale 108](https://stub-puce.vercel.app/sale/108), 48s | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/51922475549) |
-| 2026-12-26 01:51 | [sale 103](https://stub-puce.vercel.app/sale/103), 41s | [sale 104](https://stub-puce.vercel.app/sale/104), 38s | [sale 105](https://stub-puce.vercel.app/sale/105), 48s | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/51880023867) |
-| 2026-12-25 14:23 | [sale 84](https://stub-puce.vercel.app/sale/84), 40s | [sale 85](https://stub-puce.vercel.app/sale/85), 38s | [sale 86](https://stub-puce.vercel.app/sale/86), 48s | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/51799080545) |
+| UTC | Sell | Buy | Buy from Arc | Sell to another visitor | Sell in a quarterly fund | Sell in one press | Lend | Checks | Log |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-29 23:57 | [sale 183](https://stub-puce.vercel.app/sale/183), 40s | [sale 184](https://stub-puce.vercel.app/sale/184), 39s | [sale 185](https://stub-puce.vercel.app/sale/185), 48s | [sale 186](https://stub-puce.vercel.app/sale/186), 67s | [sale 187](https://stub-puce.vercel.app/sale/187), 255s | [sale 188](https://stub-puce.vercel.app/sale/188), 79s | ok, 20s | ok | [log](https://github.com/Non19614/stub/actions/runs/52641298696) |
+| 2026-12-29 17:56 | [sale 154](https://stub-puce.vercel.app/sale/154), 42s | [sale 157](https://stub-puce.vercel.app/sale/157), 39s | [sale 158](https://stub-puce.vercel.app/sale/158), 48s | [sale 160](https://stub-puce.vercel.app/sale/160), 83s | [sale 161](https://stub-puce.vercel.app/sale/161), 244s | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52579920503) |
+| 2026-12-29 10:48 | [sale 134](https://stub-puce.vercel.app/sale/134), 43s | [sale 135](https://stub-puce.vercel.app/sale/135), 38s | [sale 136](https://stub-puce.vercel.app/sale/136), 48s | not tried | not tried | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52504290171) |
+| 2026-12-29 02:55 | [sale 131](https://stub-puce.vercel.app/sale/131), 42s | [sale 132](https://stub-puce.vercel.app/sale/132), 38s | [sale 133](https://stub-puce.vercel.app/sale/133), 48s | not tried | not tried | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52436781389) |
+| 2026-12-28 19:58 | [sale 128](https://stub-puce.vercel.app/sale/128), 40s | [sale 129](https://stub-puce.vercel.app/sale/129), 37s | [sale 130](https://stub-puce.vercel.app/sale/130), 48s | not tried | not tried | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52373863677) |
+| 2026-12-28 08:53 | [sale 124](https://stub-puce.vercel.app/sale/124), 41s | [sale 125](https://stub-puce.vercel.app/sale/125), 37s | [sale 126](https://stub-puce.vercel.app/sale/126), 49s | not tried | not tried | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52260613417) |
+| 2026-12-28 01:28 | [sale 121](https://stub-puce.vercel.app/sale/121), 43s | [sale 122](https://stub-puce.vercel.app/sale/122), 38s | [sale 123](https://stub-puce.vercel.app/sale/123), 47s | not tried | not tried | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52202449699) |
+| 2026-12-27 16:41 | [sale 118](https://stub-puce.vercel.app/sale/118), 44s | [sale 119](https://stub-puce.vercel.app/sale/119), 38s | [sale 120](https://stub-puce.vercel.app/sale/120), 48s | not tried | not tried | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52139277802) |
+| 2026-12-27 09:30 | [sale 115](https://stub-puce.vercel.app/sale/115), 40s | [sale 116](https://stub-puce.vercel.app/sale/116), 38s | [sale 117](https://stub-puce.vercel.app/sale/117), 48s | not tried | not tried | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52088389518) |
+| 2026-12-26 23:06 | [sale 112](https://stub-puce.vercel.app/sale/112), 39s | [sale 113](https://stub-puce.vercel.app/sale/113), 38s | [sale 114](https://stub-puce.vercel.app/sale/114), 48s | not tried | not tried | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/52022426362) |
+| 2026-12-26 15:21 | [sale 109](https://stub-puce.vercel.app/sale/109), 40s | [sale 110](https://stub-puce.vercel.app/sale/110), 37s | [sale 111](https://stub-puce.vercel.app/sale/111), 48s | not tried | not tried | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/51967367213) |
+| 2026-12-26 08:34 | [sale 106](https://stub-puce.vercel.app/sale/106), 40s | [sale 107](https://stub-puce.vercel.app/sale/107), 37s | [sale 108](https://stub-puce.vercel.app/sale/108), 48s | not tried | not tried | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/51922475549) |
+| 2026-12-26 01:51 | [sale 103](https://stub-puce.vercel.app/sale/103), 41s | [sale 104](https://stub-puce.vercel.app/sale/104), 38s | [sale 105](https://stub-puce.vercel.app/sale/105), 48s | not tried | not tried | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/51880023867) |
+| 2026-12-25 14:23 | [sale 84](https://stub-puce.vercel.app/sale/84), 40s | [sale 85](https://stub-puce.vercel.app/sale/85), 38s | [sale 86](https://stub-puce.vercel.app/sale/86), 48s | not tried | not tried | not tried | not tried | ok | [log](https://github.com/Non19614/stub/actions/runs/51799080545) |
 
 ## The transactions of the last visit
 
 - **sell**
-  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/01f1eaf73c065ee94bed3be753c09028431278b3c79153bef08ef0befc527ecf), 6.8s
-  - [The test issuer approved your sale's own holding contract](https://stellar.expert/explorer/testnet/tx/dcaedf31fe030d14d09d5dc44680689599ac19c309b559f74aff37439a0df6fe), 0.1s
-  - [You locked your 100 shares](https://stellar.expert/explorer/testnet/tx/bdddb11cf374394998f828cbb9e3bfa4423f9fc9344c0e76dd1427df3a6113d3), 4.5s
-  - [Test buyer 1 bid 75.00 TUSD](https://stellar.expert/explorer/testnet/tx/e1366d777b99abff6487ccf1659858bc4c2746a972b3204fd461a61008268486), 5.3s
-  - [Test buyer 2 bid 80.00 TUSD](https://stellar.expert/explorer/testnet/tx/b6fa454d1fe1a50d6bff77b62e4525ac3c511173e408853acda5ba18dc40cb09), 5.3s
-  - [You accepted 80.00 TUSD](https://stellar.expert/explorer/testnet/tx/a0933caaa0f927a8ed782bf02d694ac654ef4929287f01fee20b841a184391f7), 4.5s
-  - [Test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/e7d1b3640e6e96dde19fa458182563ef92c5485743f6a80e8af1564ab147be9d), 3.1s
-  - [Test buyer 2 cashed out the shares](https://stellar.expert/explorer/testnet/tx/99d8be204807cc9eb9dd4a0fac9fed82496ff60c99507b57d838d921b3cec0a8), 5.3s
-  - [9.99 TUSD reached your wallet](https://stellar.expert/explorer/testnet/tx/6edc3f7f6146e9275e15ffa534a9f9fb13cdc8a2e4eaf00955bde208447e31c1), 3.6s
+  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/2f92e14e94616f6f78439b775e270f4ea6a001fd818d15018958edea719b2255), 4.5s
+  - [The test issuer approved your sale's own holding contract](https://stellar.expert/explorer/testnet/tx/e31ea4d7163d9ad29aec4be839a12a18142aec2f5e4205adb4e78caa02c49646), 0.3s
+  - [You locked your 100 shares](https://stellar.expert/explorer/testnet/tx/d6c45fcec1edba949bb62826afcb27167abf41481018f94bbf785374f58c5cc5), 5.2s
+  - [Test buyer 1 bid 75.00 TUSD](https://stellar.expert/explorer/testnet/tx/d3c3bfffce25e77754d56758ac5aea442f271008ab074b8dbe153f3df77e1a31), 4.5s
+  - [Test buyer 2 bid 80.00 TUSD](https://stellar.expert/explorer/testnet/tx/7d55fe8be13276310727dde09886c9a81e268acbe9c7696cb6aee49e51385043), 5.3s
+  - [You accepted 80.00 TUSD](https://stellar.expert/explorer/testnet/tx/1acbb47cb8144088e0b6f108621c43233b379f52af0758a199748550d928137f), 4.4s
+  - [Test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/d794b3ad621d546e1f776ac8f9d3b16eabb8e7193ba91a3aeaec0e24cc937c2e), 4.5s
+  - [Test buyer 2 cashed out the shares](https://stellar.expert/explorer/testnet/tx/6b147e71557bb365abc77129609cedf16636d9afea34dd62a39a0f4cf456ae93), 4.6s
+  - [9.99 TUSD reached your wallet](https://stellar.expert/explorer/testnet/tx/adade1b92501ab7fad9caa713f0c6544e870ab4655ec67a5424fc3a298ae3647), 3.7s
 - **buy**
-  - [You have your test cash](https://stellar.expert/explorer/testnet/tx/f929419d4eaf539fca379ad1db7557498bb2af8b7e3337b14a28d13a33f349d0), 3.1s
-  - [The test seller locked 100 shares](https://stellar.expert/explorer/testnet/tx/63b02add7ffe06121dd32394c01ee3f4ca85e9bda1e84b317e1fb1563aee9d21), 10.4s
-  - [You bid 80.00 TUSD](https://stellar.expert/explorer/testnet/tx/ff862d02fc4ec9b2f23761fb0c60ab76fc93320c5fe6f968badfcaf362838839), 4.6s
-  - [The test seller accepted your bid](https://stellar.expert/explorer/testnet/tx/58646f39223a63a4590072dc3ce2daa4ef4245acbe49036bd15db3ed7e2ba2d1), 5.3s
-  - [The test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/859df46d15612fda819baa6676075a515cdc8c12f20985bbeaa6da211eefe4e4), 4.5s
-  - [You cashed out the shares](https://stellar.expert/explorer/testnet/tx/d8ba589fb67490af93b0d454fe62504b8a6728ef1e5f8a5392ba5f12da3d01b3), 4.5s
-  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/caca29fe1a79582251c135910fd52eec5ea3fc1df106f337412572dd162694be), 5.3s
+  - [You have your test cash](https://stellar.expert/explorer/testnet/tx/02512402b36e1ed264465ab937109fe0cbf2d486f2bab9eeae8484790ace0c6f), 4.0s
+  - [The test seller locked 100 shares](https://stellar.expert/explorer/testnet/tx/e0295d365cde8204784c48405704f378dfe08b52d72828c65b7ec32380229fa5), 9.9s
+  - [You bid 80.00 TUSD](https://stellar.expert/explorer/testnet/tx/7ef824e74643cd508fde88b5238778ff4dde8b9846f2cd8c2216ccaf56a81951), 5.2s
+  - [The test seller accepted your bid](https://stellar.expert/explorer/testnet/tx/1acbbd0ccb248a9e00bdd87d310163a904da87f0d13ec1b8f5af1cd3f1f9afd5), 4.5s
+  - [The test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/8e522919bced3b9c6217cb27447df6069a4b321df7d58f1c5c0e34ab68a15b2b), 5.2s
+  - [You cashed out the shares](https://stellar.expert/explorer/testnet/tx/3d40c9ef26776ab5a12f7e070846bf7eaad16e31b7eaa1e6642cb9b770881632), 5.2s
+  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/3f65946ddc856d5bef8652b00ec3b1379f97bd36a6e37999716d206651deaed0), 4.4s
 - **buy with USDC from Arc**
-  - [You have your test cash](https://stellar.expert/explorer/testnet/tx/632a2d37da22432083d467108359c0e4967e489e08c921da2242488d9f0d4a11), 3.1s
-  - [The test seller locked 0.1 of a share](https://stellar.expert/explorer/testnet/tx/06970c349afc2a0244bbc93ae78c39229418a306b5eb3b701c05f8d798d1c8e4), 10.1s
-  - [0.08 USDC left Arc, another chain](https://explorer.testnet.arc.io/tx/0x7f26d04edbe100510886701df3c1bee76054d191957d45cf3b41c2f88a0d9533), 4.5s
-  - [It arrived in your wallet on Stellar](https://stellar.expert/explorer/testnet/tx/ae6e8ac09d8c37ecc1bc19ceded26288c49bb70300af30ce11499d67fd4a1bd8), 5.0s
-  - [You bid 0.08 USDC](https://stellar.expert/explorer/testnet/tx/2aed00fcae8a715628f0291fa5df0f606b529f71271158400cdd579e41ba4951), 5.5s
-  - [The test seller accepted your bid](https://stellar.expert/explorer/testnet/tx/8631b0b7dbeeb508765c74150fa16a368965d40200fcfa5f74d6ff4784904e12), 4.6s
-  - [The test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/12d916baaf860ad5590f8fe8d3883b9c26239a09dac72eeb7d56bb3af4583500), 4.6s
-  - [You cashed out the shares](https://stellar.expert/explorer/testnet/tx/8f4cee898bf667a47d5f166fe1cb5f871ebd5d1bb6e7d915d055b738c37ce0a8), 5.4s
-  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/19798873e1f4fc6d0f0eb99d56ae20e63dd8d89f0f4bdef4098414f504652787), 4.5s
+  - [You have your test cash](https://stellar.expert/explorer/testnet/tx/e26d2cb67142d11046e6dc1f7d11b65842f17152cf5b2b4debe89e3dddb6c657), 3.3s
+  - [The test seller locked 0.1 of a share](https://stellar.expert/explorer/testnet/tx/88d8dacab8704c42104207c29578326f6010de1e5abd3d375e38e3235405f3ce), 9.9s
+  - [0.08 USDC left Arc, another chain](https://explorer.testnet.arc.io/tx/0x79e4b03f9a56516351ebac293f0530d74706688da10d8514067e66b2d62c1f01), 4.4s
+  - [It arrived in your wallet on Stellar](https://stellar.expert/explorer/testnet/tx/40c681c57eebc7f680c99e16ef5d6fa7f99d0bd6c5022f5a408ff0ba2ad64fc1), 5.7s
+  - [You bid 0.08 USDC](https://stellar.expert/explorer/testnet/tx/aa6984bbffb176733696f491aaccf1f8b6490181c840051960c2faff679d180d), 5.2s
+  - [The test seller accepted your bid](https://stellar.expert/explorer/testnet/tx/fed68033014edc538b66d2a2723789e717a7e4192e251fc4edb3e44562b1cd6f), 5.2s
+  - [The test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/655a7f79cdf30c329be5184f5b92b5d9919f16eee301d85b7475e1703db8cad4), 4.4s
+  - [You cashed out the shares](https://stellar.expert/explorer/testnet/tx/ae601887145d02c1be3e388a4e515ac2f9e1e879b69a7dfba2f34a21c34a7b18), 5.2s
+  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/e875a933eb7bd53600322e635ba1167e4fa30e5b2022f2ea4bdb74e6339bfad4), 4.4s
 - **sell to another visitor**
-  - [You accepted 82.25 TUSD](https://stellar.expert/explorer/testnet/tx/268efe1e578dd1effa8997ddcc54b18b9c38c8d4aefc3a0f65ce522bf5a77df0), 4.6s
-  - [Test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/223e46457832560ca5a571f3204c50bb3076c5d2b8efddcd7e19197c14dbd792), 4.7s
-  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/55a26796a365d51a91a6b6b2b837a5a408b1081d11756702bf32d63689e282e5), 5.3s
+  - [You accepted 82.25 TUSD](https://stellar.expert/explorer/testnet/tx/f08ae3a26c62ed14204cdefa0d89a725bceb7c650f2815381562e9cbf3392015), 5.2s
+  - [Test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/2a6b807462909f61aa1327c1301dcb6deef9088e9295c8c0eec282f3186b8d6c), 4.5s
+  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/cad1ac257c2b17f2184b073916544c22358a439c179ac6feff6e5ca20ec71140), 4.4s
 - **sell in a quarterly fund**
-  - [You accepted 82.00 TUSD](https://stellar.expert/explorer/testnet/tx/ddfc2820744dc7162ae276c489caecb5ca32408864c96b3b28ecfe9e86542750), 2.8s
-  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/20c1d9629fd8910846d3bd50921c411f8dd4ce8c6c21480936c719d75508d74c), 4.6s
+  - [You accepted 82.00 TUSD](https://stellar.expert/explorer/testnet/tx/2acd2c72a24e511bb2ccd7defa177b79a03bd0dc075cc6c6804561e966ad5ee2), 3.7s
+  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/48a237497249ec562b7e8c662b81d4fe6f164a2a04b3c7318205edf7410916cc), 5.2s
+- **sell to the pool in one press**
+  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/58b38aaa81b48a915a092ba0be05715420cbd14b1b04e606f8e8ae56e7b247c6), 6.4s
+  - [The test issuer approved your sale's own holding contract](https://stellar.expert/explorer/testnet/tx/4afb99975ebc03d34c6477a40a93f3874496cf333e758a08ef5f489f46615cc0), 0.0s
+  - [You sold 10 shares for 9.60 USDC](https://stellar.expert/explorer/testnet/tx/9f8b2ebe5fcda0915c7f69ae06ced27223a6cbc317692c52f526ddb159519dfa), 5.2s
+  - [The fund paid the pool](https://stellar.expert/explorer/testnet/tx/60d09ca53c5688f75270ba71170981acb6f5189734d784c45ada06f7de107015), 3.0s
+  - [Your stub reached your wallet](https://stellar.expert/explorer/testnet/tx/06266e638b7d880e37368daa060b323a21d5027d4f15b3b632e46951795ca925), 4.4s
+- **lend to the pool**
+  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/27565ba8816a78773cc64f95d1c96f013db2d9a65b1f5f186a55028844180c63), 1.9s
+  - [You got 10 test USDC](https://stellar.expert/explorer/testnet/tx/eba7aa21be71d4bb3e573a01c6adbb9a542baf3f82d796b73d3146e0b802a690), 5.2s
+  - [Your 10 USDC is in the pool, and in Blend](https://stellar.expert/explorer/testnet/tx/357a984bc9fa2973ee5c7316eff26cd16f242c4b0626e4ffb7c34764751abea0), 4.5s
+  - [Your money left Blend and reached your wallet](https://stellar.expert/explorer/testnet/tx/2adb8d32554c640e13b5185732a0052c9a874add9843ac98f393faa19ad3529c), 5.2s
 - the live contracts match the source: yes
 - no record is about to be archived: yes
 
