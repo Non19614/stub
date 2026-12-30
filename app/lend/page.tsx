@@ -4,7 +4,7 @@ import { Lend } from "./lend";
 
 export const metadata: Metadata = {
   title: "Lend: the pool that buys locked shares",
-  description: "Testnet demo. Your cash waits in Blend, earns interest, and buys locked fund shares below what the fund pays.",
+  description: "Testnet demo. Your cash waits in Blend, earns interest, and buys locked fund shares for less than the fund says they are worth.",
 };
 
 export default function Page() {

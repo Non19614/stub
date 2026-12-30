@@ -224,6 +224,7 @@ async function main(): Promise<void> {
   if (QUARTERLY) run.visits.push(await visit(browser, "sell in a quarterly fund", waitOut));
   if (STEADY.pool) run.visits.push(await visit(browser, "sell to the pool in one press", (p) => sellTo(p, STEADY, 100)));
   if (HAS_STUCK) {
+    run.visits.push(await visit(browser, "sell at a discount, the fund pays 100%", (p) => sellTo(p, STUCK, 100)));
     run.visits.push(await visit(browser, "sell at a discount, the fund pays 80%", (p) => sellTo(p, STUCK, 80)));
     run.visits.push(await visit(browser, "sell at a discount, the fund pays 60%", (p) => sellTo(p, STUCK, 60)));
   }

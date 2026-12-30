@@ -174,7 +174,7 @@ export function Lend() {
           )}
           <p className="small">
             {start > 1_000n
-              ? `Your part starts ${fine(start)} lower: you also pay for the gain on shares that wait. It comes back when the fund pays. `
+              ? `Your part starts ${fine(start)} lower: you also pay for the gain on shares that wait. It comes back if the fund pays all it said. `
               : ""}
             A test wallet and the 10 USDC are made for you.
           </p>

@@ -116,7 +116,9 @@ Most of this is true of both pools.
   in shares, the rest comes back only when the fund pays.
 - **Joining and leaving again can cost a little.** Who joins pays for waiting shares at the
   most they can bring in, and who leaves gets what they cost. That stops people from joining
-  just before a payout, and it is why a short stay can end a little below what was put in.
+  just before a payout, and it is why a short stay can end a little below what was put in. In
+  the 70% pool it costs more: a sale of 10 shares counts as 8.50 for who joins and 7.00 for who
+  leaves, so the more shares wait, the more it costs. The page shows the cost of joining.
 - **It carries Blend's risk.** It only lends there and never borrows, but a loss in Blend, or
   a day on which Blend has lent everything out, would hit it too. Blend's contracts are not ours.
 - **Shares taken back count as a loss when somebody calls `collect`**, not at that second.
@@ -234,8 +236,10 @@ Most of this is true of both pools.
 
 ## M7: the robot visitor
 
-- **It is ours, not a customer.** `scripts/visit.ts` sells, buys, and buys with USDC from Arc on
-  the live site, in a real browser. It asks the contract, not the page, whether it worked.
+- **It is ours, not a customer.** `scripts/visit.ts` uses the live site in a real
+  browser: it sells to bidders and to both pools, buys, pays with USDC from Arc, waits out the
+  quarterly fund, and lends. It chooses what the fund
+  behind the 70% pool pays: 100%, 80% and 60%. It asks the contract, not the page, whether it worked.
   It does not use the fingerprint wallet or a visitor's own wallet on Arc.
 - **It should run about every five hours on GitHub**, which often starts late or skips a turn. Its
   first scheduled turn, on 25 December, was skipped. GitHub is now asked every 20 minutes. It

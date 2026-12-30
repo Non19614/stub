@@ -17,15 +17,15 @@ const SELL = HAS_POOL ? "/now" : "/sell";
 const SOURCE = "https://investinglive.com/news/investors-demand-156-billion-from-private-credit-get-back-just-59-billion-20260703/";
 const TESTS = "https://github.com/Non19614/stub#how-it-was-tested";
 
-/** Two real testnet sales: 84, and 143, where two visitors bid against each other. */
+/** One real testnet sale to the pool, 218: the fund paid all it said. */
 const HANGING = [
-  { x: -305, y: 236, look: "ink", big: "80.00", small: "cash today" },
-  { x: 0, y: 150, look: "blue", big: "+9.99", small: "stub" },
-  { x: 305, y: 240, look: "white", big: "61.50", small: "bid 1" },
-  { x: -446, y: 408, look: "white", big: "100", small: "shares" },
-  { x: 446, y: 398, look: "lime", big: "82.25", small: "bid 2" },
-  { x: -376, y: 588, look: "pale", big: "40", small: "this quarter" },
-  { x: 376, y: 586, look: "ink", big: "90.00", small: "to the buyer" },
+  { x: -305, y: 236, look: "ink", big: "7.00", small: "cash today" },
+  { x: 0, y: 150, look: "blue", big: "+1.49", small: "your stub" },
+  { x: 305, y: 240, look: "white", big: "10.00", small: "fund's value" },
+  { x: -446, y: 408, look: "white", big: "10", small: "shares" },
+  { x: 446, y: 398, look: "lime", big: "70%", small: "at once" },
+  { x: -376, y: 588, look: "pale", big: "100%", small: "fund paid" },
+  { x: 376, y: 586, look: "ink", big: "8.50", small: "to lenders" },
 ] as const;
 
 function Hanging() {
@@ -345,7 +345,7 @@ export default function Home() {
             <li>
               <Link href="/lend">
                 <b>I have cash that sits idle</b>
-                <span>Lend it, and buy shares below what the fund pays</span>
+                <span>Lend it, and buy shares at a discount</span>
                 <Arrow />
               </Link>
             </li>
