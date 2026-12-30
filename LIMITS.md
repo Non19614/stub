@@ -7,7 +7,7 @@ every milestone by attacking our own work.
 
 - **Testnet only.** No real money moves. Never run this against a real asset you
   care about.
-- **Not audited.** No third party has reviewed the contract.
+- **Not audited** by anyone outside. [AUDIT.md](AUDIT.md) is our own list of faults.
 - **Stand-ins (build plan §8).** On testnet there is no real issuer, so the fund
   share, the issuer's cash-out desk (`contracts/fund`) and the demo bidders are
   ours and are labelled "test". Demo bids are test bids, never demand.
@@ -273,6 +273,8 @@ Most of this is true of all three pools.
 - **`npm run demo` needs our live site.** A fund's issuer must approve each seller, and our server
   holds the test issuer's key, so the demo asks it to. The money moves in the live contracts, and
   the demo reads the results from the ledger itself. `npm run demo:own` needs nothing of ours.
+- **The kit (`kit/stub.ts`) is a file to copy, not a package on npm.** `npm run test:kit` runs its calls
+  with test keys. It has not been tried with a wallet app, and nobody else has built with it yet.
 - **It should run about every five hours on GitHub**, which often starts late or skips a turn. Its
   first scheduled turn, on 25 December, was skipped. GitHub is now asked every 20 minutes. It
   can miss a fault that lasts a few hours. A skipped turn leaves no line in the record.

@@ -17,6 +17,8 @@ const CASH = OFFERS[0] ? money(cashNow(OFFERS[0])) : "";
 /** A copy of the site without the lenders' pool still sells to bidders. */
 const SELL = HAS_POOL ? "/now" : "/sell";
 const SOURCE = "https://investinglive.com/news/investors-demand-156-billion-from-private-credit-get-back-just-59-billion-20260703/";
+const VALTS = "https://www.victoryparkcapital.com/article/victory-park-capital-and-tradable-launch-valts-tokenizing-access-to-asset-backed-credit/";
+const VALTS_OFFER = "https://www.sec.gov/Archives/edgar/data/2066579/000121390026125327/ea0313754-01_n23c3a.htm";
 const TESTS = "https://github.com/Non19614/stub/blob/main/docs/details.md#how-it-was-tested";
 
 /** Our own pool's terms, on every real fund we tested. */
@@ -154,70 +156,47 @@ export default function Home() {
         </Seen>
       )}
 
-      <Seen className="flow" id={HAS_POOL ? undefined : "how"}>
-        <h2>
-          Can you wait an hour?
-          <br />
-          Let buyers compete.
-        </h2>
-        <p className="sub">One real sale on testnet, from start to finish.</p>
-        <ol className="four">
+      <Seen className="who">
+        <div className="split">
+          <h2>
+            Who would use
+            <br />
+            this first?
+          </h2>
+          <p className="sub">People who hold a fund like VALTS: private credit, launched in October 2026, with Stellar as its first network.</p>
+        </div>
+        <ul className="asks">
           <li>
-            <p>First you lock your</p>
-            <h3>Shares</h3>
-            <div className="sheet">
-              <span className="round">100</span>
-              <b>Test fund shares</b>
-              <small>In a contract of their own, for this sale only</small>
-            </div>
+            <h3>Can&apos;t they just leave?</h3>
+            <p>
+              Not all at once. The fund that VALTS invests in <a href={VALTS_OFFER}>offered to buy back up to 5% of its shares</a> in the last quarter of 2026. If more people ask, each may get only a part.
+            </p>
           </li>
           <li>
-            <p>Then buyers send you</p>
-            <h3>Bids</h3>
-            <ul className="lines">
-              <Row name="Test buyer 1" value="75.00" />
-              <Row name="Test buyer 2" value="80.00" look="best" />
-              <Row name="Next bid from" value="80.80" look="faint" />
-            </ul>
+            <h3>Why would anyone lend?</h3>
+            <p>
+              The cash earns in Blend while it waits, then buys at a discount. <Link href="/lend">What lenders made on 23 real funds</Link>, and where they lost.
+            </p>
           </li>
           <li>
-            <p>Accept one and get</p>
-            <h3>Cash today</h3>
-            <div className="sheet money">
-              <small>In your wallet</small>
-              <strong>
-                <Count to={80} />
-              </strong>
-              <small className="ok">In the same transaction</small>
-            </div>
+            <h3>Isn&apos;t that an exit pool?</h3>
+            <p>Exit pools work when the fund pays on time. Stub is for when it won&apos;t, and you keep a share of what comes later.</p>
           </li>
-          <li>
-            <p>When the fund pays, collect</p>
-            <h3>Your stub</h3>
-            <div className="torn">
-              <div className="stubby">
-                <small>100% paid. The buyer got 90.00</small>
-                <strong>
-                  <Count to={9.99} sign="+" />
-                </strong>
-              </div>
-            </div>
-          </li>
-        </ol>
+        </ul>
         <p className="proof">
-          <Link href="/sale/84">See this sale in the contract</Link>
-          <span>The buyers and the fund are ours. If the fund pays 80 or less, the stub pays nothing.</span>
+          <a href={VALTS}>The launch of VALTS</a>
+          <span>They don&apos;t work with us, and we haven&apos;t found the token on Stellar yet.</span>
         </p>
       </Seen>
 
       <Seen className="suite">
         <div className="split">
           <h2>
-            Try every side
+            More ways
             <br />
-            of the deal.
+            to use Stub.
           </h2>
-          <p className="sub">Sell to a stranger, buy as one, or open a pool for a fund of your own. All of it runs on Stellar.</p>
+          <p className="sub">Take bids, buy, open a pool for a fund of your own, or attack the contract. All of it runs on Stellar.</p>
         </div>
         <div className="bento">
           <Link className="tile wide" href="/market">
@@ -288,6 +267,58 @@ export default function Home() {
         </div>
       </Seen>
 
+      <Seen className="flow" id={HAS_POOL ? "bids" : "how"}>
+        <h3 className="under">Can you wait an hour? Let buyers compete.</h3>
+        <p className="sub">One real sale on testnet, from start to finish.</p>
+        <ol className="four">
+          <li>
+            <p>First you lock your</p>
+            <h4>Shares</h4>
+            <div className="sheet">
+              <span className="round">100</span>
+              <b>Test fund shares</b>
+              <small>In a contract of their own, for this sale only</small>
+            </div>
+          </li>
+          <li>
+            <p>Then buyers send you</p>
+            <h4>Bids</h4>
+            <ul className="lines">
+              <Row name="Test buyer 1" value="75.00" />
+              <Row name="Test buyer 2" value="80.00" look="best" />
+              <Row name="Next bid from" value="80.80" look="faint" />
+            </ul>
+          </li>
+          <li>
+            <p>Accept one and get</p>
+            <h4>Cash today</h4>
+            <div className="sheet money">
+              <small>In your wallet</small>
+              <strong>
+                <Count to={80} />
+              </strong>
+              <small className="ok">In the same transaction</small>
+            </div>
+          </li>
+          <li>
+            <p>When the fund pays, collect</p>
+            <h4>Your stub</h4>
+            <div className="torn">
+              <div className="stubby">
+                <small>100% paid. The buyer got 90.00</small>
+                <strong>
+                  <Count to={9.99} sign="+" />
+                </strong>
+              </div>
+            </div>
+          </li>
+        </ol>
+        <p className="proof">
+          <Link href="/sale/84">See this sale in the contract</Link>
+          <span>The buyers and the fund are ours. If the fund pays 80 or less, the stub pays nothing.</span>
+        </p>
+      </Seen>
+
       <Seen className="safe">
         <div className="night">
           <ul>
@@ -300,11 +331,7 @@ export default function Home() {
           </ul>
         </div>
         <div>
-          <h2>
-            Attack it.
-            <br />
-            The contract says no.
-          </h2>
+          <h3 className="under">Attack it. The contract says no.</h3>
           <p className="sub">Send real attacks at your own sale, and watch each one get refused on Stellar.</p>
           <dl>
             <div>

@@ -79,6 +79,16 @@ const GROUPS: { name: string; claims: Claim[] }[] = [
         more: "About 40 seconds. For contracts of your own, npm run demo:own takes about five minutes.",
         proof: <code>npm run demo</code>,
       },
+      {
+        says: "We audited it ourselves: 15 faults found and fixed, each with a test",
+        more: "Nobody outside has audited it.",
+        proof: <a href={`${REPO}/blob/main/AUDIT.md`}>The list</a>,
+      },
+      {
+        says: "Your own app can sell through Stub, with one file",
+        more: "Four calls: price, sell, collect and lend.",
+        proof: <a href={`${REPO}/tree/main/kit`}>The kit and an example app</a>,
+      },
     ],
   },
   {

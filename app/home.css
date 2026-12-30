@@ -7,11 +7,11 @@ main:has(.home) { max-width: none; padding: 0; }
   font-family: var(--inter), system-ui, sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; overflow-x: clip;
 }
 .home > section { margin: 0 auto; max-width: 1264px; padding: 128px 32px 0; }
-.home h1, .home h2, .home h3 { font-family: inherit; font-stretch: normal; margin: 0; text-wrap: balance; }
+.home h1, .home h2, .home h3, .home h4 { font-family: inherit; font-stretch: normal; margin: 0; text-wrap: balance; }
 .home h1 { font-size: 88px; line-height: 1; letter-spacing: -0.04em; font-weight: 600; }
 .home h1 em { font-style: normal; color: var(--blue); }
 .home h2 { font-size: 56px; line-height: 1.05; letter-spacing: -0.04em; font-weight: 600; }
-.home h3 { font-size: 28px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 500; }
+.home h3, .home h4 { font-size: 28px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 500; }
 .home .sub { font-size: 20px; line-height: 1.45; letter-spacing: -0.01em; color: var(--muted); max-width: 34ch; text-wrap: balance; }
 .home a:focus-visible, .home summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 /* --- top --- */
@@ -149,6 +149,18 @@ main:has(.home) { max-width: none; padding: 0; }
 .key span::before { content: ""; width: 12px; height: 12px; border-radius: 4px; background: var(--blue); }
 .key span + span::before { background: var(--lime); box-shadow: 0 0 0 1px rgba(20, 20, 20, 0.15); }
 
+/* --- who it is for, and the first questions --- */
+.asks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 56px; }
+.asks li { padding: 28px; background: var(--card); border-radius: 24px; }
+.asks p { margin-top: 12px; font-size: 17px; line-height: 1.5; color: var(--muted); }
+.asks a { color: var(--ink); }
+
+.who .proof { justify-content: flex-start; margin-left: 0; }
+
+/* --- the parts under "More ways to use Stub" --- */
+.home .under { font-size: 40px; line-height: 1.1; letter-spacing: -0.035em; font-weight: 600; }
+.home > .suite ~ .flow, .home > .safe { padding-top: 88px; }
+
 /* --- attacks --- */
 .safe { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 64px; }
 .night { display: grid; align-items: end; min-height: 520px; padding: 28px; border-radius: 32px; color: #fff; background: radial-gradient(circle at 30% 25%, #0a3b9c, transparent 58%), var(--ink); }
@@ -185,6 +197,7 @@ body:has(.home) > footer a { color: #6b6b6b; }
   .string { left: calc(50% + var(--x) * 0.82); height: calc(var(--y) * 0.72); }
   .home > .hero { padding-top: 268px; }
   .four { grid-template-columns: 1fr 1fr; }
+  .asks { grid-template-columns: 1fr; }
   .chain { grid-template-columns: 1fr; }
   .chain li, .chain li:first-child { min-height: 0; padding: 26px 28px; }
   .chain li + li { border-left: 0; border-top: 1px solid #fff; }
@@ -200,7 +213,10 @@ body:has(.home) > footer a { color: #6b6b6b; }
   .home > section { padding: 72px 20px 0; }
   .home h1 { font-size: 42px; }
   .home h2 { font-size: 34px; }
-  .home h3 { font-size: 24px; }
+  .home h3, .home h4 { font-size: 24px; }
+  .home .under { font-size: 28px; }
+  .home > .suite ~ .flow, .home > .safe { padding-top: 56px; }
+  .asks { grid-template-columns: 1fr; margin-top: 32px; }
   .home .sub { font-size: 18px; }
   .home > .hero { padding: 232px 20px 32px; min-height: 0; }
   .string { left: calc(50% + var(--x) * 0.38); height: calc(var(--y) * 0.5); }
@@ -239,13 +255,13 @@ body:has(.home) > footer a { color: #6b6b6b; }
 .hero .choose { animation-delay: 260ms; }
 .hero .note { animation-delay: 340ms; }
 
-[data-play="wait"] :is(h2, .sub, .asked, .chain li, .four > li, .tile, .night li, .bids span, .bars i, .night small) { opacity: 0; }
-[data-play="go"] :is(h2, .sub) { animation: rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+[data-play="wait"] :is(h2, .under, .asks li, .sub, .asked, .chain li, .four > li, .tile, .night li, .bids span, .bars i, .night small) { opacity: 0; }
+[data-play="go"] :is(h2, .under, .sub) { animation: rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 [data-play="go"] .sub { animation-delay: 80ms; }
 [data-play="go"] .asked span { animation: rise 400ms backwards; }
 @keyframes grow { from { width: 0; } }
 [data-play="go"] .asked span:first-child { animation: grow 1200ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms backwards; overflow: hidden; }
-[data-play="go"] :is(.four > li, .tile, .end li) { animation: rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(120ms + var(--i, 0) * 110ms) backwards; }
+[data-play="go"] :is(.four > li, .tile, .asks li, .end li) { animation: rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(120ms + var(--i, 0) * 110ms) backwards; }
 :is(.four > li, .chain li, .tile, .end li, .bids span, .night li):nth-child(2) { --i: 1; }
 :is(.four > li, .chain li, .tile, .end li, .bids span, .night li):nth-child(3) { --i: 2; }
 :is(.four > li, .chain li, .tile, .end li, .bids span, .night li):nth-child(4) { --i: 3; }

@@ -8,6 +8,8 @@ Everything is on Stellar testnet. Nothing here needs a real key or real money.
 | Open a pool for a fund of your own | https://stub-puce.vercel.app/issuers, name it and press once | 30 seconds |
 | See the whole story on testnet, then the site | `npm ci && npm run demo`, then open http://localhost:3000 | about 40 seconds |
 | Run your own copy, with contracts of its own | `npm run demo:own`, then open http://localhost:3000 | about 5 minutes |
+| Sell from an app that is not Stub | `npm run example`, then open http://localhost:4000 | 30 seconds |
+| Test the kit's four calls on testnet | `npm run test:kit` | 1 minute |
 | Check that the live contracts are this source | `npm run check:live` | 10 seconds |
 | Test the app | `npm run typecheck && npm run lint && npm run test:unit` | 1 minute |
 | Test the contracts (Rust, Stellar CLI 30.1.0) | `npm run contracts:test` | some minutes the first time |
@@ -22,6 +24,7 @@ Bring the live ones back with `git checkout deployment.json`.
 
 ## Where things are
 
+- `kit/stub.ts`: Stub for another app, in one file. `kit/example` uses it.
 - `contracts/sale`: Stub. The auction, the wait and the split. `do_settle` divides the money.
 - `contracts/holder`: holds the shares of one sale, and nothing else.
 - `contracts/discount`: the pool behind the main button. `sell_now` pays 70% of what the fund says a

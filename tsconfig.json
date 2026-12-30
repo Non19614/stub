@@ -35,6 +35,7 @@
     "next.config.ts",
     "app",
     "lib",
+    "kit",
     "scripts",
     "tests",
     ".next/types/**/*.ts",

@@ -1,9 +1,12 @@
 # Sell or lend from your own app
 
-There are two lenders' pools, and anyone can call them. There is no key, no sign-up and no
+**The quickest way is [the kit](../kit): one file, four calls, and an example app.** Below are the
+contracts' own calls, for any language.
+
+There are three lenders' pools, and anyone can call them. There is no key, no sign-up and no
 server of ours in between. Their addresses are in [`deployment.json`](../deployment.json):
-`stuckPool` pays 70% of what the fund says a share is worth, and `pool` pays 96% of a price that
-never changes. Both have the calls below.
+`stuckPool` and `pool60` pay 70% and 60% of what the fund says a share is worth, and `pool` pays 96% of a price that
+never changes. All have the calls below.
 This is Stellar testnet only, and it is not audited.
 
 ## Sell locked shares in one call

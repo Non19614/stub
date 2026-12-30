@@ -10,13 +10,13 @@
 
 import { spawn } from "node:child_process";
 import live from "../deployment.json";
+import { TestHolder } from "../kit/example/test-holder";
 import { offerCall, readOffer, readSale, withdrawCall, type SaleView } from "../lib/calls";
 import { UNIT, money } from "../lib/demo";
 import { ALL, CAREFUL, made, percent, sumOf } from "../lib/funds";
 import { linuxHashes } from "../lib/linux-build";
 import { BLEND_USDC, LOWER, ONE_PRESS, STUCK, cashNow, collectCall, sellNowCall } from "../lib/pool";
-import { askText, type Ask, type StepName } from "../lib/request";
-import { Keypair, NETWORK, Transaction, balance, forceTx, friendbot, i128, sendCall, server, simulate, submit, txLink, view } from "../lib/stellar";
+import { balance, forceTx, friendbot, i128, sendCall, server, simulate, txLink, view } from "../lib/stellar";
 
 const SITE = process.argv.find((a) => a.startsWith("http")) ?? "https://stub-puce.vercel.app";
 const LIVE_ISSUER = "GDADQT35PPPDM2IOIKZJ2IGWPD5TNNRJXHLJRUZXUIOURJMDDHMPUZF3";
@@ -34,38 +34,10 @@ function check(ok: boolean, what: string, hash = ""): void {
 }
 const say = (what: string): void => console.log(`${clock()}      ${what}`);
 
-/** Somebody with a new wallet. The test issuer's steps are asked of the live site. */
-class Holder {
-  readonly key = Keypair.random();
-  readonly address = this.key.publicKey();
-  private ticket = "";
-
-  async ask(step: StepName, sale = 0, pays = 0): Promise<Record<string, string>> {
-    const request: Ask = { step, pub: this.address, sale, percent: pays, expires: Math.floor(Date.now() / 1000) + 60 };
-    const sig = Buffer.from(this.key.sign(Buffer.from(askText(request)))).toString("base64");
-    const r = await fetch(`${SITE}/api/demo`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...request, sig, ticket: this.ticket }),
-      signal: AbortSignal.timeout(60_000),
-    });
-    const body = (await r.json()) as Record<string, string>;
-    if (!r.ok) throw new Error(`our test issuer said: ${body.error ?? r.status}`);
-    return body;
-  }
-  /** A wallet with 100 test shares, and the issuer's approval for the contract that will hold them. */
-  async start(): Promise<void> {
-    for (let i = 0; ; i++) {
-      const got = await this.ask("now");
-      const tx = new Transaction(got.xdr!, NETWORK);
-      if (tx.operations.some((o) => o.source === this.address)) tx.sign(this.key);
-      if ((await submit(tx)).ok) {
-        this.ticket = got.ticket!;
-        break;
-      }
-      if (i === 3) throw new Error("the testnet was busy. Please run this again");
-    }
-    await this.ask("approve");
+/** Somebody with a new wallet, whose steps are checked on the ledger. */
+class Holder extends TestHolder {
+  constructor() {
+    super(SITE);
   }
   /** Lock the shares, be bought and be paid, in one transaction. */
   async sell(): Promise<{ id: number; hash: string }> {

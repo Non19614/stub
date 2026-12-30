@@ -6,29 +6,33 @@ import { useEffect, useRef } from "react";
 import { HAS_POOL } from "../lib/pool";
 
 const MAIN = [
-  ["/market", "Market"],
-  ["/buy", "Buy"],
   ...(HAS_POOL ? ([["/lend", "Lend"]] as const) : []),
   ["/issuers", "Issuers"],
 ] as const;
-const MORE = [
+const PROOF = [
   ["/check", "Check every claim"],
   ["/ten-funds", "Is 70% a fair price?"],
   ["/stuck", "Who is stuck on Stellar"],
   ["/real-case", "A real fund, replayed"],
   ["/break", "Try to break it"],
 ] as const;
+/** The other ways to use Stub. */
+const MORE = [
+  ["/market", "Market: take the best bid"],
+  ["/buy", "Buy, also from Arc"],
+  ["/sell", "Sell to two test buyers"],
+] as const;
 
 /** The floating menu. On a phone, everything but the button folds into "Menu". */
 export function Bar() {
-  const box = useRef<HTMLDetailsElement>(null);
+  const nav = useRef<HTMLElement>(null);
   useEffect(() => {
+    const lists = () => nav.current?.querySelectorAll("details") ?? [];
     const close = (e: Event) => {
-      const d = box.current;
-      if (d?.open && !(e.target instanceof Node && d.contains(e.target))) d.open = false;
+      for (const d of lists()) if (d.open && !(e.target instanceof Node && d.contains(e.target))) d.open = false;
     };
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && box.current) box.current.open = false;
+      if (e.key === "Escape") for (const d of lists()) d.open = false;
     };
     document.addEventListener("click", close);
     document.addEventListener("keydown", key);
@@ -47,15 +51,25 @@ export function Bar() {
         </svg>
         Stub
       </Link>
-      <nav aria-label="Main">
+      <nav aria-label="Main" ref={nav}>
         {MAIN.map(([href, name]) => (
           <Link key={href} href={href} className="wide-only">
             {name}
           </Link>
         ))}
-        <details ref={box}>
+        <details className="wide-only">
+          <summary>Proof</summary>
+          <div>
+            {PROOF.map(([href, name]) => (
+              <Link key={href} href={href}>
+                {name}
+              </Link>
+            ))}
+          </div>
+        </details>
+        <details>
           <summary>
-            <span className="wide-only">Proof</span>
+            <span className="wide-only">More</span>
             <span className="phone-only">Menu</span>
           </summary>
           <div>
@@ -66,6 +80,11 @@ export function Bar() {
             ))}
             {MORE.map(([href, name]) => (
               <Link key={href} href={href}>
+                {name}
+              </Link>
+            ))}
+            {PROOF.map(([href, name]) => (
+              <Link key={href} href={href} className="phone-only">
                 {name}
               </Link>
             ))}
