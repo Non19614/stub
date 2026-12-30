@@ -116,7 +116,7 @@ SPX's issuer may extend its term to 2031, and BB1's may repay early. An address 
 | [Issuers](https://stub-puce.vercel.app/issuers) | Enter a token from Stellar mainnet, or a fund's contract from testnet | What the issuer would have to do, what they keep control of, and whether the two functions are there |
 | [Try to break it](https://stub-puce.vercel.app/break) | Send real attacks at your own sale and watch the contract refuse them | "Attack stopped. No money moved." on all four |
 | [Real case](https://stub-puce.vercel.app/real-case) | Move a bid and compare three endings of KBS Legacy, from its own filings | With a bid of $5.00 and half of the rest: $6.65 a share. Selling outright paid $6.19, waiting paid $8.47 |
-| [Ten real funds](https://stub-puce.vercel.app/ten-funds) | Move the price and the split | At 70% and half: the lenders lose 6.9% in all. At 60% they make 2.8% |
+| [23 real funds](https://stub-puce.vercel.app/ten-funds) | Move the price and the split, or choose which funds | At 70% and half: the lenders make 6.7% on all 23, and lose 6.9% on the first ten. At 60%: 17.8% and 2.8% |
 | [Check every claim](https://stub-puce.vercel.app/check) | Nothing: two checks run by themselves | The live contracts match the source, and the robot's record |
 | [Who is stuck on Stellar](https://stub-puce.vercel.app/stuck) | Fund and bond tokens on mainnet: who holds them, until when, and whether anyone is buying | 2 of 26 tokens locked until 2029, with about $464 waiting to buy one and nothing for the other |
 

@@ -60,15 +60,16 @@ flowchart LR
 
 ## Is 70% a fair price?
 
-I tested it on ten real funds that sold everything and paid their holders back, with figures from their SEC filings. I wrote down first what would be a fail. **It failed:**
+**For lenders, about break-even.** I tested it on 23 real funds that closed, with what each said a share was worth and what it then paid. Lenders make 6.7% in all, or 1.7% without one unusual fund. That is before interest, and some payments took years.
 
-| Ten sales of shares said to be worth 10.00 each | |
-|---|---|
-| Sellers, had they all waited | 74.22 |
-| Sellers, with Stub | **79.05** |
-| Lenders | **lose 4.83**, or 6.9% of what they paid. They lose on 3 of the 10 funds |
+| Lenders, before interest | Pool pays 70% (mine) | Pool pays 60% |
+|---|---|---|
+| First test, ten funds. **It failed** | **lose 6.9%**, on 3 of 10 | make 2.8% |
+| Second test, 13 other funds | make 17.1%, lose on 2 of 13 | make 29.4% |
+| All 23 | make 6.7%, lose on 5 of 23 | make 17.8% |
+| All but BRIX, which paid twice what it had said | make 1.7%, lose on 5 of 22 | make 12.2% |
 
-So 70% protects sellers, and is too generous to a fund in real trouble. That is why whoever opens a pool sets its price, and sees [beside the slider](https://stub-puce.vercel.app/issuers) what that price would have done on these ten funds. [Try other terms on the same funds](https://stub-puce.vercel.app/ten-funds), or read [the rule and what it cannot show](docs/measure/ten-funds.md).
+I worked out 60% after seeing the results, so it is not a test I passed. 70% is kinder to sellers. 60% pays lenders better. Whoever opens the pool chooses, and sees [beside the slider](https://stub-puce.vercel.app/issuers) what that price would have done. [Every fund, with its filings](https://stub-puce.vercel.app/ten-funds), and the two rules: [first](docs/measure/ten-funds.md), [second](docs/measure/guarantee.md). I wrote each before looking up its funds, but GitHub cannot prove that: each was published with its result.
 
 ## Where to look, for each judging question
 
@@ -76,7 +77,7 @@ So 70% protects sellers, and is too generous to a fund in real trouble. That is 
 |---|---|
 | **Working product** | [Sell in one press](https://stub-puce.vercel.app/now), [be the lender](https://stub-puce.vercel.app/lend), [trade with another person](https://stub-puce.vercel.app/market). [A robot](https://github.com/Non19614/stub/tree/proof) uses the live site as a new visitor and records every fault |
 | **Innovation** | You are paid at once, and again when the fund pays, with [a contract making the split](contracts/sale/src/lib.rs) instead of a promise. Keeping a right to a later payment is an old idea in company takeovers. Here it works for a locked fund token, in the same transaction as the cash |
-| **Market fit** | [Any issuer can open a pool](https://stub-puce.vercel.app/issuers). [Ten real funds](https://stub-puce.vercel.app/ten-funds). [Why a buyer would bid](docs/details.md#why-would-a-buyer-bid), and [how Stub could earn](docs/details.md#how-stub-could-earn-and-what-a-first-real-sale-needs) |
+| **Market fit** | [Any issuer can open a pool](https://stub-puce.vercel.app/issuers). [23 real funds](https://stub-puce.vercel.app/ten-funds). [Why a buyer would bid](docs/details.md#why-would-a-buyer-bid), and [how Stub could earn](docs/details.md#how-stub-could-earn-and-what-a-first-real-sale-needs) |
 | **Code quality** | 176 contract tests, the pools' against [Blend's own compiled code](contracts/pool/src/test.rs). [229 bugs planted on purpose](scripts/breaks.ts): 226 caught, and the other three change nothing that matters |
 
 ## How to run
@@ -94,7 +95,7 @@ These need no key and check the live site (run `git checkout deployment.json` fi
 
 ```
 npm run check:live       # the live contracts are this source
-npm run test:unit        # 96 tests of the app
+npm run test:unit        # 101 tests of the app
 npm run a11y             # every live page: accessibility, console errors (needs Chrome)
 npm run visit            # the robot, about 10 minutes (needs Chrome)
 ```

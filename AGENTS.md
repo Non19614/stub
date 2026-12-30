@@ -21,7 +21,7 @@ Bring the live ones back with `git checkout deployment.json`.
 - `contracts/holder`: holds the shares of one sale, and nothing else.
 - `contracts/discount`: the pool behind the main button. `sell_now` pays 70% of what the fund says a
   share is worth. Its cash waits in Blend.
-- `lib/funds.ts`: ten real funds and the sums on them. `docs/measure/ten-funds.md` is the rule.
+- `lib/funds.ts`: 23 real funds and the sums on them. `docs/measure/ten-funds.md` and `guarantee.md` are the rules.
 - `lib/own.ts`, `lib/own-server.ts`, `app/fund`: a fund that a visitor opens, with those same contracts.
 - `contracts/pool`: the same for a fund with a fixed price. It pays 96%.
 - `contracts/fund`, `contracts/quarterly`, `contracts/stated`: test funds, ours.

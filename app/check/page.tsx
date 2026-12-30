@@ -107,6 +107,16 @@ const GROUPS: { name: string; claims: Claim[] }[] = [
           </>
         ),
       },
+      {
+        says: "On 23 real funds, our 70% would have been about break-even for the lenders",
+        more: "They make 6.7% in all, or 1.7% without one unusual fund. That is before interest, and before the wait.",
+        proof: (
+          <>
+            <Link href="/ten-funds">Both tests</Link>
+            <a href={`${REPO}/blob/main/docs/measure/guarantee.md`}>The second rule</a>
+          </>
+        ),
+      },
     ],
   },
   {

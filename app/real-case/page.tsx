@@ -108,7 +108,7 @@ export default function Page() {
       </section>
       <section>
         <Link href="/ten-funds" className="go">
-          See ten real funds
+          See 23 real funds
         </Link>
       </section>
     </>

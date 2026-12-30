@@ -41,3 +41,12 @@ September 2015, and holders voted in November 2016. Each sale is assumed on the 
 at the same size, and before interest. No such sale happened.
 
 The figures and their filings are in [`lib/funds.ts`](../../lib/funds.ts). `npm run test:unit` checks the sums.
+
+---
+
+*Added on 30 December 2026, after the second test. Nothing above is edited.*
+
+**BRIX REIT had finished.** The line above says that it was still paying. That was wrong: it made its last payment in
+April 2022 ([filing](https://www.sec.gov/Archives/edgar/data/1723028/000172302822000003/brixreit-2022328x1ufinalli.htm)).
+It is counted in [the second test](guarantee.md), as are CNL Lifestyle Properties, Rodin Income Trust and Inland
+Residential Properties Trust, whose stated value has been found.

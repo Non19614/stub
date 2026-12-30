@@ -1,6 +1,7 @@
-// Ten real funds that sold everything and paid their holders back: what each one said a share
+// 23 real funds that sold everything and paid their holders back: what each one said a share
 // was worth before that, and what it then paid. US dollars per share, from filings with the US
-// regulator (SEC). The rule for choosing them is docs/measure/ten-funds.md. Safe for the browser.
+// regulator (SEC). The rules for choosing them are
+// docs/measure/ten-funds.md and docs/measure/guarantee.md. Safe for the browser.
 
 import { endingFor, type Chosen } from "./own";
 import { ONE_PRESS } from "./pool";
@@ -15,11 +16,13 @@ export interface RealFund {
   saidSource: string;
   /** Every payment after that vote, added up. */
   paid: string;
+  /** The page links to the last one, so that one shows the amount. */
   paidSources: readonly string[];
   /** Its holders voted after 2022: outside the window as first written. */
   added?: true;
 }
 
+/** The first ten. */
 export const FUNDS: readonly RealFund[] = [
   {
     name: "CNL Growth Properties",
@@ -114,6 +117,117 @@ export const FUNDS: readonly RealFund[] = [
   },
 ];
 
+/** The second test: other funds, looked up after the first test had failed. */
+export const MORE: readonly RealFund[] = [
+  {
+    name: "American Realty Capital Healthcare Trust III",
+    said: "17.64",
+    day: "2017-07-18",
+    saidSource: `${SEC}/1609234/000160923418000014/hctiii930201810-q.htm`,
+    paid: "18.04", // 15.75 + 2.29
+    paidSources: [`${SEC}/1609234/000114420419012516/tv515602_ex99-1.htm`],
+  },
+  {
+    name: "CNL Healthcare Properties II",
+    said: "9.92",
+    day: "2018-12-31",
+    saidSource: `${SEC}/1648383/000156459019031150/chpii-10q_20190630.htm`,
+    paid: "9.32",
+    paidSources: [`${SEC}/1648383/000119312520082425/d878278d8k.htm`],
+  },
+  {
+    name: "CNL Lifestyle Properties",
+    said: "2.10",
+    day: "2016-12-06",
+    saidSource: `${SEC}/1045450/000119312517009951/d284269ds4a.htm`,
+    paid: "2.33", // 2.17, mostly in listed shares, + 0.16
+    paidSources: [`${SEC}/0001261159/000119312517366112/d496885dex992.htm`],
+  },
+  {
+    name: "NorthStar/RXR New York Metro",
+    said: "8.49",
+    day: "2018-05-10",
+    saidSource: `${SEC}/0001603671/000160367118000044/rxr0331201810-q.htm`,
+    paid: "9.1877",
+    paidSources: [`${SEC}/0001603671/000160367118000078/nsrxr8-k10222018.htm`],
+  },
+  {
+    name: "Guggenheim Credit Income Fund 2019",
+    said: "22.67",
+    day: "2020-12-31",
+    saidSource: `${SEC}/1618694/000161869421000014/ex991feedersoverview-2020.htm`,
+    paid: "22.57", // at least: what it had declared by 15 May 2025. A last payment, if any, was due in August
+    paidSources: [`${SEC}/1618696/000182126825000121/gug89017gcif2019.htm`, `${SEC}/1618696/000139834425009690/fp0093661-2_ex991.htm`],
+  },
+  {
+    name: "Rodin Income Trust",
+    said: "23.18",
+    day: "2022-08-10",
+    saidSource: `${SEC}/1664780/000156459022029073/rit-10q_20220630.htm`,
+    paid: "22.52",
+    paidSources: [`${SEC}/1664780/000095017022026687/rit-20221212.htm`],
+  },
+  {
+    name: "Inland Residential Properties Trust",
+    said: "23.15",
+    day: "2018-02-02",
+    saidSource: `${SEC}/0001595627/000089262618000018/iresi-8k20180203.htm`,
+    paid: "20.93", // 4.53 + 8.59 + 7.81
+    paidSources: [`${SEC}/1595627/000089262619000058/iresi-8k20190404.htm`, `${SEC}/1595627/000089262619000098/iresi-8k20190916.htm`],
+  },
+  {
+    name: "Industrial Income Trust",
+    said: "11.04",
+    day: "2015-01-22",
+    saidSource: `${SEC}/1464720/000119312515068923/d840571d10k.htm`,
+    paid: "11.1109", // 10.56 + 0.5509
+    paidSources: [`${SEC}/1625941/000104746919004916/a2237619zs-11a.htm`, `${SEC}/0001464720/000110465917074625/a17-28796_18k.htm`],
+  },
+  {
+    name: "Industrial Property Trust",
+    said: "12.33",
+    day: "2018-11-30",
+    saidSource: `${SEC}/1558441/000104746919004824/a2239522zex-99_1.htm`,
+    paid: "13.72", // 12.54 + 1.18
+    paidSources: [`${SEC}/1558441/000110465920085254/tm2025020d1_ex99-2.htm`],
+  },
+  {
+    name: "Behringer Harvard Short-Term Opportunity Fund I",
+    said: "1.93",
+    day: "2012-12-14",
+    saidSource: `${SEC}/0001179351/000114420412068031/v330319_8k.htm`,
+    paid: "1.19", // nothing in 2013 and 2014, then 1.19
+    paidSources: [`${SEC}/0001179351/000114420415018566/v404269_10k.htm`, "http://pdf.secdatabase.com/2964/0001144204-15-068990.pdf"],
+  },
+  {
+    name: "Behringer Harvard Mid-Term Value Enhancement Fund I",
+    said: "5.05",
+    day: "2011-01-14",
+    saidSource: "https://last10k.com/sec-filings/1179352/0001144204-11-022435.htm",
+    paid: "4.63", // 1.22 + 0.38 + 3.03
+    paidSources: [`${SEC}/0001179352/000114420412018118/v307026_10k.htm`, `${SEC}/0001179352/000114420414038748/v381858_8k.htm`],
+  },
+  {
+    name: "Moody National REIT II",
+    said: "17.25",
+    day: "2024-03-26",
+    saidSource: `${SEC}/1615222/000199937124007223/ex99-1.htm`,
+    paid: "0", // it expected about 0, and none of its filings shows a payment
+    paidSources: [`${SEC}/1615222/000199937126007167/0001999371-26-007167-index.htm`, `${SEC}/1615222/000199937125017888/mnrtii-10q_093025.htm`],
+  },
+  {
+    name: "BRIX REIT",
+    said: "0.32",
+    day: "2020-05-22",
+    saidSource: `${SEC}/1723028/000172302822000003/brixreit-2022328x1ufinalli.htm`,
+    paid: "0.74",
+    paidSources: [`${SEC}/1723028/000172302822000003/brixreit-2022328x1ufinalli.htm`],
+  },
+];
+export const ALL: readonly RealFund[] = [...FUNDS, ...MORE];
+/** BRIX paid more than twice what it had said, and lifts every total. This is all of them without it. */
+export const CAREFUL: readonly RealFund[] = ALL.filter((f) => f.name !== "BRIX REIT");
+
 /** A decimal amount as a whole number of billionths. */
 function parts(s: string): bigint {
   const [whole, rest = ""] = s.split(".");
@@ -157,6 +271,18 @@ export function sumOf(funds: readonly RealFund[], c: Chosen): Sum {
     if (o.lenders < 0n) s.losing++;
   }
   return s;
+}
+/** What selling to the pool cost the sellers against waiting, and when their money came. */
+export function sellersSay(s: Sum): string {
+  const change = (Number(s.seller - s.waited) / Number(s.waited)) * 100;
+  const about = `about ${Math.abs(change).toFixed(0)}%`;
+  const first =
+    Math.abs(change) < 0.5
+      ? "Selling to Stub changed little for these sellers overall"
+      : change < 0
+        ? `Selling to Stub cost these sellers ${about} overall`
+        : `Selling to Stub left these sellers ${about} better off overall`;
+  return `${first}, and ${s.put * 2n > s.seller ? "most" : "less than half"} of the money came on day one.`;
 }
 /** A percentage with its sign, to one place. */
 export const percent = (n: number): string => `${n < 0 ? "−" : "+"}${Math.abs(n).toFixed(1)}%`;

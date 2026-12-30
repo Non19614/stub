@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./home.css";
 import { money } from "../lib/demo";
-import { FUNDS, near, sumOf } from "../lib/funds";
+import { ALL, CAREFUL, made, percent, sumOf } from "../lib/funds";
 import { HAS_POOL, OFFERS, HAS_STUCK, cashNow } from "../lib/pool";
 import { Count, Seen } from "./seen";
 import { Two } from "./two";
@@ -19,8 +19,9 @@ const SELL = HAS_POOL ? "/now" : "/sell";
 const SOURCE = "https://investinglive.com/news/investors-demand-156-billion-from-private-credit-get-back-just-59-billion-20260703/";
 const TESTS = "https://github.com/Non19614/stub/blob/main/docs/details.md#how-it-was-tested";
 
-/** Ten sales of shares said to be worth 10.00, on our own pool's terms. */
-const TEN = sumOf(FUNDS, { pay: 70, share: 50 });
+/** Our own pool's terms, on every real fund we tested. */
+const OURS = { pay: 70, share: 50 };
+const TESTED = sumOf(ALL, OURS);
 
 /** A sale of 10 shares when the fund pays all it said, before interest, like the two cards below. */
 const HANGING = [
@@ -99,7 +100,7 @@ export default function Home() {
                 Do it for real, on testnet
               </Link>
               <Link className="pill light" href="/ten-funds">
-                What ten real funds paid <Arrow />
+                What 23 real funds paid <Arrow />
               </Link>
             </p>
           </Two>
@@ -264,11 +265,11 @@ export default function Home() {
           </Link>
           <Link className="tile" href="/ten-funds">
             <h3>Is 70% a fair price?</h3>
-            <p>Tested on ten real funds. For the lenders, no.</p>
+            <p>Tested on 23 real funds. For lenders, about break-even.</p>
             <ul className="lines box">
-              <Row name="All ten waited" value={near(TEN.waited)} />
-              <Row name="All ten used Stub" value={near(TEN.seller)} look="best" />
-              <Row name="The lenders" value={`−${near(TEN.lenders)}`} />
+              <Row name="Lenders, all 23" value={percent(made(TESTED))} />
+              <Row name="Without one unusual fund" value={percent(made(sumOf(CAREFUL, OURS)))} />
+              <Row name="They lose on" value={`${TESTED.losing} of ${TESTED.count}`} />
             </ul>
           </Link>
           {HAS_STUCK && (

@@ -88,11 +88,13 @@ every milestone by attacking our own work.
   than 100 days.
 - **If the fund never pays, the lenders lose all they paid.** The seller keeps the cash. A real
   pool would have to choose its funds with care, and this one leaves that to whoever makes it.
-- **The 70% is our choice, and it failed our own test.** It lies between what two sets of real buyers
-  [offered](docs/details.md#why-would-a-buyer-bid). On [ten real funds](docs/measure/ten-funds.md) its
-  lenders would have lost 6.9% in all, and lost on three of them. On the eight funds of the window as
-  first written they would have made 13.1%. Ten funds are few, all of them owned buildings, and no
-  market has tested this price.
+- **The 70% is our choice, and for lenders it is about break-even.** It lies between what two sets of
+  real buyers [offered](docs/details.md#why-would-a-buyer-bid). It failed our first test: on
+  [ten real funds](docs/measure/ten-funds.md) lenders would have lost 6.9% in all, and lost on three.
+  On [13 others](docs/measure/guarantee.md) they would have made 17.1%. All 23 together: 6.7%, or 1.7%
+  without BRIX, which paid more than twice what it had said. That is before interest and before the
+  wait, so it is not a good return. One more bad fund, Realmark V, could not be counted: as a total
+  loss it takes the 6.7% to 2.2%, and the 1.7% to a loss of 2.7%. No market has tested this price.
 - **When a fund starts to pay less than it said, the first to leave does better.** Until
   somebody calls `collect`, that sale still counts at what it cost, or at the fund's last word
   if that is lower. Our page calls it in the next step, our server does too, and anyone can.

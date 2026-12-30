@@ -1,18 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { FUNDS, near, kept, made, outcome, percent, sumOf } from "../../lib/funds";
+import { ALL, CAREFUL, FUNDS, MORE, near, kept, made, outcome, percent, sellersSay, sumOf } from "../../lib/funds";
 import { OWN_CHOICES, OWN_FIRST, type Chosen } from "../../lib/own";
 import { Slider } from "../slider";
 
 const signed = (n: bigint): string => (n < 0n ? `−${near(n)}` : `+${near(n)}`);
 
+const SETS = [
+  ["All 23", ALL],
+  ["Without BRIX", CAREFUL],
+  ["The first ten", FUNDS],
+  ["The 13 new", MORE],
+] as const;
+
 export function Ten() {
   const [c, setC] = useState<Chosen>(OWN_FIRST);
-  const [all, setAll] = useState(true);
-  const funds = all ? FUNDS : FUNDS.filter((f) => !f.added);
+  const [at, setAt] = useState(0);
+  const funds = SETS[at]![1];
   const s = sumOf(funds, c);
-  const better = s.seller > s.waited;
   return (
     <>
       <div className="locked">
@@ -23,10 +29,10 @@ export function Ten() {
             <Slider name="The seller's share of the rest" value={c.share} range={OWN_CHOICES.share} show={`${c.share}%`} set={(share) => setC({ ...c, share })} />
             <fieldset>
               <legend>Which funds</legend>
-              {[true, false].map((v) => (
-                <label key={String(v)} data-on={v === all}>
-                  <input type="radio" name="funds" checked={v === all} onChange={() => setAll(v)} />
-                  {v ? "All ten" : "The first eight"}
+              {SETS.map(([name], i) => (
+                <label key={name} data-on={i === at}>
+                  <input type="radio" name="funds" checked={i === at} onChange={() => setAt(i)} />
+                  {name}
                 </label>
               ))}
             </fieldset>
@@ -54,8 +60,8 @@ export function Ten() {
             </div>
           </dl>
           <p className="small">
-            {better ? "Together the sellers do better than by waiting." : "Together the sellers would have done better by waiting. They had cash on day one."}{" "}
-            USDC, before interest.
+            {sellersSay(s)}{" "}
+            USDC, before interest and before the wait.
           </p>
         </article>
       </div>
