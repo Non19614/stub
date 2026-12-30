@@ -14,7 +14,7 @@ import { readSale } from "../lib/calls";
 import { FROM_ARC, USDC } from "../lib/money";
 import { UNIT } from "../lib/demo";
 import { QUARTERLY } from "../lib/quarterly";
-import { BLEND_USDC, GIFT, HAS_POOL, HAS_STUCK, OFFERS, STEADY, STUCK, cashNow, ending, readPool, readUnits, type Offer } from "../lib/pool";
+import { BLEND_USDC, GIFT, HAS_POOL, HAS_STUCK, LOWER, OFFERS, STEADY, STUCK, cashNow, ending, paysOf, readPool, readUnits, type Offer } from "../lib/pool";
 import { Keypair, balance } from "../lib/stellar";
 import type { Check, Run, Visit } from "./record";
 
@@ -131,7 +131,7 @@ async function waitOut(page: Page): Promise<number> {
 }
 /** One press: the shares are locked, Blend pays the pool, the pool buys. Then the fund pays, and the stub. */
 async function sellTo(page: Page, o: Offer, percent: number): Promise<number> {
-  await page.goto(`${URL}/now`, { waitUntil: "networkidle" });
+  await page.goto(`${URL}/now${o === LOWER ? "?pays=60" : ""}`, { waitUntil: "networkidle" });
   if (OFFERS.length > 1) await page.locator(`label:has-text("${o.kind === "stuck" ? "I am stuck in it" : "It pays on time"}") input`).check();
   const cash = cashNow(o);
   await press(page, new RegExp(`^Sell now for ${(Number(cash) / 1e7).toFixed(2).replace(".", "\\.")} USDC$`), "sold");
@@ -150,19 +150,19 @@ async function sellTo(page: Page, o: Offer, percent: number): Promise<number> {
   return id;
 }
 /** Put test USDC in the pool, and take it out. There is no sale, so the number is 0. */
-async function lend(page: Page): Promise<number> {
-  await page.goto(`${URL}/lend`, { waitUntil: "networkidle" });
-  const p = await readPool(OFFERS[0]!);
+async function lend(page: Page, o: Offer): Promise<number> {
+  await page.goto(`${URL}/lend?pays=${paysOf(o)}`, { waitUntil: "networkidle" });
+  const p = await readPool(o);
   await stepOf(page, /^Put 10 test USDC in$/, "Your 10 USDC is in the pool, and in Blend");
   const key = await page.evaluate(() => localStorage.getItem("stub_wallet") ?? "");
   const me = Keypair.fromSecret(key).publicKey();
-  if ((await readUnits(OFFERS[0]!, me)) <= 0n) throw new Error("the pool knows nothing of this lender");
+  if ((await readUnits(o, me)) <= 0n) throw new Error("the pool knows nothing of this lender");
   await stepOf(page, /^Take it all out$/, "Your money left Blend and reached your wallet");
   const has = await balance(BLEND_USDC, me);
   // Joining pays for waiting shares at the most they can bring in, and leaving pays what they
   // cost. So a short stay costs exactly this, give or take what others do in the meantime.
   const due = (GIFT * (p.inBlend + p.low)) / (p.inBlend + p.high);
-  if ((await readUnits(OFFERS[0]!, me)) !== 0n || has < due - 5n * CENT || has > GIFT + CENT) throw new Error(`the lender ended with ${has}, not about ${due}`);
+  if ((await readUnits(o, me)) !== 0n || has < due - 5n * CENT || has > GIFT + CENT) throw new Error(`the lender ended with ${has}, not about ${due}`);
   return 0;
 }
 /**
@@ -262,7 +262,9 @@ async function main(): Promise<void> {
     run.visits.push(await visit(browser, "sell at a discount, the fund pays 80%", (p) => sellTo(p, STUCK, 80)));
     run.visits.push(await visit(browser, "sell at a discount, the fund pays 60%", (p) => sellTo(p, STUCK, 60)));
   }
-  if (HAS_POOL) run.visits.push(await visit(browser, "lend to the pool", lend));
+  if (LOWER.pool) run.visits.push(await visit(browser, "sell to the pool that pays 60%", (p) => sellTo(p, LOWER, 80)));
+  if (HAS_POOL) run.visits.push(await visit(browser, "lend to the pool", (p) => lend(p, OFFERS[0]!)));
+  if (LOWER.pool) run.visits.push(await visit(browser, "lend to the pool that pays 60%", (p) => lend(p, LOWER)));
   if (HAS_STUCK) run.visits.push(await visit(browser, "open a pool for a new fund, and sell to it", ownFund));
   await browser.close();
   run.checks.push(command("the live contracts match the source", "check:live"));

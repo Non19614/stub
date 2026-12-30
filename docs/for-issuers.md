@@ -49,7 +49,7 @@ Run them: `npm run contracts:test`
 ## Four steps
 
 1. **Approve the fund.** The admin of the Stub contract calls `approve(fund, shares, cash)`.
-   On the contract we deployed that is us, so put your own copy on testnet: `npm run demo`.
+   On the contract we deployed that is us, so put your own copy on testnet: `npm run demo:own`.
 2. **Approve the holding contract.** If your shares need the issuer's approval, each sale's
    shares need it too. `next_holder(seller)` says where they will be, before the seller lists.
 3. **The seller lists** with `list(terms)`: how many shares, the lowest bid, the buyer's

@@ -41,7 +41,7 @@ import { openSaleOf } from "./live";
 import { arcBalance, attested, burn } from "./arc";
 import { FORWARDER, readMessage } from "./cctp";
 import { ARC_BID, ARC_LOWEST, FROM_ARC, HAS_ARC, TUSD, USDC, USDC_ISSUER, type Money } from "./money";
-import { BLEND_USDC, BLEND_USDC_ISSUER, GIFT, HAS_POOL, MAX_GIFTS, OFFERS, ONE_PRESS, STUCK } from "./pool";
+import { BLEND_USDC, BLEND_USDC_ISSUER, GIFT, HAS_POOL, MAX_GIFTS, OFFERS, ONE_PRESS, STUCK, offerOf } from "./pool";
 import { POOL_SIZE, buyerKey, houseKey, issuerKey, lenderKey, poolKey, senderFor, sign } from "./keys";
 import { isQuarterly, readRoom } from "./quarterly";
 import { NotPaidFor, newWallet, paidCall } from "./passkey-wallet";
@@ -515,7 +515,7 @@ async function ownSale(ask: Ask, mine: string, tester = ""): Promise<SaleView> {
   const demo =
     [TUSD, FROM_ARC].some((m) => m.fund && s.fund === m.fund && s.count === m.shares) ||
     (isQuarterly(s.fund) && s.count === SHARES) ||
-    (s.fund === STUCK.fund && s.claim === STUCK.pool && s.count === ONE_PRESS);
+    (s.fund === STUCK.fund && offerOf(s.claim)?.kind === "stuck" && s.count === ONE_PRESS);
   if (!demo) throw new Refusal("Not a demo sale.");
   return s;
 }

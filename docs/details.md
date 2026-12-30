@@ -159,6 +159,7 @@ flowchart LR
 | Stub | [`CB777YQ2…BORASD`](https://stellar.expert/explorer/testnet/contract/CB777YQ2DGYLXSJ577PN43AA6X2QGOWXWHULQYXCXJDHHZ23F2BORASD) |
 | Test fund | [`CDBBVYQY…CCSEX`](https://stellar.expert/explorer/testnet/contract/CDBBVYQYRPI7Z56PIHTYP22URTTS6AKQEBQCM5JF4NJEWOJOL3PCCSEX) |
 | The pool that pays 70% (`stuckPool`) | [`CBBW4LUY…OHKBNM`](https://stellar.expert/explorer/testnet/contract/CBBW4LUY3FWCZZWIWVGHRMAWROOPTX4RYXL4Z27T2SGOD4RPRQOHKBNM) |
+| The pool that pays 60%, same fund (`pool60`) | [`CCRSFWXH…FNMFJBL`](https://stellar.expert/explorer/testnet/contract/CCRSFWXHOULF6QTMAWCAVSALEDAHIL2Q6PWC4EVRR72P3AFD3FNMFJBL) |
 | The fund it buys from, which states its own value | [`CBDRTRIU…RUOKZC`](https://stellar.expert/explorer/testnet/contract/CBDRTRIUUVWQSFPEOBUUB2WLGRZ3MNCYG3SY6JCDTBFAA735ONRUOKZC) |
 | The pool that pays 96% | [`CD63KF6M…WUKLOM3`](https://stellar.expert/explorer/testnet/contract/CD63KF6MZ5CRZXKI4WACHFRO6MMNGZT7OJCZFVU725ACUFZEYWUKLOM3) |
 | Test fund that lets out 40 shares a quarter | In [`deployment.json`](../deployment.json), as `quarterlyFund` |
@@ -183,13 +184,13 @@ flowchart LR
 - **The pools are tested against the real Blend.** Their tests run Blend's own compiled code with its live numbers, copied from testnet by [`scripts/blend-copy.ts`](../scripts/blend-copy.ts).
 - **229 bugs planted on purpose**, such as deleting "the seller must sign". The tests notice 226. The other three change nothing that matters.
 - **Every page is checked** on a laptop and a phone size with axe, for the WCAG 2.1 A and AA rules it can test. It finds nothing.
-- **A robot uses the live site as a new visitor**, a few times a day, and [writes down every result](https://github.com/Non19614/stub/tree/proof), failures included. Since 29 December it also trades with itself in three browsers: one sells, two bid against each other. It also sells in the quarterly fund and waits three times for its clock. Since 30 December it also sells to both pools in one press, makes the fund behind the 70% pool pay 100%, 80% and 60%, and lends. It also opens a pool for a new fund of its own, and sells there from another browser.
+- **A robot uses the live site as a new visitor**, a few times a day, and [writes down every result](https://github.com/Non19614/stub/tree/proof), failures included. Since 29 December it also trades with itself in three browsers: one sells, two bid against each other. It also sells in the quarterly fund and waits three times for its clock. Since 30 December it also sells to all three pools in one press, makes the fund behind the 70% pool pay 100%, 80% and 60%, and lends. It also opens a pool for a new fund of its own, and sells there from another browser.
 
 ## Settings for your own copy
 
 | Environment variable | Needed? | What it is |
 |---|---|---|
-| `ISSUER_SECRET` | `npm run demo` makes it, in `.env` | The key of the throwaway test issuer. Testnet only |
+| `ISSUER_SECRET` | Only for your own contracts. `npm run demo:own` makes it, in `.env` | The key of the throwaway test issuer. Testnet only |
 | `NEW_VISITORS_PER_ADDRESS` | No, 60 if left out | New test wallets a day for one network address |
 
 Your copy leaves out USDC from Arc, because it needs test USDC from a faucet. It works on the [live site](https://stub-puce.vercel.app/buy).

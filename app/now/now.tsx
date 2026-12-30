@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import deployment from "../../deployment.json";
 import { readSale } from "../../lib/calls";
 import { STUCK_PAYOUTS, money } from "../../lib/demo";
-import { BLEND_USDC, OFFERS, cashNow, ending, offerOf, readPool, type Offer } from "../../lib/pool";
+import { BLEND_USDC, LOWER, OFFERS, askedFor, cashNow, ending, offerOf, paysOf, readPool, type Offer } from "../../lib/pool";
 import { readRoom, readRules, type Rules } from "../../lib/quarterly";
 import { txLink } from "../../lib/stellar";
 import { inTime, useClock } from "../clock";
@@ -28,6 +28,9 @@ const NAME = {
   steady: { title: "It pays on time", more: "Its price is fixed" },
 } as const;
 
+/** The main button pays 70%. The 60% pool is here only for somebody who comes for it. */
+const USUAL = OFFERS.filter((o) => o !== LOWER);
+
 /** What really happened, read from the contract once the fund has paid. */
 interface End {
   stub: bigint;
@@ -41,7 +44,8 @@ export function Now({ children }: { children: React.ReactNode }) {
   const { plan, run, press, busy, setBusy, setError } = steps;
   const [phase, setPhase] = useState<Phase>("start");
   const [offer, setOffer] = useState<Offer>(OFFERS[0]!);
-  const [most, setMost] = useState<Partial<Record<Offer["kind"], bigint>>>({});
+  const [most, setMost] = useState<Record<string, bigint>>({});
+  const [choice, setChoice] = useState(USUAL);
   const [rules, setRules] = useState<Rules | null>(null);
   const [end, setEnd] = useState<End | null>(null);
   const [sold, setSold] = useState("");
@@ -60,8 +64,13 @@ export function Now({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     for (const o of OFFERS) {
-      readPool(o).then((p) => setMost((was) => ({ ...was, [o.kind]: p.most })), () => {});
+      readPool(o).then((p) => setMost((was) => ({ ...was, [o.pool]: p.most })), () => {});
       if (o.kind === "steady") readRules(o.fund).then(setRules, () => {});
+    }
+    const asked = askedFor(window.location.search);
+    if (asked) {
+      setOffer(asked);
+      if (asked === LOWER) setChoice([LOWER, ...USUAL.filter((o) => o.kind !== "stuck")]);
     }
     // Pick up a sale whose stub is still to come.
     const old = me.resume("now_sale");
@@ -93,7 +102,7 @@ export function Now({ children }: { children: React.ReactNode }) {
   const stuck = offer.kind === "stuck";
   const cash = cashNow(offer);
   const full = ending(offer, 100);
-  const can = most[offer.kind];
+  const can = most[offer.pool];
   const tooBig = can !== undefined && cash > can;
 
   const sell = () =>
@@ -178,7 +187,7 @@ export function Now({ children }: { children: React.ReactNode }) {
         Cash in your wallet.
       </>,
       stuck
-        ? "You are stuck in a fund. A pool of lenders pays 70% of what it says your shares are worth, and you keep a stub."
+        ? `You are stuck in a fund. A pool of lenders pays ${paysOf(offer)}% of what it says your shares are worth, and you keep a stub.`
         : "Your fund pays on time, but not today. A pool of lenders pays 96% at once, and you keep a stub.",
     ],
     sold: [`You have your ${money(cash)} USDC.`, stuck ? "Now choose what the fund pays in the end." : "And a stub, for when the fund pays."],
@@ -202,11 +211,11 @@ export function Now({ children }: { children: React.ReactNode }) {
         cashMore={
           phase === "start" ? (
             <>
-              {!working && OFFERS.length > 1 && (
+              {!working && choice.length > 1 && (
                 <fieldset className="ways">
                   <legend>Which fund are you in?</legend>
-                  {OFFERS.map((o) => (
-                    <label key={o.kind} data-on={offer === o}>
+                  {choice.map((o) => (
+                    <label key={o.pool} data-on={offer === o}>
                       <input type="radio" name="offer" checked={offer === o} onChange={() => setOffer(o)} disabled={busy !== ""} />
                       <b>{NAME[o.kind].title}</b>
                       <span>{NAME[o.kind].more}</span>
@@ -292,7 +301,7 @@ export function Now({ children }: { children: React.ReactNode }) {
       {phase !== "start" && (
         <p className="links more">
           <Link href={`/sale/${id}`}>See sale {id} as the contract sees it</Link>
-          <Link href="/lend">See the pool that paid you</Link>
+          <Link href={`/lend?pays=${paysOf(offer)}`}>See the pool that paid you</Link>
         </p>
       )}
       {phase === "done" && (
@@ -346,7 +355,7 @@ function Endings({ offer }: { offer: Offer }) {
                   {money(e.seller)}
                 </td>
                 <td data-label="The lenders" className="num">
-                  {e.lenders < 0n ? `lose ${money(-e.lenders)}` : `make ${money(e.lenders)}`}
+                  {e.lenders === 0n ? "break even" : e.lenders < 0n ? `lose ${money(-e.lenders)}` : `make ${money(e.lenders)}`}
                 </td>
               </tr>
             );

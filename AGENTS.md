@@ -6,13 +6,18 @@ Everything is on Stellar testnet. Nothing here needs a real key or real money.
 |---|---|---|
 | Use the live site | https://stub-puce.vercel.app/now, press one button | 15 seconds |
 | Open a pool for a fund of your own | https://stub-puce.vercel.app/issuers, name it and press once | 30 seconds |
-| Run your own copy | `npm ci && npm run demo`, then open http://localhost:3000 | about 5 minutes |
+| See the whole story on testnet, then the site | `npm ci && npm run demo`, then open http://localhost:3000 | about 40 seconds |
+| Run your own copy, with contracts of its own | `npm run demo:own`, then open http://localhost:3000 | about 5 minutes |
 | Check that the live contracts are this source | `npm run check:live` | 10 seconds |
 | Test the app | `npm run typecheck && npm run lint && npm run test:unit` | 1 minute |
 | Test the contracts (Rust, Stellar CLI 30.1.0) | `npm run contracts:test` | some minutes the first time |
 | Visit the live site as a robot (Chrome) | `npm run visit` | about 10 minutes |
 
-`npm run demo` writes a throwaway key to `.env` and your own addresses to `deployment.json`.
+`npm run demo` needs no key. It uses the live contracts, asks the live site for the steps of the
+test issuer, and exits with an error if one of its 9 checks fails. For the story without the site:
+`npm run demo -- --no-site`.
+
+`npm run demo:own` writes a throwaway key to `.env` and your own addresses to `deployment.json`.
 Bring the live ones back with `git checkout deployment.json`.
 
 ## Where things are

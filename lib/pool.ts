@@ -1,4 +1,4 @@
-// The two lenders' pools that buy locked shares at once: contracts/pool and
+// The three lenders' pools that buy locked shares at once: contracts/pool and
 // contracts/discount. Their addresses, the calls a visitor makes, and typed reads.
 // Safe for the browser.
 
@@ -15,7 +15,7 @@ export const BLEND = "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF";
 export const BLEND_USDC = "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU";
 export const BLEND_USDC_ISSUER = "GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56";
 
-/** One of the two pools, and the fund whose shares it buys. Both pay in Blend's test USDC. */
+/** One of the pools, and the fund whose shares it buys. Both pay in Blend's test USDC. */
 export interface Offer {
   kind: "stuck" | "steady";
   /** Empty if this site has none. */
@@ -31,10 +31,16 @@ export const STUCK: Offer = {
   fund: deployment.stuckFund ?? "",
   payBps: 7_000,
 };
+/** The same fund and the same contract, at a price that suits the lenders better. */
+export const LOWER: Offer = { kind: "stuck", pool: deployment.pool60 ?? "", fund: deployment.stuckFund ?? "", payBps: 6_000 };
 /** For a fund with a fixed price, which pays a little each quarter. */
 export const STEADY: Offer = { kind: "steady", pool: deployment.pool ?? "", fund: deployment.poolFund ?? "", payBps: 9_600 };
 /** The ones this site has. The first is what a visitor sees first. */
-export const OFFERS: readonly Offer[] = [STUCK, STEADY].filter((o) => o.pool !== "" && o.fund !== "");
+export const OFFERS: readonly Offer[] = [STUCK, LOWER, STEADY].filter((o) => o.pool !== "" && o.fund !== "");
+/** What it pays at once, in percent. No two of ours pay the same, so this names one. */
+export const paysOf = (o: Offer): number => o.payBps / 100;
+/** The pool a link asks for, such as /lend?pays=60. */
+export const askedFor = (search: string): Offer | undefined => OFFERS.find((o) => String(paysOf(o)) === new URLSearchParams(search).get("pays"));
 export const HAS_POOL = OFFERS.length > 0;
 export const HAS_STUCK = OFFERS.includes(STUCK);
 /** The offer whose pool has this address. */
@@ -85,7 +91,7 @@ export function ending(o: Offer, percent: number): { waited: bigint; stub: bigin
   return { waited, stub, seller: cash + stub, lenders: waited - stub - cash };
 }
 
-/** Error numbers from the two pools, in plain words. */
+/** Error numbers from the pools, in plain words. */
 export const POOL_ERRORS: Record<number, string> = {
   102: "that is too little",
   103: "the pool would pay less than you agreed to",

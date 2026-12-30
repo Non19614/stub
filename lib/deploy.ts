@@ -50,6 +50,8 @@ export interface Deployment {
   /** The pool that buys at a discount, and the stated-value fund whose shares it buys: contracts/discount. */
   stuckPool?: string;
   stuckFund?: string;
+  /** The same contract and the same fund, but this pool pays 60%, which suits lenders better. */
+  pool60?: string;
 }
 
 /**

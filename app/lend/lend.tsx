@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { UNIT, money } from "../../lib/demo";
-import { GIFT, OFFERS, readBought, readPool, worth, type Bought, type Offer, type PoolView } from "../../lib/pool";
+import { GIFT, HAS_STUCK, LOWER, OFFERS, STUCK, askedFor, paysOf, readBought, readPool, worth, type Bought, type Offer, type PoolView } from "../../lib/pool";
+import { ALL, CAREFUL, made, percent, sumOf } from "../../lib/funds";
 import { readRules, type Rules } from "../../lib/quarterly";
 import { inTime, useClock } from "../clock";
 import { SAY } from "../flow";
@@ -17,10 +18,15 @@ const STEP = {
   leave: step("leave", "Take your money out", "Taking your money out", "Your money left Blend and reached your wallet"),
   collect: step("collect", "Collect from the fund", "Collecting from the fund", "The fund paid the pool, and Blend has the cash"),
 };
-const NAME = {
-  stuck: { title: "Funds people are stuck in", more: "Pays 70%. More to gain, and to lose" },
-  steady: { title: "Funds that pay on time", more: "Pays 96%. Less of both" },
-} as const;
+/** What lenders would have made on real funds, if the pool paid this: every one, and all but BRIX. */
+const tested = (pay: number): [string, string] => {
+  const at = { pay, share: 50 };
+  return [percent(made(sumOf(ALL, at))), percent(made(sumOf(CAREFUL, at)))];
+};
+const nameOf = (o: Offer): { title: string; more: string } =>
+  o.kind === "steady"
+    ? { title: "Pays 96%", more: "For funds that pay on time. Less to gain, and to lose" }
+    : { title: `Pays ${paysOf(o)}%`, more: o === LOWER ? "For stuck funds. Better for lenders" : "For stuck funds. Kinder to sellers" };
 /** Six decimals: a few minutes of interest on ten dollars is a very small number. */
 const fine = (n: bigint): string => (Number(n) / Number(UNIT)).toFixed(6);
 
@@ -56,6 +62,14 @@ export function Lend() {
     const t = setInterval(() => void refresh(), 8_000);
     return () => clearInterval(t);
   }, [refresh, offer]);
+
+  // A link may ask for one of the pools.
+  useEffect(() => {
+    const asked = askedFor(window.location.search);
+    if (!asked) return;
+    shown.current = asked;
+    setOffer(asked);
+  }, []);
 
   function turn(o: Offer): void {
     shown.current = o;
@@ -99,21 +113,21 @@ export function Lend() {
   const working = steps.now.length > 0 || steps.error !== "";
 
   return (
-    <div data-busy={busy !== ""} data-units={String(mine)} data-offer={offer.kind}>
+    <div data-busy={busy !== ""} data-units={String(mine)} data-offer={paysOf(offer)}>
       <h1>
         Be the buyer
         <br />
         who is always there.
       </h1>
-      <p className="lead">Your cash earns in Blend while it waits, and buys locked shares for less than the fund says they are worth.</p>
+      {HAS_STUCK && <Why />}
       {OFFERS.length > 1 && (
         <fieldset className="ways pools">
-          <legend>Two pools, two risks</legend>
+          <legend>Choose a pool</legend>
           {OFFERS.map((o) => (
-            <label key={o.kind} data-on={offer === o}>
+            <label key={o.pool} data-on={offer === o}>
               <input type="radio" name="offer" checked={offer === o} onChange={() => turn(o)} disabled={busy !== ""} />
-              <b>{NAME[o.kind].title}</b>
-              <span>{NAME[o.kind].more}</span>
+              <b>{nameOf(o).title}</b>
+              <span>{nameOf(o).more}</span>
             </label>
           ))}
         </fieldset>
@@ -121,7 +135,7 @@ export function Lend() {
       {failed && !pool && <p className="lead" role="status">The testnet did not answer. Trying again.</p>}
       <div className="locked">
         <article>
-          <h2>The pool</h2>
+          <h2>The {paysOf(offer)}% pool</h2>
           <p className="figure">
             <span className="num">{pool ? money(all) : "…"}</span> test USDC, now
           </p>
@@ -147,8 +161,9 @@ export function Lend() {
             <a href={`https://stellar.expert/explorer/testnet/contract/${offer.pool}`} target="_blank" rel="noreferrer">
               The contract
             </a>
-            <Link href="/now">Sell to it</Link>
+            <Link href={`/now?pays=${paysOf(offer)}`}>Sell to it</Link>
           </p>
+          {offer === LOWER && <p className="small">Sellers get more from the 70% pool, so this one buys less often. Until it does, its cash only earns in Blend.</p>}
         </article>
         <article>
           <h2>Your part</h2>
@@ -227,6 +242,39 @@ export function Lend() {
           </p>
         </section>
       )}
+    </div>
+  );
+}
+
+/** The answer to a lender's first question, with the numbers that speak against it too. */
+function Why() {
+  const [a, b] = [tested(paysOf(STUCK)), tested(paysOf(LOWER))];
+  const loses = sumOf(ALL, { pay: paysOf(LOWER), share: 50 });
+  return (
+    <div className="why">
+      <h2>Why lend?</h2>
+      <ul className="risks how">
+        <li>
+          <b>It earns while it waits</b>
+          <span>Your cash is lent out in Blend until somebody sells.</span>
+        </li>
+        <li>
+          <b>You buy for less</b>
+          <span>You pay 60 or 70 for shares that the fund says are worth 100, and you are repaid first.</span>
+        </li>
+        <li>
+          <b>
+            On {ALL.length} real funds: {a[0]} at 70%, {b[0]} at 60%
+          </b>
+          <span>
+            Before interest, and before the wait. Without one unusual fund: {a[1]} and {b[1]}.
+          </span>
+        </li>
+      </ul>
+      <p className="small">
+        We worked out 60% after seeing the results, so it is not a test we passed. Even at 60%, lenders lose on {loses.losing} of the {loses.count} funds.{" "}
+        <Link href="/ten-funds">See every fund</Link>
+      </p>
     </div>
   );
 }

@@ -17,7 +17,7 @@ const LONG = 90 * DAY;
 async function main(): Promise<void> {
   const d = JSON.parse(readFileSync("deployment.json", "utf8")) as Deployment;
   const must = essentials(d, linuxHashes().values(), USDC);
-  const all = [...must, ...(await sales(d.stub)), ...(d.pool ? await claims(d.pool) : []), ...(d.stuckPool ? await claims(d.stuckPool) : [])];
+  const all = [...must, ...(await sales(d.stub)), ...(await Promise.all([d.pool, d.stuckPool, d.pool60].flatMap((p) => (p ? [claims(p)] : [])))).flat()];
   const now = await lives(all);
   const found = new Set(now.map((l) => l.key.toXDR("base64")));
   const missing = must.filter((k) => !found.has(k.toXDR("base64"))).length;

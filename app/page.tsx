@@ -21,6 +21,7 @@ const TESTS = "https://github.com/Non19614/stub/blob/main/docs/details.md#how-it
 
 /** Our own pool's terms, on every real fund we tested. */
 const OURS = { pay: 70, share: 50 };
+const LOW = { pay: 60, share: 50 };
 const TESTED = sumOf(ALL, OURS);
 
 /** A sale of 10 shares when the fund pays all it said, before interest, like the two cards below. */
@@ -265,11 +266,11 @@ export default function Home() {
           </Link>
           <Link className="tile" href="/ten-funds">
             <h3>Is 70% a fair price?</h3>
-            <p>Tested on 23 real funds. For lenders, about break-even.</p>
+            <p>On 23 real funds, lenders about break even. At 60% they do better, but we worked that out afterwards.</p>
             <ul className="lines box">
-              <Row name="Lenders, all 23" value={percent(made(TESTED))} />
-              <Row name="Without one unusual fund" value={percent(made(sumOf(CAREFUL, OURS)))} />
-              <Row name="They lose on" value={`${TESTED.losing} of ${TESTED.count}`} />
+              <Row name="Lenders, at 70%" value={percent(made(TESTED))} />
+              <Row name="Lenders, at 60%" value={percent(made(sumOf(ALL, LOW)))} />
+              <Row name="Without one unusual fund" value={`${percent(made(sumOf(CAREFUL, OURS)))}, ${percent(made(sumOf(CAREFUL, LOW)))}`} />
             </ul>
           </Link>
           {HAS_STUCK && (

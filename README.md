@@ -62,14 +62,14 @@ flowchart LR
 
 **For lenders, about break-even.** I tested it on 23 real funds that closed, with what each said a share was worth and what it then paid. Lenders make 6.7% in all, or 1.7% without one unusual fund. That is before interest, and some payments took years.
 
-| Lenders, before interest | Pool pays 70% (mine) | Pool pays 60% |
+| Lenders, before interest | Pool pays 70% | Pool pays 60% |
 |---|---|---|
 | First test, ten funds. **It failed** | **lose 6.9%**, on 3 of 10 | make 2.8% |
 | Second test, 13 other funds | make 17.1%, lose on 2 of 13 | make 29.4% |
 | All 23 | make 6.7%, lose on 5 of 23 | make 17.8% |
 | All but BRIX, which paid twice what it had said | make 1.7%, lose on 5 of 22 | make 12.2% |
 
-I worked out 60% after seeing the results, so it is not a test I passed. 70% is kinder to sellers. 60% pays lenders better. Whoever opens the pool chooses, and sees [beside the slider](https://stub-puce.vercel.app/issuers) what that price would have done. [Every fund, with its filings](https://stub-puce.vercel.app/ten-funds), and the two rules: [first](docs/measure/ten-funds.md), [second](docs/measure/guarantee.md). I wrote each before looking up its funds, but GitHub cannot prove that: each was published with its result.
+I worked out 60% after seeing the results, so it is not a test I passed. 70% is kinder to sellers. 60% pays lenders better. [Both pools are live](https://stub-puce.vercel.app/lend), for the same fund. Whoever opens a pool chooses its price, and sees [beside the slider](https://stub-puce.vercel.app/issuers) what that price would have done. [Every fund, with its filings](https://stub-puce.vercel.app/ten-funds), and the two rules: [first](docs/measure/ten-funds.md), [second](docs/measure/guarantee.md). I wrote each before looking up its funds, but GitHub cannot prove that: each was published with its result.
 
 ## Where to look, for each judging question
 
@@ -89,13 +89,15 @@ git clone https://github.com/Non19614/stub.git && cd stub && npm ci
 npm run demo
 ```
 
-Then open http://localhost:3000. The first start takes about five minutes, because it deploys your own copy of the contracts to testnet.
+In about 40 seconds it runs the whole story on testnet: two people sell, a thief is refused, one fund pays 60% and the other 100%. It prints a link to every transaction and ends with `PASS: 9 checks passed`. Then the site starts on http://localhost:3000.
 
-These need no key and check the live site (run `git checkout deployment.json` first if you ran the demo):
+It uses my live contracts, and my server signs what only a fund's issuer can. `npm run demo:own` needs neither: it deploys your own copy, in about five minutes.
+
+These need no key either (run `git checkout deployment.json` first if you made your own copy):
 
 ```
 npm run check:live       # the live contracts are this source
-npm run test:unit        # 101 tests of the app
+npm run test:unit        # 103 tests of the app
 npm run a11y             # every live page: accessibility, console errors (needs Chrome)
 npm run visit            # the robot, about 10 minutes (needs Chrome)
 ```
@@ -113,7 +115,8 @@ npm run breaks           # breaks the contracts on purpose, needs cargo-nextest
 |---|---|
 | Stub | [`CB777YQ2…BORASD`](https://stellar.expert/explorer/testnet/contract/CB777YQ2DGYLXSJ577PN43AA6X2QGOWXWHULQYXCXJDHHZ23F2BORASD) |
 | The pool that pays 70% | [`CBBW4LUY…OHKBNM`](https://stellar.expert/explorer/testnet/contract/CBBW4LUY3FWCZZWIWVGHRMAWROOPTX4RYXL4Z27T2SGOD4RPRQOHKBNM) |
-| The fund it buys from | [`CBDRTRIU…RUOKZC`](https://stellar.expert/explorer/testnet/contract/CBDRTRIUUVWQSFPEOBUUB2WLGRZ3MNCYG3SY6JCDTBFAA735ONRUOKZC) |
+| The pool that pays 60% | [`CCRSFWXH…FNMFJBL`](https://stellar.expert/explorer/testnet/contract/CCRSFWXHOULF6QTMAWCAVSALEDAHIL2Q6PWC4EVRR72P3AFD3FNMFJBL) |
+| The fund both buy from | [`CBDRTRIU…RUOKZC`](https://stellar.expert/explorer/testnet/contract/CBDRTRIUUVWQSFPEOBUUB2WLGRZ3MNCYG3SY6JCDTBFAA735ONRUOKZC) |
 
 [All the others](docs/details.md#contracts-on-testnet), and [what is real and what is test](docs/details.md#what-is-real-and-what-is-test).
 
@@ -121,7 +124,7 @@ npm run breaks           # breaks the contracts on purpose, needs cargo-nextest
 
 - It is not audited, and it is on testnet only.
 - No fund, issuer or outside buyer works with me. The demo's funds are mine or a visitor's, and I put in the first lenders' cash.
-- The lenders trust what a fund says about itself. If it pays less than 70% of that, they lose.
+- The lenders trust what a fund says about itself. If it pays less of that than the pool did, they lose.
 - I keep the list of funds that Stub accepts.
 
 More: [every weakness I know](LIMITS.md), [who you have to trust](SECURITY.md), [every flow and page in detail](docs/details.md), [for apps](docs/for-apps.md), [for issuers](docs/for-issuers.md), [outside code](PROVENANCE.md). The design starts from [Saro](https://www.framer.com/marketplace/templates/saro/), a free template by Viyako Design, [measured and rebuilt in our own code](docs/design/system.md).

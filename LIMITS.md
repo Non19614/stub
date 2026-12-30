@@ -95,6 +95,10 @@ every milestone by attacking our own work.
   without BRIX, which paid more than twice what it had said. That is before interest and before the
   wait, so it is not a good return. One more bad fund, Realmark V, could not be counted: as a total
   loss it takes the 6.7% to 2.2%, and the 1.7% to a loss of 2.7%. No market has tested this price.
+- **The 60% pool buys from the same fund, for less.** We worked out 60% after seeing those results, so
+  it has passed no test, and lenders would still have lost on 4 of the 23. A seller who sees both
+  prices takes 70%, so on this site the 60% pool buys only when somebody comes to it on purpose.
+  Its first cash is ours.
 - **When a fund starts to pay less than it said, the first to leave does better.** Until
   somebody calls `collect`, that sale still counts at what it cost, or at the fund's last word
   if that is lower. Our page calls it in the next step, our server does too, and anyone can.
@@ -128,7 +132,7 @@ every milestone by attacking our own work.
 
 ## The pool for funds that pay on time
 
-Most of this is true of both pools.
+Most of this is true of all three pools.
 
 - **It suits one kind of fund.** It pays 96% of a price that is fixed in the fund's own code.
   A real fund's value moves, so a real pool would need a price source and a way to handle a
@@ -142,7 +146,7 @@ Most of this is true of both pools.
 - **Joining and leaving again can cost a little.** Who joins pays for waiting shares at the
   most they can bring in, and who leaves gets what they cost. That stops people from joining
   just before a payout, and it is why a short stay can end a little below what was put in. In
-  the 70% pool it costs more: a sale of 10 shares counts as 8.50 for who joins and 7.00 for who
+  the 70% pool it costs more (and in the 60% pool, more again): a sale of 10 shares counts as 8.50 for who joins and 7.00 for who
   leaves, so the more shares wait, the more it costs. The page shows the cost of joining.
 - **It carries Blend's risk.** It only lends there and never borrows, but a loss in Blend, or
   a day on which Blend has lent everything out, would hit it too. Blend's contracts are not ours.
@@ -262,10 +266,13 @@ Most of this is true of both pools.
 ## M7: the robot visitor
 
 - **It is ours, not a customer.** `scripts/visit.ts` uses the live site in a real
-  browser: it sells to bidders and to both pools, buys, pays with USDC from Arc, waits out the
+  browser: it sells to bidders and to all three pools, buys, pays with USDC from Arc, waits out the
   quarterly fund, lends, and opens a pool for a fund of its own. It chooses what the fund
   behind the 70% pool pays: 100%, 80% and 60%. It asks the contract, not the page, whether it worked.
   It does not use the fingerprint wallet or a visitor's own wallet on Arc.
+- **`npm run demo` needs our live site.** A fund's issuer must approve each seller, and our server
+  holds the test issuer's key, so the demo asks it to. The money moves in the live contracts, and
+  the demo reads the results from the ledger itself. `npm run demo:own` needs nothing of ours.
 - **It should run about every five hours on GitHub**, which often starts late or skips a turn. Its
   first scheduled turn, on 25 December, was skipped. GitHub is now asked every 20 minutes. It
   can miss a fault that lasts a few hours. A skipped turn leaves no line in the record.

@@ -14,7 +14,8 @@ const d = deployment as Deployment;
 const CONTRACTS = [
   ["Stub", BUILT.sale, d.stub],
   ["The 70% pool", BUILT.discount, d.stuckPool],
-  ["The fund behind it", BUILT.stated, d.stuckFund],
+  ["The 60% pool", BUILT.discount, d.pool60],
+  ["The fund behind both", BUILT.stated, d.stuckFund],
   ["The 96% pool", BUILT.pool, d.pool],
   ["The fund behind that", BUILT.quarterly, d.poolFund],
   ["The quarterly fund", BUILT.quarterly, d.quarterlyFund],

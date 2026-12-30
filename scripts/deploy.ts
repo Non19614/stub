@@ -6,14 +6,14 @@
 // computer's build, so anyone can match the live contracts to the source.
 //
 // Run, once CI has passed on GitHub: npm run deploy   (add -- --force to replace)
-// With --from-ledger it copies the same files from testnet instead: see scripts/demo.ts.
+// With --from-ledger it copies the same files from testnet instead: see scripts/demo-own.ts.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { Keypair } from "@stellar/stellar-sdk";
 import { addQuarterlyFund, deployContracts, deployWasm, type Deployment } from "../lib/deploy";
 import { ledgerBuild, linuxBuild } from "../lib/linux-build";
 import { BIDS, CASH_CODE } from "../lib/demo";
-import { addPool, addStuckPool } from "../lib/pool-setup";
+import { addLowerPool, addPool, addStuckPool } from "../lib/pool-setup";
 import { POOL_SIZE, buyerKey, issuerKey, poolKey, upkeepKey } from "../lib/keys";
 import { Asset, Operation, addr, friendbotFor, send } from "../lib/stellar";
 
@@ -38,17 +38,25 @@ async function addQuarterly(issuer: Keypair, d: Deployment): Promise<Deployment>
   return { ...d, quarterlyFund };
 }
 
-/** The two lenders' pools, each with a fund of its own that pays in Blend's test USDC. */
+/** The lenders' pools, and their funds, which pay in Blend's test USDC. */
 async function addLenders(issuer: Keypair, d: Deployment): Promise<void> {
   if (!d.pool) {
+    console.log("Now the 96% pool, about a minute…");
     d = await addPool(issuer, d, await build());
     save(d);
     console.log(`Added the steady pool: ${d.pool}`);
   }
   if (!d.stuckPool) {
+    console.log("Now the 70% pool, about a minute…");
     d = await addStuckPool(issuer, d, await build());
     save(d);
     console.log(`Added the discount pool: ${d.stuckPool}`);
+  }
+  if (!d.pool60) {
+    console.log("Now the 60% pool, about half a minute…");
+    d = await addLowerPool(issuer, d, await build());
+    save(d);
+    console.log(`Added the pool that pays 60%: ${d.pool60}`);
   }
 }
 
@@ -76,9 +84,10 @@ async function main(): Promise<void> {
     console.log('Add "-- --force" to deploy new contracts.');
     return;
   }
+  console.log("Reading the contracts' code…");
   const files = await build(); // first, so that nothing is sent if it is refused
   await fund([issuer, upkeepKey(), ...buyers, ...pool]);
-  console.log("Deploying to Stellar testnet…");
+  console.log("Deploying Stub, the test assets and the first fund, about two minutes…");
   const d = await deployContracts(issuer, files);
   const cash = new Asset(CASH_CODE, issuer.publicKey());
   // Enough test money for a thousand runs each.

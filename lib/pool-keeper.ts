@@ -6,7 +6,7 @@ import { readSale, setDeskCall, transferCall } from "./calls";
 import { UNIT } from "./demo";
 import live from "../deployment.json";
 import { issuerKey, lenderKey, poolKey } from "./keys";
-import { BLEND, BLEND_USDC, BLEND_USDC_ISSUER, HAS_POOL, OFFERS, collectCall, depositCall, readBought, readPool, type Offer } from "./pool";
+import { BLEND, BLEND_USDC, BLEND_USDC_ISSUER, HAS_POOL, OFFERS, collectCall, depositCall, paysOf, readBought, readPool, type Offer } from "./pool";
 import { readRules, windowAt } from "./quarterly";
 import { Address, Asset, Keypair, NETWORK, Operation, accountExists, addr, balance, friendbot, friendbotFor, nativeToScVal, send, sendCall, u32, view, xdr } from "./stellar";
 
@@ -58,7 +58,7 @@ async function collect(o: Offer, ids: number[], go: () => boolean = () => true):
   for (let i = 0; i < ids.length && go(); i += TOGETHER) {
     const some = ids.slice(i, i + TOGETHER);
     const done = await Promise.allSettled(some.map((id, n) => sendCall(poolKey(n), collectCall(o.pool, id), true)));
-    done.forEach((d, n) => did.push(`${d.status === "fulfilled" ? "collected" : "could not collect"} sale ${some[n]} for the ${o.kind} pool`));
+    done.forEach((d, n) => did.push(`${d.status === "fulfilled" ? "collected" : "could not collect"} sale ${some[n]} for the ${paysOf(o)}% pool`));
   }
   return did;
 }
@@ -96,8 +96,8 @@ export async function keepPool(): Promise<string[]> {
   const gives = from.publicKey();
   const needs: [string, bigint][] = [];
   if ((await balance(BLEND_USDC, gives)) < LOW.gifts) needs.push([gives, REFILL.gifts]);
-  for (const o of OFFERS) {
-    if ((await balance(BLEND_USDC, o.fund)) < LOW.fund) needs.push([o.fund, REFILL.fund]);
+  for (const fund of new Set(OFFERS.map((o) => o.fund))) {
+    if ((await balance(BLEND_USDC, fund)) < LOW.fund) needs.push([fund, REFILL.fund]);
   }
   // One account can borrow about 2,000, so each need gets its own.
   for (const need of needs) {
@@ -110,7 +110,7 @@ export async function keepPool(): Promise<string[]> {
     if (p.inBlend + p.low >= LOW.pool) continue;
     await borrow([[gives, REFILL.pool]]);
     await sendCall(from, depositCall(o.pool, gives, REFILL.pool), true);
-    did.push(`our test lender put ${REFILL.pool / UNIT} in the ${o.kind} pool`);
+    did.push(`our test lender put ${REFILL.pool / UNIT} in the ${paysOf(o)}% pool`);
   }
   return did;
 }

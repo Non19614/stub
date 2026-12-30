@@ -22,7 +22,7 @@ const code = (hash: string): xdr.LedgerKey =>
 /** What the demo cannot run without: its contracts, their code, and the approved funds. */
 export function essentials(d: Deployment, hashes: Iterable<string>, usdc: string): xdr.LedgerKey[] {
   const at = (a: string) => new Address(a).toScVal();
-  const contracts = [d.stub, d.shares, d.cash, d.fund, d.fakeFund, d.usdcFund, d.quarterlyFund, d.poolFund, d.pool, d.stuckFund, d.stuckPool].filter((c) => c !== undefined);
+  const contracts = [d.stub, d.shares, d.cash, d.fund, d.fakeFund, d.usdcFund, d.quarterlyFund, d.poolFund, d.pool, d.stuckFund, d.stuckPool, d.pool60].filter((c) => c !== undefined);
   return [
     ...contracts.map(instance),
     ...[...hashes].map(code),
@@ -30,7 +30,7 @@ export function essentials(d: Deployment, hashes: Iterable<string>, usdc: string
     ...(d.quarterlyFund ? [record(d.stub, "Approved", at(d.quarterlyFund), at(d.shares), at(d.cash))] : []),
     ...(d.poolFund ? [record(d.stub, "Approved", at(d.poolFund), at(d.shares), at(BLEND_USDC))] : []),
     ...(d.stuckFund ? [record(d.stub, "Approved", at(d.stuckFund), at(d.shares), at(BLEND_USDC))] : []),
-    ...[d.pool, d.stuckPool].flatMap((p) => (p ? [record(BLEND, "Positions", at(p))] : [])),
+    ...[d.pool, d.stuckPool, d.pool60].flatMap((p) => (p ? [record(BLEND, "Positions", at(p))] : [])),
     ...(d.usdcFund ? [record(d.stub, "Approved", at(d.usdcFund), at(d.shares), at(usdc))] : []),
   ];
 }

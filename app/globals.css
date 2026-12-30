@@ -394,6 +394,9 @@ table + .small { margin-top: var(--s3); }
 .pays { display: grid; gap: var(--s3); }
 .who { margin-top: var(--s5); font-size: var(--size-lead); }
 .pools { margin: var(--s5) 0; }
+.why { margin-top: var(--s6); }
+.why .small { margin-top: var(--s4); }
+@media (max-width: 809px) { .why .how li { padding: var(--s4); } }
 .ways:not(:has(label:nth-of-type(3))) { grid-template-columns: 1fr 1fr; }
 @media (max-width: 480px) { .ways:not(:has(label:nth-of-type(3))) { grid-template-columns: 1fr; } }
 p + .count { margin-top: var(--s4); }

@@ -16,7 +16,7 @@ import {
 import { M2 } from "../../../lib/m2";
 import { BID_RULES, STUCK_PAYOUTS, UNIT } from "../../../lib/demo";
 import { moneyOf } from "../../../lib/money";
-import { BLEND_USDC, STUCK, offerOf } from "../../../lib/pool";
+import { BLEND_USDC, offerOf } from "../../../lib/pool";
 import { isQuarterly, quarterOf, readRoom, readRules, roomLeft, type Rules, type Used } from "../../../lib/quarterly";
 import { u32, view } from "../../../lib/stellar";
 import { Progress, Transactions, useSteps, type Plan } from "../../steps";
@@ -130,7 +130,7 @@ export function SaleView({ id }: { id: number }) {
 
   const { sale, buyer, bid, rate, offers, waiting, quarterly } = seen;
   const my = me.address();
-  const forPool = STUCK.pool !== "" && sale.claim === STUCK.pool;
+  const forPool = offerOf(sale.claim)?.kind === "stuck";
   /** Bought by the pool of a fund that a visitor opened: only they decide what it pays. */
   const own = sale.cash === BLEND_USDC && !/^G/.test(sale.claim || "G") && offerOf(sale.claim) === null;
   const cur = moneyOf(sale.cash);

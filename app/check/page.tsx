@@ -75,7 +75,8 @@ const GROUPS: { name: string; claims: Claim[] }[] = [
         proof: <code>npm run breaks</code>,
       },
       {
-        says: "Your own copy runs with one command",
+        says: "One command runs the whole story on testnet, with 9 checks",
+        more: "About 40 seconds. For contracts of your own, npm run demo:own takes about five minutes.",
         proof: <code>npm run demo</code>,
       },
     ],
