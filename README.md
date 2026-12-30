@@ -68,7 +68,7 @@ I tested it on ten real funds that sold everything and paid their holders back, 
 | Sellers, with Stub | **79.05** |
 | Lenders | **lose 4.83**, or 6.9% of what they paid. They lose on 3 of the 10 funds |
 
-So 70% protects sellers, and is too generous to a fund in real trouble. That is why whoever opens a pool sets its price. [Try other terms on the same funds](https://stub-puce.vercel.app/ten-funds), or read [the rule and what it cannot show](docs/measure/ten-funds.md).
+So 70% protects sellers, and is too generous to a fund in real trouble. That is why whoever opens a pool sets its price, and sees [beside the slider](https://stub-puce.vercel.app/issuers) what that price would have done on these ten funds. [Try other terms on the same funds](https://stub-puce.vercel.app/ten-funds), or read [the rule and what it cannot show](docs/measure/ten-funds.md).
 
 ## Where to look, for each judging question
 

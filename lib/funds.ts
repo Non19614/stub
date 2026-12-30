@@ -158,5 +158,7 @@ export function sumOf(funds: readonly RealFund[], c: Chosen): Sum {
   }
   return s;
 }
+/** A percentage with its sign, to one place. */
+export const percent = (n: number): string => `${n < 0 ? "−" : "+"}${Math.abs(n).toFixed(1)}%`;
 /** What the lenders made or lost, in percent of what they paid. */
 export const made = (s: Sum): number => (Number(s.lenders) / Number(s.put)) * 100;

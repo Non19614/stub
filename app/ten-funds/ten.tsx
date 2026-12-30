@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { FUNDS, near, kept, made, outcome, sumOf } from "../../lib/funds";
+import { FUNDS, near, kept, made, outcome, percent, sumOf } from "../../lib/funds";
 import { OWN_CHOICES, OWN_FIRST, type Chosen } from "../../lib/own";
 import { Slider } from "../slider";
 
 const signed = (n: bigint): string => (n < 0n ? `−${near(n)}` : `+${near(n)}`);
-const percent = (n: number): string => `${n < 0 ? "−" : "+"}${Math.abs(n).toFixed(1)}%`;
 
 export function Ten() {
   const [c, setC] = useState<Chosen>(OWN_FIRST);

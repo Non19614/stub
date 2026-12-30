@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { STUCK_PAYOUTS, money } from "../../lib/demo";
 import { NAME, OWN_CHOICES, OWN_FIRST, endingFor, goodName, type Chosen } from "../../lib/own";
+import { FUNDS, made, percent, sumOf } from "../../lib/funds";
 import { ONE_PRESS } from "../../lib/pool";
 import { making, makeFund, makePool, makeShares, joinStub, type Making } from "../own-wallet";
 import { Slider } from "../slider";
@@ -44,6 +45,7 @@ export function Open() {
   const good = goodName(name);
   const working = steps.now.length > 0 || steps.error !== "";
   const now = endingFor(ONE_PRESS, c, 100).cash;
+  const past = sumOf(FUNDS, c);
 
   const open = () =>
     press(async () => {
@@ -105,6 +107,14 @@ export function Open() {
                 </div>
               );
             })}
+            <div>
+              <dt>
+                Lenders on <Link href="/ten-funds">ten real funds</Link>, at these terms
+              </dt>
+              <dd>
+                {percent(made(past))}, losing on {past.losing} of {past.count}
+              </dd>
+            </div>
           </dl>
           {working ? (
             <Progress steps={steps} />
