@@ -4,14 +4,12 @@
 // is worth and what the fund pays. Safe for the browser.
 
 import deployment from "../deployment.json";
+import { BUILT } from "./built";
 import { ONE_PRESS, BLEND, BLEND_USDC, STATED, TERMS, limitsVal, type Offer } from "./pool";
 import { Address, addr, i128, patient, server, view, xdr, type Call } from "./stellar";
 
-/** The code each one must have, as in contracts/linux.sha256. A test compares them. */
-export const CODE = {
-  stated: "87e0c01caa9fd0161e493292133aead1a0525d9e3df96dd4eaaa63a8d865fb07",
-  discount: "4f5ccf5ef8d05984f095262bb0da59fbddf1a4dd42b37db82f5049b4751577a5",
-} as const;
+/** The code each one must have. */
+const CODE = BUILT;
 
 /** What the fund's name may be. Four characters follow it, so that two funds never share a token. */
 export const NAME = { most: 8, least: 3 } as const;
@@ -69,7 +67,7 @@ const instance = (id: string): xdr.LedgerKey =>
     }),
   );
 /** The hash of the code that runs at each address. "" if there is none. */
-async function codeAt(...ids: string[]): Promise<string[]> {
+export async function codeAt(...ids: string[]): Promise<string[]> {
   const { entries } = await patient(() => server.getLedgerEntries(...ids.map(instance)));
   const found = new Map<string, string>();
   for (const e of entries) {

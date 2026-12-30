@@ -88,8 +88,11 @@ every milestone by attacking our own work.
   than 100 days.
 - **If the fund never pays, the lenders lose all they paid.** The seller keeps the cash. A real
   pool would have to choose its funds with care, and this one leaves that to whoever makes it.
-- **The 70% is our choice**, between what two sets of real buyers offered: see the README. No
-  lender has told us it is enough, and nobody can change it in this pool.
+- **The 70% is our choice, and it failed our own test.** It lies between what two sets of real buyers
+  [offered](docs/details.md#why-would-a-buyer-bid). On [ten real funds](docs/measure/ten-funds.md) its
+  lenders would have lost 6.9% in all, and lost on three of them. On the eight funds of the window as
+  first written they would have made 13.1%. Ten funds are few, all of them owned buildings, and no
+  market has tested this price.
 - **When a fund starts to pay less than it said, the first to leave does better.** Until
   somebody calls `collect`, that sale still counts at what it cost, or at the fund's last word
   if that is lower. Our page calls it in the next step, our server does too, and anyone can.
@@ -182,7 +185,7 @@ Most of this is true of both pools.
 - **VALTS is not counted.** It is a private credit fund, launched in October 2026, whose
   managers named Stellar as its first network. Neither of our two sources names it, and
   we found no token address published by the issuer, so we have not seen it on Stellar
-  and do not know how many addresses hold it. The README mentions it as an example of
+  and do not know how many addresses hold it. docs/details.md mentions it as an example of
   the problem, not as demand for Stub.
 - **It is one moment:** ledger 66171263, on 24 December 2026. It does not update.
 - **An address is not a person.** Nobody knows how many of these holders want to sell.

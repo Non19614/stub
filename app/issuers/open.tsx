@@ -121,7 +121,7 @@ export function Open() {
             (mine?.open ? (
               <p className="small">You have opened {mine.name}. One test wallet runs one fund: use a private window to open another.</p>
             ) : (
-              <p className="small">About 30 seconds. Test money, before interest. Your wallet runs the fund, not our server.</p>
+              <p className="small">About 30 seconds. Test money, before interest. Our server approves your fund by itself, if it runs exactly our two contracts. After that only your wallet runs it.</p>
             ))}
         </article>
       </div>

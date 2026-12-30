@@ -409,3 +409,13 @@ p + .count { margin-top: var(--s4); }
 .result a { color: #fff; }
 .result .go { align-self: start; margin: 0; color: var(--ink); background: #fff; }
 .result .go:hover { background: #e4e4e4; }
+
+/* --- ten real funds, and the claims --- */
+.count td[data-loss="true"] { color: var(--danger); font-weight: 600; }
+.claims { display: grid; gap: var(--s3); }
+.claims li { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--s2) var(--s6); padding: 24px 28px; background: var(--card); border-radius: var(--corner-small); }
+.claims b { font-weight: 600; }
+.claims span { color: var(--muted); }
+.claims a { display: inline-flex; align-items: center; min-height: 44px; margin-right: var(--s4); }
+.claims code, .result code { display: inline-block; padding: 6px 12px; color: #fff; background: var(--ink); border-radius: 8px; font: 500 14px / 1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .claims li { grid-template-columns: 1fr; padding: 20px; } }

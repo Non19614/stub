@@ -3,8 +3,9 @@
 
 import deployment from "../deployment.json";
 import { setDeskCall } from "../lib/calls";
+import { BUILT } from "../lib/built";
 import { BID_SECS } from "../lib/demo";
-import { CODE, fundArgs, poolArgs, stateCall, type Chosen, type OwnFund } from "../lib/own";
+import { fundArgs, poolArgs, stateCall, type Chosen, type OwnFund } from "../lib/own";
 import { BLEND_USDC, ONE_PRESS, sellNowCall } from "../lib/pool";
 import { Address, NETWORK, Operation, Transaction, i128, send, submit, view, type xdr } from "../lib/stellar";
 import * as me from "./wallet";
@@ -69,7 +70,7 @@ async function put(wasm: string, constructorArgs: xdr.ScVal[]): Promise<{ id: st
 export async function makeFund(): Promise<string> {
   const m = making()!;
   if (m.fund) return "";
-  const { id, hash } = await put(CODE.stated, fundArgs(m.by, m.shares));
+  const { id, hash } = await put(BUILT.stated, fundArgs(m.by, m.shares));
   keep({ ...m, fund: id });
   return hash;
 }
@@ -77,7 +78,7 @@ export async function makeFund(): Promise<string> {
 export async function makePool(c: Chosen): Promise<string> {
   const m = making()!;
   if (m.pool && m.chosen?.pay === c.pay && m.chosen.share === c.share) return "";
-  const { id, hash } = await put(CODE.discount, poolArgs(m.fund!, c));
+  const { id, hash } = await put(BUILT.discount, poolArgs(m.fund!, c));
   keep({ ...m, pool: id, chosen: c });
   return hash;
 }

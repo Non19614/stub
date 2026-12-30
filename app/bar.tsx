@@ -12,6 +12,8 @@ const MAIN = [
   ["/issuers", "Issuers"],
 ] as const;
 const MORE = [
+  ["/check", "Check every claim"],
+  ["/ten-funds", "Is 70% a fair price?"],
   ["/stuck", "Who is stuck on Stellar"],
   ["/real-case", "A real fund, replayed"],
   ["/break", "Try to break it"],

@@ -107,8 +107,8 @@ export default function Page() {
         </p>
       </section>
       <section>
-        <Link href="/sell" className="go">
-          Try a test sale
+        <Link href="/ten-funds" className="go">
+          See ten real funds
         </Link>
       </section>
     </>

@@ -65,20 +65,34 @@ main:has(.home) { max-width: none; padding: 0; }
 .chain li:last-child span { color: #fff; }
 .press .choose { display: flex; justify-content: center; gap: 10px; max-width: none; margin: 36px auto 0; }
 
-/* --- three endings --- */
-.ends { text-align: center; }
-.ends > .sub { margin: 16px auto 0; max-width: 56ch; }
-.ends ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 56px; text-align: left; }
-.ends li { display: grid; gap: 14px; align-content: start; padding: 28px; border-radius: 32px; background: var(--card); }
-.ends h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.03em; }
-.ends li > p { font-size: 16px; line-height: 1.4; color: var(--muted); }
-.ends b { font-size: 48px; font-weight: 600; letter-spacing: -0.05em; color: var(--ink); }
-.ends .parts { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: #fff; }
-.ends .parts span { background: var(--ink); }
-.ends .parts span[data-look="stub"] { background: var(--blue); }
-.ends li > p:last-child { padding-top: 14px; border-top: 1px solid #fff; color: var(--ink); }
-.ends li > p[data-loss="true"] { font-weight: 600; }
-.ends > .note { margin: 24px auto 0; max-width: none; text-align: center; color: var(--muted); }
+/* --- two holders of one fund, side by side --- */
+.home > .side { padding-top: 72px; max-width: 1064px; text-align: center; }
+.side > .sub { margin: 16px auto 0; max-width: 56ch; }
+.said { margin: 36px auto 20px; }
+.said .pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 640px; margin: 0 auto; padding: 6px; border-radius: 22px; background: var(--grey); }
+.said button { min-height: 52px; padding: 0 10px; font-size: 17px; border-radius: 16px; background: none; }
+.said button[aria-pressed="false"]:hover { background: #e4e4e4; }
+.said button[aria-pressed="true"], .said button[aria-pressed="true"]:hover { background: var(--ink); color: #fff; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; text-align: left; }
+.two li { display: grid; gap: 20px; padding: 32px; border-radius: 32px; background: var(--card); transition: background-color 250ms, color 250ms; }
+.two dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(20, 20, 20, 0.12); font-size: 18px; }
+.two dl > div:first-child { border-top: 0; }
+.two dt { color: var(--muted); }
+.two dd { margin: 0; font-weight: 600; }
+.two .parts { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: #fff; }
+.two .parts span { background: var(--ink); transition: width 400ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.two .parts span[data-look="stub"] { background: #7ab0ff; }
+.two li > p { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; max-width: none; font-size: 18px; }
+.two b { font-size: 76px; line-height: 1; font-weight: 600; letter-spacing: -0.05em; }
+.two li[data-ahead="true"] { background: var(--blue); color: #fff; }
+.two li[data-ahead="true"] dt { color: #fff; }
+.two li[data-ahead="true"] dl > div { border-color: rgba(255, 255, 255, 0.35); }
+.two li[data-ahead="true"] .parts { background: rgba(255, 255, 255, 0.28); }
+.two li[data-ahead="true"] .parts span { background: #fff; }
+.two li[data-ahead="true"] .parts span[data-look="stub"] { background: var(--lime); }
+.home .verdict { max-width: none; margin: 28px auto 0; font-size: 24px; font-weight: 500; letter-spacing: -0.02em; }
+.side > .note { margin: 10px auto 0; max-width: none; color: var(--muted); }
+.side .choose { display: flex; justify-content: center; gap: 10px; max-width: none; margin: 28px auto 0; }
 
 /* --- one sale, four cards --- */
 .flow { text-align: center; }
@@ -171,7 +185,7 @@ body:has(.home) > footer a { color: #6b6b6b; }
   .string { left: calc(50% + var(--x) * 0.82); height: calc(var(--y) * 0.72); }
   .home > .hero { padding-top: 268px; }
   .four { grid-template-columns: 1fr 1fr; }
-  .chain, .ends ul { grid-template-columns: 1fr; }
+  .chain { grid-template-columns: 1fr; }
   .chain li, .chain li:first-child { min-height: 0; padding: 26px 28px; }
   .chain li + li { border-left: 0; border-top: 1px solid #fff; }
   .chain li:not(:last-child)::after { top: auto; bottom: -20px; right: 28px; margin: 0; rotate: 90deg; }
@@ -193,7 +207,16 @@ body:has(.home) > footer a { color: #6b6b6b; }
   .string:nth-child(2) { height: 92px; }
   .string:nth-child(1), .string:nth-child(3) { height: 146px; }
   .tag { transform: scale(0.86); transform-origin: 50% 0; }
-  .hero .choose, .press .choose { flex-direction: column; }
+  .hero .choose, .press .choose, .side .choose { flex-direction: column; }
+  .home > .side { padding-top: 48px; }
+  .two { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .two li { padding: 18px 14px; gap: 14px; border-radius: 22px; }
+  .home .two h3 { font-size: 20px; }
+  .two dl > div { display: block; font-size: 15px; padding: 8px 0; }
+  .two li > p { display: block; font-size: 15px; }
+  .two b { display: block; font-size: 46px; margin-top: 4px; }
+  .said button { font-size: 15px; line-height: 1.2; }
+  .home .verdict { font-size: 19px; }
   .chain { margin-top: 32px; border-radius: 24px; }
   .asked { height: 56px; margin-top: 32px; }
   .four, .bento, .split { grid-template-columns: 1fr; }
@@ -216,7 +239,7 @@ body:has(.home) > footer a { color: #6b6b6b; }
 .hero .choose { animation-delay: 260ms; }
 .hero .note { animation-delay: 340ms; }
 
-[data-play="wait"] :is(h2, .sub, .asked, .chain li, .ends li, .four > li, .tile, .night li, .bids span, .bars i, .night small) { opacity: 0; }
+[data-play="wait"] :is(h2, .sub, .asked, .chain li, .four > li, .tile, .night li, .bids span, .bars i, .night small) { opacity: 0; }
 [data-play="go"] :is(h2, .sub) { animation: rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 [data-play="go"] .sub { animation-delay: 80ms; }
 [data-play="go"] .asked span { animation: rise 400ms backwards; }

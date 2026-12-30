@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { CODE, OWN_CHOICES, OWN_START, endingFor, goodName, nameOf } from "../../lib/own";
+import { BUILT } from "../../lib/built";
+import { OWN_CHOICES, OWN_START, endingFor, goodName, nameOf } from "../../lib/own";
 import { ONE_PRESS, STUCK, TERMS, ending } from "../../lib/pool";
 
-test("a visitor's fund and pool run the code that CI builds", () => {
-  const known = new Map(readFileSync("contracts/linux.sha256", "utf8").trim().split("\n").map((l) => l.split(/\s+/).reverse() as [string, string]));
-  assert.equal(CODE.stated, known.get("stated.wasm"));
-  assert.equal(CODE.discount, known.get("discount.wasm"));
+test("the hashes for the browser are the ones that CI builds", () => {
+  const known = Object.fromEntries(readFileSync("contracts/linux.sha256", "utf8").trim().split("\n").map((l) => l.split(/\s+/).reverse())) as Record<string, string>;
+  assert.deepEqual(Object.fromEntries(Object.entries(BUILT).map(([k, v]) => [`${k}.wasm`, v])), known);
 });
 
 test("a name is three to eight capital letters, and four characters follow it", () => {

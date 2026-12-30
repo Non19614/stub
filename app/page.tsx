@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./home.css";
-import { STUCK_PAYOUTS, money } from "../lib/demo";
-import { HAS_POOL, OFFERS, STUCK, HAS_STUCK, cashNow, ending } from "../lib/pool";
+import { money } from "../lib/demo";
+import { FUNDS, near, sumOf } from "../lib/funds";
+import { HAS_POOL, OFFERS, HAS_STUCK, cashNow } from "../lib/pool";
 import { Count, Seen } from "./seen";
+import { Two } from "./two";
 
 export const metadata: Metadata = {
   title: "Stub: stuck in a fund? Get cash today",
@@ -15,7 +17,10 @@ const CASH = OFFERS[0] ? money(cashNow(OFFERS[0])) : "";
 /** A copy of the site without the lenders' pool still sells to bidders. */
 const SELL = HAS_POOL ? "/now" : "/sell";
 const SOURCE = "https://investinglive.com/news/investors-demand-156-billion-from-private-credit-get-back-just-59-billion-20260703/";
-const TESTS = "https://github.com/Non19614/stub#how-it-was-tested";
+const TESTS = "https://github.com/Non19614/stub/blob/main/docs/details.md#how-it-was-tested";
+
+/** Ten sales of shares said to be worth 10.00, on our own pool's terms. */
+const TEN = sumOf(FUNDS, { pay: 70, share: 50 });
 
 /** One real testnet sale to the pool, 218: the fund paid all it said. */
 const HANGING = [
@@ -84,6 +89,23 @@ export default function Home() {
         <p className="note">{HAS_POOL ? "Paid in about 15 seconds." : "About a minute."} No wallet, no sign-up.</p>
       </section>
 
+      {HAS_STUCK && (
+        <section className="side">
+          <h2>Same fund. Same 10 shares.</h2>
+          <p className="sub">The fund says they are worth 10.00, and lets nobody out. You decide what it pays in the end.</p>
+          <Two>
+            <p className="choose">
+              <Link className="pill dark" href={SELL}>
+                Do it for real, on testnet
+              </Link>
+              <Link className="pill light" href="/ten-funds">
+                What ten real funds paid <Arrow />
+              </Link>
+            </p>
+          </Two>
+        </section>
+      )}
+
       <Seen className="statement">
         <h2>
           Investors asked private-credit funds for <mark>$<Count to={15.6} digits={1} /> billion</mark> back. They got <mark>$<Count to={5.9} digits={1} /> billion</mark>.
@@ -127,35 +149,6 @@ export default function Home() {
               Be a lender <Arrow />
             </Link>
           </p>
-        </Seen>
-      )}
-
-      {HAS_STUCK && (
-        <Seen className="ends">
-          <h2>And if the fund pays less?</h2>
-          <p className="sub">
-            You sell shares it says are worth 10.00, and get {CASH} at once. Your cash is safe. The stub shrinks first, then the lenders lose.
-          </p>
-          <ul>
-            {STUCK_PAYOUTS.map((p) => {
-              const e = ending(STUCK, p);
-              return (
-                <li key={p}>
-                  <h3>The fund pays {p}%</h3>
-                  <p>
-                    <b>{money(e.seller)}</b>&ensp;for you
-                  </p>
-                  <div className="parts" aria-hidden="true">
-                    <span style={{ width: `${Number(cashNow(STUCK) / 1_000_000n)}%` }} />
-                    <span data-look="stub" style={{ width: `${Number(e.stub / 1_000_000n)}%` }} />
-                  </div>
-                  <p>{e.stub > 0n ? `${CASH} at once, ${money(e.stub)} from the stub` : `${CASH} at once, and no stub`}</p>
-                  <p data-loss={e.lenders < 0n}>Lenders {e.lenders < 0n ? `lose ${money(-e.lenders)}` : `make ${money(e.lenders)}`}</p>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="note">USDC, before interest. You choose what our test fund pays, on the next page.</p>
         </Seen>
       )}
 
@@ -269,13 +262,13 @@ export default function Home() {
               <Row name="MetaMask" value="Your USDC" />
             </ul>
           </Link>
-          <Link className="tile" href="/real-case">
-            <h3>A real fund, replayed</h3>
-            <p>KBS Legacy, from its own filings. A share.</p>
+          <Link className="tile" href="/ten-funds">
+            <h3>Is 70% a fair price?</h3>
+            <p>Tested on ten real funds. For the lenders, no.</p>
             <ul className="lines box">
-              <Row name="Sold outright" value="$6.19" />
-              <Row name="With Stub, if bid $5.00" value="$6.65" look="best" />
-              <Row name="Waited to the end" value="$8.47" />
+              <Row name="All ten waited" value={near(TEN.waited)} />
+              <Row name="All ten used Stub" value={near(TEN.seller)} look="best" />
+              <Row name="The lenders" value={`−${near(TEN.lenders)}`} />
             </ul>
           </Link>
           {HAS_STUCK && (
