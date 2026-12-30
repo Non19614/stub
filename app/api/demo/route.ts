@@ -15,6 +15,7 @@ import {
   sendFromArc,
   setFund,
 } from "../../../lib/server";
+import { approveOwn, found, fundCash, join, ownShares } from "../../../lib/own-server";
 import { FROM_ARC } from "../../../lib/money";
 import { keepPool } from "../../../lib/pool-keeper";
 import { topUp } from "../../../lib/upkeep";
@@ -53,6 +54,19 @@ async function handle(req: Request): Promise<object> {
     }
     case "gift":
       return { hash: await giveUsdc(ask, ticket) };
+    case "found":
+      return found(ask, ticket);
+    case "join": {
+      const hash = await join(ask, ticket);
+      topUpLater();
+      return { hash };
+    }
+    case "ownshares":
+      return ownShares(ask, ticket);
+    case "ownapprove":
+      return { hash: await approveOwn(ask, ticket) };
+    case "owncash":
+      return { hash: await fundCash(ask, ticket) };
     case "ready":
       return prepare(ask.pub, addressOf(req), ticket, true);
     case "passkey":

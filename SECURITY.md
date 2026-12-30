@@ -13,7 +13,8 @@ Stub runs on testnet and is not audited. Do not use it with real money.
 | Blend (for the lenders' pool) | Lose or hold up the cash that waits there, if its contracts have a fault or it has lent everything out | Touch shares, or cash that a seller already has |
 | The lenders' pools' maker (us) | Nothing after they were made. They have no admin | Change a price, a limit or a fund, stop them, or take their cash |
 | A fund that states its own value | Say too much, and so make the lenders overpay, up to 120% | Take the cash a seller already has |
-| Our server (demo only) | Stop the demo. It holds the keys of the test issuer, test fund and test buyers | Sign for a visitor's own wallet |
+| The maker of a fund opened on our site | Say what a share is worth, up to 120%, and pay less than that, or never | Change the pool's terms, take its cash, or take the cash a seller already has |
+| Our server (demo only) | Stop the demo. It holds the keys of the test issuer, test fund and test buyers | Sign for a visitor's own wallet, or decide what a fund they opened says and pays |
 
 ## What the contract promises
 

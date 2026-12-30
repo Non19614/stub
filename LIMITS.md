@@ -101,6 +101,26 @@ every milestone by attacking our own work.
   forecast. If they leave without choosing, it pays in full after 15 minutes, when our server
   next runs. Our test lender fills the pool up again if visitors empty it.
 
+## A fund that a visitor opens
+
+- **It is a test fund.** Our test issuer creates its shares, and gives 10 of them to anyone who
+  opens its page. A real issuer has shares and holders already.
+- **We keep Stub's list, and add the fund.** Whoever deploys Stub decides which funds may be sold.
+  Here our server adds any fund that runs exactly our two contracts, within the limits on the page.
+  A real list needs somebody to look at each fund, because the lenders trust what it says.
+- **Only `contracts/stated` can be opened this way.** A fund with rules of its own needs the
+  functions in [docs/for-apps.md](docs/for-apps.md), and its maker deploys the pool themselves.
+- **Its maker can say too much, or pay too little.** Then the lenders lose, and there the first
+  lender is us. A holder keeps the cash. That is what the pool is for, not a fault in it.
+- **The first cash is small**, 40 test USDC, so at 70% about five sales can wait for the fund at once.
+  Our server lends to three pools for each visitor, and gives a fund the cash for each payout.
+- **If its maker never pays, those sales wait.** Our server pays out our own fund after 15
+  minutes, but it cannot make somebody else's fund pay.
+- **The fund belongs to one browser.** If its data is cleared, nobody can say what it pays. The
+  fingerprint wallet cannot open one, because our server pays only for calls it knows.
+- **The four letters and digits after the name** keep two funds' shares apart. The name itself is
+  not checked: anyone can call their test fund anything.
+
 ## The pool for funds that pay on time
 
 Most of this is true of both pools.
@@ -238,7 +258,7 @@ Most of this is true of both pools.
 
 - **It is ours, not a customer.** `scripts/visit.ts` uses the live site in a real
   browser: it sells to bidders and to both pools, buys, pays with USDC from Arc, waits out the
-  quarterly fund, and lends. It chooses what the fund
+  quarterly fund, lends, and opens a pool for a fund of its own. It chooses what the fund
   behind the 70% pool pays: 100%, 80% and 60%. It asks the contract, not the page, whether it worked.
   It does not use the fingerprint wallet or a visitor's own wallet on Arc.
 - **It should run about every five hours on GitHub**, which often starts late or skips a turn. Its

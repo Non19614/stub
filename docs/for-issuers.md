@@ -5,6 +5,13 @@ holders can then leave early for cash, and you do not have to sell what the fund
 
 Stub is on testnet and is not audited. Nobody has used it with a real fund yet.
 
+## Try it first, without code
+
+On the [page for issuers](https://stub-puce.vercel.app/issuers) you name a test fund, choose what its
+pool pays, and get a page for its holders in about 30 seconds. Your browser's wallet runs the fund:
+it says what a share is worth, and makes the fund pay. The rest of this guide is for a contract of
+your own.
+
 ## What your fund's contract needs
 
 Two functions. The [page for issuers](https://stub-puce.vercel.app/issuers) tells you whether a
@@ -69,6 +76,7 @@ Who has to trust whom is in [SECURITY.md](../SECURITY.md). What is still weak is
 | What holds one sale's shares | `contracts/holder/src/lib.rs`, 66 lines |
 | Every call and read, typed | `lib/calls.ts`. No keys and no Node, so it also runs in a browser |
 | What a seller may choose, and the next bid | `lib/market.ts` |
+| Opening a fund on the site | `lib/own.ts` and `lib/own-server.ts`. The contracts are `contracts/stated` and `contracts/discount` |
 | Our test fund that pays when you say | `contracts/fund/src/lib.rs` |
 | Our test fund that lets out 40 shares a quarter | `contracts/quarterly/src/lib.rs`. It has no admin |
 

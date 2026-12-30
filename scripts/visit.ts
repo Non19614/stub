@@ -1,7 +1,7 @@
 // A robot that uses the live site as a new visitor: sells, buys, buys with USDC from
 // Arc, trades between three browsers, waits out a quarterly fund, sells to the lenders'
-// pools in one press, and lends, by pressing the
-// buttons in a real browser. Then it asks the contract, not the page, whether it happened. A failed visit is written down and never tried again.
+// pools in one press, lends, and opens a pool for a fund of its own, by pressing the buttons
+// in a real browser. Then it asks the contract, not the page, whether it happened. A failed visit is written down and never tried again.
 //
 // Run: npm run visit -- [url] [file for the result]
 
@@ -9,6 +9,7 @@ import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { chromium, type Browser, type Page } from "playwright-core";
 import deployment from "../deployment.json";
+import { nameOf, readOwn } from "../lib/own";
 import { readSale } from "../lib/calls";
 import { FROM_ARC, USDC } from "../lib/money";
 import { UNIT } from "../lib/demo";
@@ -164,6 +165,39 @@ async function lend(page: Page): Promise<number> {
   if ((await readUnits(OFFERS[0]!, me)) !== 0n || has < due - 5n * CENT || has > GIFT + CENT) throw new Error(`the lender ended with ${has}, not about ${due}`);
   return 0;
 }
+/**
+ * An issuer opens a pool for a fund of their own. Somebody else, in another browser, gets the
+ * link and sells there. Then the issuer's own wallet makes the fund pay 80%.
+ */
+async function ownFund(page: Page): Promise<number> {
+  const other = await page.context().browser()!.newContext();
+  try {
+    await page.goto(`${URL}/issuers`, { waitUntil: "networkidle" });
+    await page.getByLabel("Name of your test fund").fill("ROBOT");
+    await page.getByRole("button", { name: "Open a pool for ROBOT" }).click();
+    await page.waitForURL(/\/fund\/C\w+$/, { timeout: 240_000 });
+    const pool = page.url().split("/").at(-1)!;
+    const fund = await readOwn(pool);
+    if (!fund?.approved || nameOf(fund.code) !== "ROBOT") throw new Error("the new fund is not on Stub's list");
+    const holder = await other.newPage();
+    await holder.goto(page.url(), { waitUntil: "networkidle" });
+    await stepOf(holder, /^Sell now for 7\.00 USDC$/, "You sold 10 shares for 7.00 USDC");
+    await holder.waitForSelector("[data-phase=sold]", { timeout: 60_000 });
+    const id = Number(await holder.locator("[data-sale]").getAttribute("data-sale"));
+    const s = (await readSale(deployment.stub, id))!;
+    if (s.claim !== pool || s.fund !== fund.fund || s.seller === fund.admin) throw new Error(`the new pool did not buy sale ${id}`);
+    if ((await balance(BLEND_USDC, s.seller)) !== 7n * UNIT) throw new Error(`the seller of sale ${id} was not paid at once`);
+    await stepOf(page, new RegExp(`^Pay 80% for sale ${id}$`), "The pool has its money back, and lent it out again", 60_000);
+    await stepOf(holder, /^Collect 0\.49 USDC$/, "Your stub reached your wallet", 60_000);
+    await settled(id, BLEND_USDC);
+    const end = (await readSale(deployment.stub, id))!;
+    if (end.paidIn !== 8n * UNIT) throw new Error(`the new fund paid ${end.paidIn} for sale ${id}`);
+    if ((await balance(BLEND_USDC, s.seller)) !== 7n * UNIT + end.toSeller) throw new Error(`the stub of sale ${id} is not in the seller's wallet`);
+    return id;
+  } finally {
+    await other.close();
+  }
+}
 /** Press a button on a sale's page and wait until the step is in its list of transactions. */
 async function stepOf(page: Page, name: RegExp, done: string, patience = 60_000, times = 1): Promise<void> {
   await page.getByRole("button", { name }).click({ timeout: patience });
@@ -229,13 +263,14 @@ async function main(): Promise<void> {
     run.visits.push(await visit(browser, "sell at a discount, the fund pays 60%", (p) => sellTo(p, STUCK, 60)));
   }
   if (HAS_POOL) run.visits.push(await visit(browser, "lend to the pool", lend));
+  if (HAS_STUCK) run.visits.push(await visit(browser, "open a pool for a new fund, and sell to it", ownFund));
   await browser.close();
   run.checks.push(command("the live contracts match the source", "check:live"));
   // Last, so that the sales just made are kept too.
   run.checks.push(command("no record is about to be archived", "keep"));
   if (FILE) writeFileSync(FILE, `${JSON.stringify(run, null, 1)}\n`);
   const bad = [...run.visits, ...run.checks].filter((x) => !x.ok).length;
-  console.log(bad ? `FAILED: ${bad}` : "PASS: a new visitor can sell, buy, buy from Arc, trade with another visitor, wait out a quarterly fund, sell in one press, and lend");
+  console.log(bad ? `FAILED: ${bad}` : "PASS: a new visitor can sell, buy, buy from Arc, trade with another visitor, wait out a quarterly fund, sell in one press, lend, and open a pool for a new fund");
   process.exit(bad ? 1 : 0);
 }
 

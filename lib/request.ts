@@ -31,8 +31,17 @@ export const STEPS = [
   // For the lenders' pool: a wallet that can take its USDC, and some to lend.
   "now",
   "gift",
+  // For a visitor who opens a pool for a fund of their own: its shares, our approval and the
+  // first cash. Then shares for somebody who holds them, and cash for the fund to pay with.
+  "found",
+  "join",
+  "ownshares",
+  "ownapprove",
+  "owncash",
 ] as const;
 export type StepName = (typeof STEPS)[number];
+/** Steps about something that is sent along as text: a transaction on Arc, a name, or a pool. */
+export const WITH_TEXT: readonly StepName[] = ["arrive", "found", "join", "ownshares", "ownapprove", "owncash"];
 
 /** A request is valid for this long after it is signed. */
 export const EXPIRES_SECS = 60;
@@ -46,7 +55,7 @@ export interface Ask {
   percent: number;
   /** Unix seconds. */
   expires: number;
-  /** For "passkey" and "relay": the fingerprint of the call that is sent along. For "arrive": the transaction on Arc. */
+  /** For "passkey" and "relay": the fingerprint of the call that is sent along. For WITH_TEXT: that text. */
   call?: string;
 }
 

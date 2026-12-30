@@ -43,8 +43,8 @@ export async function lender(): Promise<Keypair> {
 }
 
 /** Refill when there is less than this, by this much. */
-const LOW = { fund: 300n * UNIT, gifts: 100n * UNIT, pool: 150n * UNIT } as const;
-const REFILL = { fund: 1_000n * UNIT, gifts: 400n * UNIT, pool: 500n * UNIT } as const;
+const LOW = { fund: 300n * UNIT, gifts: 200n * UNIT, pool: 150n * UNIT } as const;
+const REFILL = { fund: 1_000n * UNIT, gifts: 1_000n * UNIT, pool: 500n * UNIT } as const;
 
 /** Seconds a visitor has to say what our test fund pays. */
 const PATIENCE = 900;

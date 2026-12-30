@@ -18,7 +18,8 @@ export interface Visit {
     | "sell at a discount, the fund pays 100%"
     | "sell at a discount, the fund pays 80%"
     | "sell at a discount, the fund pays 60%"
-    | "lend to the pool";
+    | "lend to the pool"
+    | "open a pool for a new fund, and sell to it";
   ok: boolean;
   seconds: number;
   /** 0 when the visit was not about a sale. */
@@ -42,8 +43,8 @@ export interface Run {
   robot?: string;
 }
 
-const WAYS: Visit["way"][] = ["sell", "buy", "buy with USDC from Arc", "sell to another visitor", "sell in a quarterly fund", "sell to the pool in one press", "sell at a discount, the fund pays 100%", "sell at a discount, the fund pays 80%", "sell at a discount, the fund pays 60%", "lend to the pool"];
-/** The robot learned two more ways on 29 December 2026, and five on the 30th, so earlier runs have fewer. */
+const WAYS: Visit["way"][] = ["sell", "buy", "buy with USDC from Arc", "sell to another visitor", "sell in a quarterly fund", "sell to the pool in one press", "sell at a discount, the fund pays 100%", "sell at a discount, the fund pays 80%", "sell at a discount, the fund pays 60%", "lend to the pool", "open a pool for a new fund, and sell to it"];
+/** The robot learned two more ways on 29 December 2026, and six on the 30th, so earlier runs have fewer. */
 const FEWEST = 3;
 const good = (r: Run): boolean => !r.robot && r.visits.length >= FEWEST && [...r.visits, ...r.checks].every((x) => x.ok);
 /** Text from a page or a network, made harmless in a Markdown table. */
@@ -90,7 +91,9 @@ A robot opens the live Stub demo in a new browser, sells, buys, and buys with US
 Arc. Then three browsers trade with each other: one sells on its own terms and two bid.
 Then it sells in a fund that lets out 40 shares a quarter, and waits for its clock. Last,
 it sells to the lenders' pools in one press, and has the fund behind the main one pay 100%, 80% and
-60% of what it said. It also puts money in a pool and takes it out.
+60% of what it said. It also puts money in a pool and takes it
+out. And it opens a pool for a fund of its own, sends the link to another browser, which sells
+there, and makes the fund pay 80%.
 It checks the result with the contract, not the page. A failed visit is not tried
 again and not removed. Everything is on test networks, and the robot is ours: these are
 not customers.
@@ -107,8 +110,8 @@ ${failed.length ? failed.map((r) => `### ${when(r.at)} UTC\n\n${details(r)}\n\n$
 
 ## The last 60 visits
 
-| UTC | Sell | Buy | Buy from Arc | Sell to another visitor | Sell in a quarterly fund | Sell in one press | Discount, 100% | Discount, 80% | Discount, 60% | Lend | Checks | Log |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| UTC | Sell | Buy | Buy from Arc | Sell to another visitor | Sell in a quarterly fund | Sell in one press | Discount, 100% | Discount, 80% | Discount, 60% | Lend | A new fund | Checks | Log |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 ${newest
   .slice(0, 60)
   .map((r) => `| ${when(r.at)} | ${WAYS.map((w) => cell(r, w)).join(" | ")} | ${r.robot ? "**robot stopped**" : r.checks.every((c) => c.ok) ? "ok" : "**FAILED**"} | ${r.job ? link("log", r.job) : ""} |`)

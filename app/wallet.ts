@@ -25,7 +25,7 @@ import { BID_SECS, CUTOFF_SECS, LOWEST, RATE_BPS, SELLER_BPS, SHARES } from "../
 import { ownTerms, type Chosen } from "../lib/market";
 import { EXPIRES_SECS, askText, markOf, type Ask, type Signed, type StepName } from "../lib/request";
 import { M2 } from "../lib/m2";
-import { BLEND_USDC, GIFT, ONE_PRESS, cashNow, collectCall, depositCall, leaveCall, offerOf, readUnits, sellNowCall, type Offer } from "../lib/pool";
+import { BLEND_USDC, GIFT, ONE_PRESS, cashNow, collectCall, depositCall, leaveCall, readUnits, sellNowCall, type Offer } from "../lib/pool";
 import { QUARTERLY } from "../lib/quarterly";
 import { Keypair, NETWORK, Transaction, bidTooSoon, balance, sendCall, sendList, submit, type Call } from "../lib/stellar";
 
@@ -117,6 +117,8 @@ class Refused extends Error {
 
 /** Seconds to add to this computer's clock to match the server's. */
 let clock = 0;
+/** Unix seconds, by the server's clock. */
+export const serverNow = (): number => Math.floor(Date.now() / 1000) + clock;
 
 /** Ask our server to do one of its own steps. The wallet signs the request. */
 export async function ask(
@@ -196,7 +198,7 @@ export async function act(c: Call): Promise<{ hash: string; value?: unknown }> {
   if (kind() === "instant") {
     // The pool shares its records with everybody: others can make a call cost a little more.
     if (c.fn === "sell_now") return sellAgain(c);
-    return c.fn === "list" ? sendList(wallet(), c) : sendCall(wallet(), c, offerOf(c.contract) !== null);
+    return c.fn === "list" ? sendList(wallet(), c) : sendCall(wallet(), c, c.contract !== deployment.stub);
   }
   const passkey = await load();
   return passkey.act(

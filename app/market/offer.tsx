@@ -9,6 +9,7 @@ import { CHOICES, FIRST, left, type Chosen } from "../../lib/market";
 import { QUARTERLY } from "../../lib/quarterly";
 import { splitOver } from "../../lib/quote";
 import { MAKE_WALLET, SAY } from "../flow";
+import { Slider } from "../slider";
 import { Progress, useSteps } from "../steps";
 import { usePasskey } from "../use-passkey";
 import * as me from "../wallet";
@@ -105,36 +106,5 @@ export function Offer() {
         {!working && <p className="small">You get a page to send to buyers. Test money only, and the fund is ours.</p>}
       </article>
     </div>
-  );
-}
-
-function Slider({
-  name,
-  value,
-  range,
-  show,
-  set,
-}: {
-  name: string;
-  value: number;
-  range: { from: number; to: number; step: number };
-  show: string;
-  set: (n: number) => void;
-}) {
-  return (
-    <label className="slide">
-      <span>
-        {name} <b className="num">{show}</b>
-      </span>
-      <input
-        type="range"
-        min={range.from}
-        max={range.to}
-        step={range.step}
-        value={value}
-        onChange={(e) => set(Number(e.target.value))}
-        aria-valuetext={show}
-      />
-    </label>
   );
 }

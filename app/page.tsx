@@ -222,7 +222,7 @@ export default function Home() {
             <br />
             of the deal.
           </h2>
-          <p className="sub">Sell to a stranger, buy as one, or wait out a fund that pays slowly. All of it runs on Stellar.</p>
+          <p className="sub">Sell to a stranger, buy as one, or open a pool for a fund of your own. All of it runs on Stellar.</p>
         </div>
         <div className="bento">
           <Link className="tile wide" href="/market">
@@ -278,6 +278,18 @@ export default function Home() {
               <Row name="Waited to the end" value="$8.47" />
             </ul>
           </Link>
+          {HAS_STUCK && (
+            <Link className="tile full" href="/issuers">
+              <h3>Run a fund? Open a pool for it.</h3>
+              <p>You choose what it pays. Your holders get a page of their own, and sell there in one press.</p>
+              <div className="bids">
+                <span data-look="ink">Name it</span>
+                <span>Choose what the pool pays</span>
+                <span data-look="blue">Send the link</span>
+                <span data-look="lime">Open in 30 seconds</span>
+              </div>
+            </Link>
+          )}
         </div>
       </Seen>
 
@@ -352,8 +364,8 @@ export default function Home() {
           )}
           <li>
             <Link href="/issuers">
-              <b>I issue a fund token</b>
-              <span>Check if Stub can use it</span>
+              <b>I run a fund</b>
+              <span>{HAS_STUCK ? "Open a pool for it, on your own terms" : "Check if Stub can use it"}</span>
               <Arrow />
             </Link>
           </li>

@@ -397,3 +397,15 @@ table + .small { margin-top: var(--s3); }
 .ways:not(:has(label:nth-of-type(3))) { grid-template-columns: 1fr 1fr; }
 @media (max-width: 480px) { .ways:not(:has(label:nth-of-type(3))) { grid-template-columns: 1fr; } }
 p + .count { margin-top: var(--s4); }
+
+/* --- a fund that a visitor opened --- */
+.locked h3 { margin: 0; font-size: var(--size-lead); font-weight: 600; letter-spacing: -0.02em; }
+.count button.pay { min-height: 44px; padding: 0 14px; margin: 0 0 0 6px; background: var(--surface); box-shadow: inset 0 0 0 1px rgb(20 20 20 / 12%); }
+.count button.pay:enabled:hover { background: var(--stub); }
+.count + .facts-list { margin-top: var(--s4); }
+.facts-list + .small { margin-top: var(--s4); }
+.result .field input { color: var(--ink); }
+.result dd { white-space: normal; }
+.result a { color: #fff; }
+.result .go { align-self: start; margin: 0; color: var(--ink); background: #fff; }
+.result .go:hover { background: #e4e4e4; }

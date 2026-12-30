@@ -45,7 +45,7 @@ import { BLEND_USDC, BLEND_USDC_ISSUER, GIFT, HAS_POOL, MAX_GIFTS, OFFERS, ONE_P
 import { POOL_SIZE, buyerKey, houseKey, issuerKey, lenderKey, poolKey, senderFor, sign } from "./keys";
 import { isQuarterly, readRoom } from "./quarterly";
 import { NotPaidFor, newWallet, paidCall } from "./passkey-wallet";
-import { EXPIRES_SECS, STEPS, askText, markOf, type Ask, type Signed } from "./request";
+import { EXPIRES_SECS, STEPS, WITH_TEXT, askText, markOf, type Ask, type Signed } from "./request";
 import {
   Address,
   Asset,
@@ -102,7 +102,7 @@ export function readAsk(body: Record<string, unknown>): Ask {
   const ask = { step, pub, sale, percent, expires } as Ask;
   // A call that is sent along is part of what was signed, so it cannot be swapped.
   if (step === "passkey" || step === "relay") ask.call = markOf((signed ?? {}) as Signed);
-  if (step === "arrive") ask.call = String(body.call);
+  if (WITH_TEXT.includes(step as Ask["step"])) ask.call = String(body.call).slice(0, 100);
   const good =
     StrKey.isValidEd25519PublicKey(pub) &&
     Keypair.fromPublicKey(pub).verify(Buffer.from(askText(ask)), Buffer.from(sig, "base64"));
@@ -171,14 +171,14 @@ const ticketFor = (pub: string, place: string, passkey = ""): string =>
     ? `${place}.${sign(`ticket:${pub}:${place}:${passkey}`)}.${passkey}`
     : `${place}.${sign(`ticket:${pub}:${place}`)}`;
 
-interface Who {
+export interface Who {
   sender: Keypair;
   place: string;
   /** The visitor's address on the ledger: their key, or their passkey wallet. */
   address: string;
   passkey: boolean;
 }
-function whoIs(pub: string, ticket: unknown): Who {
+export function whoIs(pub: string, ticket: unknown): Who {
   const [place = "", tag = "", passkey = ""] = String(ticket ?? "").split(".");
   if (!same(tag, sign(passkey ? `ticket:${pub}:${place}:${passkey}` : `ticket:${pub}:${place}`))) {
     throw new Refusal("Your test session has ended. Please start again.", 410);
@@ -187,7 +187,7 @@ function whoIs(pub: string, ticket: unknown): Who {
 }
 
 /** The sender's number goes up by one for each step it pays for. */
-async function mustHaveRuns(sender: Keypair, steps: number): Promise<void> {
+export async function mustHaveRuns(sender: Keypair, steps: number): Promise<void> {
   const used = BigInt((await getAccount(sender.publicKey())).sequenceNumber()) & 0xffffffffn;
   if (used >= BigInt(steps)) {
     throw new Refusal("This test wallet has used its runs. Please start again.", 410);
@@ -195,7 +195,7 @@ async function mustHaveRuns(sender: Keypair, steps: number): Promise<void> {
 }
 
 /** An account of ours to pay with, not used in the last 20 seconds if possible. */
-function freePayer(): Keypair {
+export function freePayer(): Keypair {
   const all = Array.from({ length: POOL_SIZE }, (_, i) => String(i));
   const free = all.filter(payers.free);
   const n = pick(free.length ? free : all);
@@ -315,7 +315,7 @@ export async function prepare(
 }
 
 /** An ordinary account must first say that it accepts USDC. */
-const canHold = (token: string, who: string): Promise<boolean> => balance(token, who).then(() => true, () => false);
+export const canHold = (token: string, who: string): Promise<boolean> => balance(token, who).then(() => true, () => false);
 const canHoldUsdc = async (who: string): Promise<boolean> => !HAS_ARC || canHold(USDC, who);
 
 /** Give a passkey wallet what the next run needs. Everything is sent from here. */
@@ -437,7 +437,7 @@ export async function giveUsdc(ask: Ask, ticket: unknown): Promise<string> {
 }
 
 /** How many sales a wallet has listed, from the contract's own storage. */
-async function listed(pub: string): Promise<number> {
+export async function listed(pub: string): Promise<number> {
   const key = xdr.LedgerKey.contractData(
     new xdr.LedgerKeyContractData({
       contract: new Address(deployment.stub).toScAddress(),
@@ -450,21 +450,22 @@ async function listed(pub: string): Promise<number> {
 }
 
 /** About 30 days. The ledger remembers a used permission for this long. */
-const PERMIT_LEDGERS = 500_000;
+export const PERMIT_LEDGERS = 500_000;
 
-/** Approvals on their way, by holding contract, as far as this server knows. */
+/** Approvals on their way, by holding contract and token, as far as this server knows. */
 const onTheWay = new Map<string, Promise<string>>();
 
 /**
  * The issuer approves the holding contract of the visitor's next sale, before it
- * exists: once for the test shares and once for the test cash.
+ * exists: once for the shares and, for our test cash, once for that.
  *
  * The issuer's permission carries a number made from the visitor's place, the
  * number of their sale and the try, and the ledger takes each number once. So a
  * place is good for a fixed number of approvals, whichever wallet or server is used.
  */
-function approve(holder: string, place: string, n: number | string): Promise<string> {
-  const going = onTheWay.get(holder);
+export function approve(holder: string, place: string, n: number | string, tokens = [deployment.shares, deployment.cash]): Promise<string> {
+  const key = `${holder}:${tokens[0]}`;
+  const going = onTheWay.get(key);
   if (going) return going;
   const one = async (token: string): Promise<string> => {
     const call = allowCall(token, holder, true);
@@ -485,9 +486,9 @@ function approve(holder: string, place: string, n: number | string): Promise<str
       }
     }
   };
-  const all = Promise.all([one(deployment.shares), one(deployment.cash)]).then(([hash]) => hash);
-  onTheWay.set(holder, all);
-  all.catch(() => {}).finally(() => onTheWay.delete(holder));
+  const all = Promise.all(tokens.map(one)).then(([hash]) => hash!);
+  onTheWay.set(key, all);
+  all.catch(() => {}).finally(() => onTheWay.delete(key));
   return all;
 }
 
@@ -497,7 +498,7 @@ export async function approveHolder(ask: Ask, ticket: unknown): Promise<string> 
   const { address, place } = whoIs(ask.pub, ticket); // throws unless this ticket is this wallet's
   const { stub, shares, cash } = deployment;
   const [holder, n] = await Promise.all([readNextHolder(stub, address), listed(address)]);
-  const going = onTheWay.get(holder);
+  const going = onTheWay.get(`${holder}:${shares}`);
   if (going) return going;
   if (n >= MAX_RUNS) {
     throw new Refusal("This test wallet has used its runs. Please start again.", 410);

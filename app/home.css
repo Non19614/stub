@@ -117,6 +117,8 @@ main:has(.home) { max-width: none; padding: 0; }
 .tile h3::after { content: ""; flex: none; width: 9px; height: 9px; margin: 11px 4px 0 0; border: solid currentColor; border-width: 1.8px 1.8px 0 0; transform: rotate(45deg); }
 .tile.wide { grid-column: span 2; }
 .tile.tall { grid-row: span 2; }
+.home .tile.full { grid-column: 1 / -1; min-height: 210px; }
+.tile.full .bids { padding-top: 22px; }
 .bids { display: flex; flex-wrap: wrap; gap: 10px; }
 .bids span { padding: 16px 20px; background: #fff; border-radius: 18px; font-size: 17px; font-weight: 500; letter-spacing: -0.02em; box-shadow: var(--lift); }
 .bids [data-look="ink"] { background: var(--ink); color: #fff; }
@@ -224,6 +226,7 @@ body:has(.home) > footer a { color: #6b6b6b; }
 :is(.four > li, .chain li, .tile, .end li, .bids span, .night li):nth-child(2) { --i: 1; }
 :is(.four > li, .chain li, .tile, .end li, .bids span, .night li):nth-child(3) { --i: 2; }
 :is(.four > li, .chain li, .tile, .end li, .bids span, .night li):nth-child(4) { --i: 3; }
+.tile:nth-child(5) { --i: 4; }
 .night li:nth-child(5) { --i: 4; }
 [data-play="go"] .chain li { animation: arrive 460ms ease-out calc(250ms + var(--i, 0) * 320ms) backwards; }
 @keyframes arrive { from { opacity: 0; transform: translateX(-14px); } }

@@ -46,7 +46,7 @@ export const TERMS = { rateBps: 1_000, sellerBps: 5_000, saleBps: 5_000 } as con
 export const STATED = { bps: 10_000n, maxAge: 100 * 24 * 3_600, topBps: 12_000n } as const;
 
 /** The limits, for either contract's constructor. */
-export const limitsVal = (o: Offer): xdr.ScVal => {
+export const limitsVal = (o: Offer, sellerBps: number = TERMS.sellerBps): xdr.ScVal => {
   const stuck = o.kind === "stuck";
   return nativeToScVal(
     {
@@ -54,7 +54,7 @@ export const limitsVal = (o: Offer): xdr.ScVal => {
       pay_bps: BigInt(o.payBps),
       rate_bps: TERMS.rateBps,
       sale_bps: BigInt(TERMS.saleBps),
-      seller_bps: TERMS.sellerBps,
+      seller_bps: sellerBps,
       ...(stuck ? { top_bps: STATED.topBps } : {}),
     },
     {

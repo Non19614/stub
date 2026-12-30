@@ -5,6 +5,7 @@ Everything is on Stellar testnet. Nothing here needs a real key or real money.
 | To | Run | Time |
 |---|---|---|
 | Use the live site | https://stub-puce.vercel.app/now, press one button | 15 seconds |
+| Open a pool for a fund of your own | https://stub-puce.vercel.app/issuers, name it and press once | 30 seconds |
 | Run your own copy | `npm ci && npm run demo`, then open http://localhost:3000 | about 5 minutes |
 | Check that the live contracts are this source | `npm run check:live` | 10 seconds |
 | Test the app | `npm run typecheck && npm run lint && npm run test:unit` | 1 minute |
@@ -20,6 +21,7 @@ Bring the live ones back with `git checkout deployment.json`.
 - `contracts/holder`: holds the shares of one sale, and nothing else.
 - `contracts/discount`: the pool behind the main button. `sell_now` pays 70% of what the fund says a
   share is worth. Its cash waits in Blend.
+- `lib/own.ts`, `lib/own-server.ts`, `app/fund`: a fund that a visitor opens, with those same contracts.
 - `contracts/pool`: the same for a fund with a fixed price. It pays 96%.
 - `contracts/fund`, `contracts/quarterly`, `contracts/stated`: test funds, ours.
 - `app/`: the pages. `lib/`: everything they share. `lib/server.ts` is the only code with a key.
