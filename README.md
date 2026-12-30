@@ -4,7 +4,7 @@
 
 [Try it live](https://stub-puce.vercel.app) · no wallet, no sign-up, cash in about 15 seconds · Stellar testnet, no real money
 
-[![Watch the video: Stub in 75 seconds](docs/video.svg)](https://youtu.be/QJutsWpEq_Q)
+[![Watch the video: Stub in 90 seconds](docs/video.svg)](https://youtu.be/wros5KFyDcU)
 
 Two people hold the same 10 shares of a fund that lets nobody out. The fund says they are worth 10.00. One waits. One presses a button on Stub:
 
