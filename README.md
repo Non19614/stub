@@ -4,7 +4,7 @@
 
 [Try it live](https://stub-puce.vercel.app) · no wallet, no sign-up, cash in about 15 seconds · Stellar testnet, no real money
 
-[![Watch the video: Stub in 69 seconds](docs/video.svg)](https://youtu.be/B_JAqY9K-mY)
+[![Watch the video: Stub in 75 seconds](docs/video.svg)](https://youtu.be/QJutsWpEq_Q)
 
 The hackathon's Ideas tab asks for "a clean way to exit" a tokenized fund, using a protocol such as Blend. That is what Stub is, with one twist: you leave with cash and still keep a share of what comes later.
 
