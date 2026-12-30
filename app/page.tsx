@@ -22,10 +22,10 @@ const TESTS = "https://github.com/Non19614/stub/blob/main/docs/details.md#how-it
 /** Ten sales of shares said to be worth 10.00, on our own pool's terms. */
 const TEN = sumOf(FUNDS, { pay: 70, share: 50 });
 
-/** One real testnet sale to the pool, 218: the fund paid all it said. */
+/** A sale of 10 shares when the fund pays all it said, before interest, like the two cards below. */
 const HANGING = [
   { x: -305, y: 236, look: "ink", big: "7.00", small: "cash today" },
-  { x: 0, y: 150, look: "blue", big: "+1.49", small: "your stub" },
+  { x: 0, y: 150, look: "blue", big: "+1.50", small: "your stub" },
   { x: 305, y: 240, look: "white", big: "10.00", small: "fund's value" },
   { x: -446, y: 408, look: "white", big: "10", small: "shares" },
   { x: 446, y: 398, look: "lime", big: "70%", small: "at once" },
