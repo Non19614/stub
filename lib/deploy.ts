@@ -47,6 +47,9 @@ export interface Deployment {
   /** The lenders' pool, and the quarterly fund whose shares it buys: contracts/pool. */
   pool?: string;
   poolFund?: string;
+  /** The pool that buys at a discount, and the stated-value fund whose shares it buys: contracts/discount. */
+  stuckPool?: string;
+  stuckFund?: string;
 }
 
 /**
@@ -57,7 +60,7 @@ const LOCAL =
   process.env.CONTRACTS_DIR ??
   fileURLToPath(new URL("../contracts/target/wasm32v1-none/release", import.meta.url));
 
-type Name = "sale" | "fund" | "quarterly" | "holder" | "pool";
+type Name = "sale" | "fund" | "quarterly" | "holder" | "pool" | "stated" | "discount";
 
 /** Puts the code on the ledger and returns its hash. */
 async function uploadWasm(issuer: Keypair, name: Name, dir: string): Promise<Buffer> {

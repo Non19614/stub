@@ -1,0 +1,14 @@
+[package]
+name = "discount"
+version = "0.1.0"
+edition = "2021"
+description = "A pool that buys shares of a fund people are stuck in, at a discount to what the fund says they are worth. Testnet demo."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

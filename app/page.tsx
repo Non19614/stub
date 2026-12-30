@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./home.css";
-import { HAS_POOL } from "../lib/pool";
+import { STUCK_PAYOUTS, money } from "../lib/demo";
+import { HAS_POOL, OFFERS, STUCK, HAS_STUCK, cashNow, ending } from "../lib/pool";
 import { Count, Seen } from "./seen";
 
 export const metadata: Metadata = {
@@ -9,6 +10,8 @@ export const metadata: Metadata = {
   description: "Sell locked fund shares for cash now, and keep a share of what the fund pays later. Live on Stellar testnet.",
 };
 
+/** What the first offer pays for 10 shares. */
+const CASH = OFFERS[0] ? money(cashNow(OFFERS[0])) : "";
 /** A copy of the site without the lenders' pool still sells to bidders. */
 const SELL = HAS_POOL ? "/now" : "/sell";
 const SOURCE = "https://investinglive.com/news/investors-demand-156-billion-from-private-credit-get-back-just-59-billion-20260703/";
@@ -105,7 +108,7 @@ export default function Home() {
             </li>
             <li>
               <b>Blend</b>
-              <span>pays the pool its 9.60 USDC back</span>
+              <span>pays the pool its {CASH} USDC back</span>
             </li>
             <li>
               <b>The pool</b>
@@ -113,7 +116,7 @@ export default function Home() {
             </li>
             <li>
               <b>You</b>
-              <span>have 9.60 USDC, and a stub</span>
+              <span>have {CASH} USDC, and a stub</span>
             </li>
           </ol>
           <p className="choose">
@@ -124,6 +127,35 @@ export default function Home() {
               Be a lender <Arrow />
             </Link>
           </p>
+        </Seen>
+      )}
+
+      {HAS_STUCK && (
+        <Seen className="ends">
+          <h2>And if the fund pays less?</h2>
+          <p className="sub">
+            You sell shares it says are worth 10.00, and get {CASH} at once. Your cash is safe. The stub shrinks first, then the lenders lose.
+          </p>
+          <ul>
+            {STUCK_PAYOUTS.map((p) => {
+              const e = ending(STUCK, p);
+              return (
+                <li key={p}>
+                  <h3>The fund pays {p}%</h3>
+                  <p>
+                    <b>{money(e.seller)}</b>&ensp;for you
+                  </p>
+                  <div className="parts" aria-hidden="true">
+                    <span style={{ width: `${Number(cashNow(STUCK) / 1_000_000n)}%` }} />
+                    <span data-look="stub" style={{ width: `${Number(e.stub / 1_000_000n)}%` }} />
+                  </div>
+                  <p>{e.stub > 0n ? `${CASH} at once, ${money(e.stub)} from the stub` : `${CASH} at once, and no stub`}</p>
+                  <p data-loss={e.lenders < 0n}>Lenders {e.lenders < 0n ? `lose ${money(-e.lenders)}` : `make ${money(e.lenders)}`}</p>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="note">USDC, before interest. You choose what our test fund pays, on the next page.</p>
         </Seen>
       )}
 
@@ -269,11 +301,11 @@ export default function Home() {
           <p className="sub">Send real attacks at your own sale, and watch each one get refused on Stellar.</p>
           <dl>
             <div>
-              <dt>155</dt>
+              <dt>176</dt>
               <dd>contract tests pass</dd>
             </div>
             <div>
-              <dt>172 of 174</dt>
+              <dt>226 of 229</dt>
               <dd>
                 bugs planted on purpose are caught. <a href={TESTS}>How</a>
               </dd>

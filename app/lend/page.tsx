@@ -21,11 +21,11 @@ export default function Page() {
           </li>
           <li>
             <b>When somebody sells</b>
-            <span>The pool pays 96 for shares that the fund buys back at 100, and is repaid first.</span>
+            <span>The pool pays 70 for shares that the fund says are worth 100, and is repaid first.</span>
           </li>
           <li>
             <b>When the fund pays</b>
-            <span>The pool keeps 98 of that 100, plus interest. The seller&apos;s stub gets the rest.</span>
+            <span>If it pays all 100, the pool keeps 85, plus interest. The seller&apos;s stub gets the other 15.</span>
           </li>
         </ol>
       </section>
@@ -33,8 +33,8 @@ export default function Page() {
         <h2>What can go wrong</h2>
         <ul className="risks how">
           <li>
-            <b>The fund does not pay</b>
-            <span>Then the pool waits, and can lose what it paid. The seller keeps the cash.</span>
+            <b>The fund pays less, or nothing</b>
+            <span>Below 70, the pool loses money. If it never pays, all that was paid for its shares is gone. The seller keeps the cash.</span>
           </li>
           <li>
             <b>You may have to wait</b>

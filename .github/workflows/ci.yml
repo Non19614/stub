@@ -42,7 +42,7 @@ jobs:
       - name: The build matches contracts/linux.sha256
         run: |
           cd target/wasm32v1-none/release
-          sha256sum sale.wasm fund.wasm quarterly.wasm holder.wasm pool.wasm
+          sha256sum sale.wasm fund.wasm quarterly.wasm holder.wasm pool.wasm stated.wasm discount.wasm
           sha256sum --check --strict ../../../linux.sha256 ||
             { echo "::error::The contracts changed. Put the hashes above in contracts/linux.sha256."; exit 1; }
 
@@ -56,6 +56,8 @@ jobs:
             contracts/target/wasm32v1-none/release/quarterly.wasm
             contracts/target/wasm32v1-none/release/holder.wasm
             contracts/target/wasm32v1-none/release/pool.wasm
+            contracts/target/wasm32v1-none/release/stated.wasm
+            contracts/target/wasm32v1-none/release/discount.wasm
           if-no-files-found: error
 
       - name: Format check

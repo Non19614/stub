@@ -4,7 +4,7 @@
 import live from "../deployment.json";
 import { CASH_CODE, SHARES, money } from "./demo";
 import type { Deployment } from "./deploy";
-import { BLEND_USDC, POOL_FUND } from "./pool";
+import { BLEND_USDC, OFFERS } from "./pool";
 
 const deployment: Deployment = live;
 
@@ -45,7 +45,7 @@ export const FROM_ARC: Money = {
   show: cents,
 };
 /** Blend's own test USDC, which the lenders' pool pays with. */
-export const FROM_BLEND: Money = { code: "USDC", token: BLEND_USDC, fund: POOL_FUND, shares: SHARES / 10n, show: money };
+export const FROM_BLEND: Money = { code: "USDC", token: BLEND_USDC, fund: OFFERS[0]?.fund ?? "", shares: SHARES / 10n, show: money };
 /** What our test buyer sends from Arc, in Stellar's 7 decimals: 0.08 USDC. */
 export const ARC_BID = 800_000n;
 export const ARC_LOWEST = 700_000n;

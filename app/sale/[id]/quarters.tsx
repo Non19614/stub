@@ -5,7 +5,7 @@
 
 import type { OwedView, SaleView } from "../../../lib/calls";
 import { BIDS, UNIT } from "../../../lib/demo";
-import { POOL } from "../../../lib/pool";
+import { offerOf } from "../../../lib/pool";
 import { moneyOf } from "../../../lib/money";
 import { payments, windowAt, type Rules } from "../../../lib/quarterly";
 import { inTime, useClock } from "../../clock";
@@ -47,7 +47,7 @@ export function Quarters({
 
   const isBuyer = me.address() !== "" && sale.claim === me.address();
   // Our server checks that our test buyer really has it: here we only guess from the bid.
-  const pool = POOL !== "" && sale.claim === POOL;
+  const pool = offerOf(sale.claim) !== null;
   const ours = mine && !isBuyer && !pool && bid === BIDS[1];
   // Both: the fund's last answer can be from before the window shut.
   const ok = inTime(rules, now);

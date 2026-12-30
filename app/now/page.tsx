@@ -23,7 +23,7 @@ export default function Page() {
           </li>
           <li>
             <b>You press once</b>
-            <span>The pool pays 96% of what the fund pays for a share. That is written into the contract, and nobody can change it.</span>
+            <span>The pool pays a fixed part of what the fund says a share is worth. That part is written into the contract, and nobody can change it.</span>
           </li>
           <li>
             <b>The fund pays</b>

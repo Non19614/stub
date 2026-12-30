@@ -24,7 +24,7 @@ const PAID = new Set([
 /** These need nobody's permission. The last two only ever pay the person it belongs to. */
 const OPEN = new Set(["mark_payable", "mark_closed", "withdraw", "return_shares"]);
 
-/** The same two kinds, on the lenders' pool: contracts/pool. */
+/** The same two kinds, on the lenders' pools: contracts/pool and contracts/discount. */
 const POOL_PAID = new Set(["sell_now", "deposit", "leave"]);
 const POOL_OPEN = new Set(["collect"]);
 
@@ -90,12 +90,12 @@ export function newWallet(s: unknown): { address: string; func: xdr.HostFunction
 }
 
 /** A call on Stub, or on the pool, that `wallet` itself has signed. Refuses anything else. */
-export function paidCall(s: unknown, stub: string, wallet: string, pool = ""): { fn: string; onPool: boolean; func: xdr.HostFunction; auth: xdr.SorobanAuthorizationEntry[] } {
+export function paidCall(s: unknown, stub: string, wallet: string, pools: readonly string[] = []): { fn: string; onPool: boolean; func: xdr.HostFunction; auth: xdr.SorobanAuthorizationEntry[] } {
   const { func, auth } = read(s);
   if (func.type !== "hostFunctionTypeInvokeContract") return no("not a call");
   const call = func.invokeContract;
   const to = Address.fromScAddress(call.contractAddress).toString();
-  const onPool = pool !== "" && to === pool;
+  const onPool = pools.includes(to);
   if (to !== stub && !onPool) return no("not the Stub contract");
   const [open, paid] = onPool ? [POOL_OPEN, POOL_PAID] : [OPEN, PAID];
   const fn = String(call.functionName);

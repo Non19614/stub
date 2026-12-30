@@ -1,9 +1,11 @@
-// The lenders' pool that buys locked shares at once: contracts/pool. Its address, the
-// calls a visitor makes, and typed reads. Safe for the browser.
+// The two lenders' pools that buy locked shares at once: contracts/pool and
+// contracts/discount. Their addresses, the calls a visitor makes, and typed reads.
+// Safe for the browser.
 
 import live from "../deployment.json";
 import { UNIT } from "./demo";
 import type { Deployment } from "./deploy";
+import { splitOver } from "./quote";
 import { Address, addr, i128, nativeToScVal, patient, scValToNative, server, u32, u64, view, xdr, type Call } from "./stellar";
 
 const deployment: Deployment = live;
@@ -13,46 +15,77 @@ export const BLEND = "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF";
 export const BLEND_USDC = "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU";
 export const BLEND_USDC_ISSUER = "GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56";
 
-/** Empty if this site has none. */
-export const POOL: string = deployment.pool ?? "";
-/** The quarterly fund whose shares the pool buys. It pays in Blend's test USDC. */
-export const POOL_FUND: string = deployment.poolFund ?? "";
-export const HAS_POOL = POOL !== "" && POOL_FUND !== "";
+/** One of the two pools, and the fund whose shares it buys. Both pay in Blend's test USDC. */
+export interface Offer {
+  kind: "stuck" | "steady";
+  /** Empty if this site has none. */
+  pool: string;
+  fund: string;
+  /** Set once, in the contract's constructor. */
+  payBps: number;
+}
+/** For a fund that people cannot get out of, and that may pay less than it says. */
+export const STUCK: Offer = {
+  kind: "stuck",
+  pool: deployment.stuckPool ?? "",
+  fund: deployment.stuckFund ?? "",
+  payBps: 7_000,
+};
+/** For a fund with a fixed price, which pays a little each quarter. */
+export const STEADY: Offer = { kind: "steady", pool: deployment.pool ?? "", fund: deployment.poolFund ?? "", payBps: 9_600 };
+/** The ones this site has. The first is what a visitor sees first. */
+export const OFFERS: readonly Offer[] = [STUCK, STEADY].filter((o) => o.pool !== "" && o.fund !== "");
+export const HAS_POOL = OFFERS.length > 0;
+export const HAS_STUCK = OFFERS.includes(STUCK);
+/** The offer whose pool has this address. */
+export const offerOf = (pool: string): Offer | null => OFFERS.find((o) => o.pool === pool) ?? null;
 
-/** Set once, in the contract's constructor. */
-export const POOL_LIMITS = { payBps: 9_600, rateBps: 1_000, sellerBps: 5_000, saleBps: 5_000 } as const;
-export const limitsVal = (): xdr.ScVal =>
-  nativeToScVal(
+/** The same in both contracts. */
+export const TERMS = { rateBps: 1_000, sellerBps: 5_000, saleBps: 5_000 } as const;
+/** The discount pool uses no value that is older than this, or above 120%. */
+export const STATED = { bps: 10_000n, maxAge: 100 * 24 * 3_600, topBps: 12_000n } as const;
+
+/** The limits, for either contract's constructor. */
+export const limitsVal = (o: Offer): xdr.ScVal => {
+  const stuck = o.kind === "stuck";
+  return nativeToScVal(
     {
-      pay_bps: BigInt(POOL_LIMITS.payBps),
-      rate_bps: POOL_LIMITS.rateBps,
-      sale_bps: BigInt(POOL_LIMITS.saleBps),
-      seller_bps: POOL_LIMITS.sellerBps,
+      ...(stuck ? { max_age: BigInt(STATED.maxAge) } : {}),
+      pay_bps: BigInt(o.payBps),
+      rate_bps: TERMS.rateBps,
+      sale_bps: BigInt(TERMS.saleBps),
+      seller_bps: TERMS.sellerBps,
+      ...(stuck ? { top_bps: STATED.topBps } : {}),
     },
     {
       type: {
+        ...(stuck ? { max_age: ["symbol", "u64"] } : {}),
         pay_bps: ["symbol", "i128"],
         rate_bps: ["symbol", "u32"],
         sale_bps: ["symbol", "i128"],
         seller_bps: ["symbol", "u32"],
+        ...(stuck ? { top_bps: ["symbol", "i128"] } : {}),
       },
     },
   );
+};
 
-/** How many shares a visitor may sell in one press. */
-export const SIZES = [5n * UNIT, 10n * UNIT, 20n * UNIT] as const;
+/** How many shares a visitor sells in one press. */
+export const ONE_PRESS = 10n * UNIT;
 /** The test USDC a visitor who lends gets from us, and how often one test wallet may. */
 export const GIFT = 10n * UNIT;
 export const MAX_GIFTS = 3;
 
-/** What `n` shares get at once, and the most their stub can pay, before interest. */
-export function offer(n: bigint, priceBps = 10_000n): { now: bigint; stub: bigint } {
-  const face = (n * priceBps) / 10_000n;
-  const now = (face * BigInt(POOL_LIMITS.payBps)) / 10_000n;
-  return { now, stub: ((face - now) * BigInt(POOL_LIMITS.sellerBps)) / 10_000n };
+/** What the visitor's shares get at once from this pool, if a share is worth one unit of cash. */
+export const cashNow = (o: Offer): bigint => (ONE_PRESS * BigInt(o.payBps)) / 10_000n;
+/** Who has what in the end, if the fund pays `percent`. Before interest, which goes to the lenders. */
+export function ending(o: Offer, percent: number): { waited: bigint; stub: bigint; seller: bigint; lenders: bigint } {
+  const [cash, waited] = [cashNow(o), (ONE_PRESS * BigInt(percent)) / 100n];
+  const stub = splitOver(waited, cash, TERMS.sellerBps).seller;
+  return { waited, stub, seller: cash + stub, lenders: waited - stub - cash };
 }
 
-/** Error numbers from contracts/pool/src/lib.rs, in plain words. */
+/** Error numbers from the two pools, in plain words. */
 export const POOL_ERRORS: Record<number, string> = {
   102: "that is too little",
   103: "the pool would pay less than you agreed to",
@@ -61,47 +94,55 @@ export const POOL_ERRORS: Record<number, string> = {
   106: "the pool did not buy that sale",
   107: "the fund is not buying these shares right now",
   108: "part of the pool waits for the fund. Take out less, or come back when it has paid",
+  109: "the fund has not said for a while what a share is worth",
 };
 
-const call = (fn: string, ...args: xdr.ScVal[]): Call => ({ contract: POOL, fn, args });
+const call = (contract: string, fn: string, ...args: xdr.ScVal[]): Call => ({ contract, fn, args });
 /** `close`: unix seconds, in the future. The seller signs it: see the contract. */
-export const sellNowCall = (seller: string, n: bigint, min: bigint, close: number): Call =>
-  call("sell_now", addr(seller), i128(n), i128(min), u64(close));
-export const depositCall = (lender: string, cash: bigint, pool = POOL): Call => ({
-  ...call("deposit", addr(lender), i128(cash)),
-  contract: pool,
-});
-export const leaveCall = (lender: string, units: bigint, min: bigint): Call =>
-  call("leave", addr(lender), i128(units), i128(min));
+export const sellNowCall = (pool: string, seller: string, n: bigint, min: bigint, close: number): Call =>
+  call(pool, "sell_now", addr(seller), i128(n), i128(min), u64(close));
+export const depositCall = (pool: string, lender: string, cash: bigint): Call =>
+  call(pool, "deposit", addr(lender), i128(cash));
+export const leaveCall = (pool: string, lender: string, units: bigint, min: bigint): Call =>
+  call(pool, "leave", addr(lender), i128(units), i128(min));
 /** Needs nobody's permission, and pays only the pool. */
-export const collectCall = (id: number): Call => call("collect", u32(id));
+export const collectCall = (pool: string, id: number): Call => call(pool, "collect", u32(id));
 
 export interface PoolView {
   /** The pool's cash in Blend, with interest up to now. */
   inBlend: bigint;
-  /** What it paid for shares that still wait for the fund, and what they will bring in. */
+  /** What it paid for shares that still wait for the fund. */
   cost: bigint;
+  /** What they bring in if the fund pays all that it says. */
   face: bigint;
+  /** What they count for when a lender leaves, and when one joins. */
+  low: bigint;
+  high: bigint;
   units: bigint;
   sales: number;
   /** The most that one sale can get now. */
   most: bigint;
 }
-export async function readPool(): Promise<PoolView> {
-  const s = (await view(POOL, "state")) as { in_blend: bigint; most: bigint; totals: Record<string, bigint> };
+export async function readPool(o: Offer): Promise<PoolView> {
+  const s = (await view(o.pool, "state")) as Record<"in_blend" | "most", bigint> &
+    Partial<Record<"low" | "high" | "value_bps", bigint>> & { totals: Record<string, bigint> };
   const t = s.totals;
+  const face = t.face ?? (t.shares! * s.value_bps!) / 10_000n;
   return {
     inBlend: s.in_blend,
     cost: t.cost!,
-    face: t.face!,
+    face,
+    low: s.low ?? t.cost!,
+    high: s.high ?? face,
     units: t.units!,
     sales: Number(t.sales),
     most: s.most,
   };
 }
-export const readUnits = async (who: string): Promise<bigint> => BigInt((await view(POOL, "units", addr(who))) as bigint);
+export const readUnits = async (o: Offer, who: string): Promise<bigint> =>
+  BigInt((await view(o.pool, "units", addr(who))) as bigint);
 /** What a lender would be paid for their units, as the contract works it out. */
-export const worth = (p: PoolView, units: bigint): bigint => (p.units === 0n ? 0n : (units * (p.inBlend + p.cost)) / p.units);
+export const worth = (p: PoolView, units: bigint): bigint => (p.units === 0n ? 0n : (units * (p.inBlend + p.low)) / p.units);
 
 const slot = (contract: string, name: string, n: number): xdr.LedgerKey =>
   xdr.LedgerKey.contractData(
@@ -111,10 +152,10 @@ const slot = (contract: string, name: string, n: number): xdr.LedgerKey =>
       durability: xdr.ContractDataDurability.persistent,
     }),
   );
-async function stored(name: string, ns: number[]): Promise<Map<number, unknown>> {
+async function stored(pool: string, name: string, ns: number[]): Promise<Map<number, unknown>> {
   const found = new Map<number, unknown>();
   if (ns.length === 0) return found;
-  const { entries } = await patient(() => server.getLedgerEntries(...ns.map((n) => slot(POOL, name, n))));
+  const { entries } = await patient(() => server.getLedgerEntries(...ns.map((n) => slot(pool, name, n))));
   for (const e of entries) {
     if (e.val.type !== "contractData") continue;
     const [, n] = scValToNative(e.val.contractData.key) as [string, number];
@@ -124,19 +165,19 @@ async function stored(name: string, ns: number[]): Promise<Map<number, unknown>>
 }
 export interface Bought {
   id: number;
-  /** What the pool has not had back, what is still to come, and what came in. */
-  cost: bigint;
-  face: bigint;
+  /** Shares that still wait for the fund, and the cash that came in. */
+  waits: bigint;
   back: bigint;
 }
 /** The pool's newest purchases first. Two requests, however many there are. */
-export async function readBought(sales: number, most: number): Promise<Bought[]> {
+export async function readBought(o: Offer, sales: number, most: number): Promise<Bought[]> {
   const ns = Array.from({ length: Math.min(sales, most) }, (_, i) => sales - i);
-  const ids = await stored("Nth", ns);
+  const ids = await stored(o.pool, "Nth", ns);
   const known = ns.flatMap((n) => (ids.has(n) ? [Number(ids.get(n))] : []));
-  const claims = await stored("Claim", known);
+  const claims = await stored(o.pool, "Claim", known);
   return known.flatMap((id) => {
-    const c = claims.get(id) as { cost: bigint; face: bigint; counted: bigint } | undefined;
-    return c ? [{ id, cost: c.cost, face: c.face, back: c.counted }] : [];
+    const c = claims.get(id) as { shares?: bigint; face?: bigint; counted: bigint } | undefined;
+    // The steady fund pays one unit for a share, so there `face` is the number of shares.
+    return c ? [{ id, waits: c.shares ?? c.face!, back: c.counted }] : [];
   });
 }

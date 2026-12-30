@@ -79,7 +79,31 @@ every milestone by attacking our own work.
 - **Clear the browser's data while your USDC is crossing and it is lost.** It arrives at the
   test wallet this browser made, and only this browser has that key.
 
-## The lenders' pool
+## The pool for funds people are stuck in
+
+- **The lenders have to trust what the fund says.** There is no market price for a share like
+  this, so the pool goes by the fund's own last word. A fund that says 100 and pays 60 costs
+  them money, and one that says 119 to be bought at a better price costs them more. All that
+  stands against it is the discount, a fixed ceiling of 120%, and a last word that is no older
+  than 100 days.
+- **If the fund never pays, the lenders lose all they paid.** The seller keeps the cash. A real
+  pool would have to choose its funds with care, and this one leaves that to whoever makes it.
+- **The 70% is our choice**, between what two sets of real buyers offered: see the README. No
+  lender has told us it is enough, and nobody can change it in this pool.
+- **When a fund starts to pay less than it said, the first to leave does better.** Until
+  somebody calls `collect`, that sale still counts at what it cost, or at the fund's last word
+  if that is lower. Our page calls it in the next step, our server does too, and anyone can.
+- **When the fund says nothing the pool can use, waiting shares count for nothing** to somebody
+  who leaves. They can still go, and `min_cash` protects them from a surprise.
+- **`collect` takes whatever the fund pays**, as any holder has to. Only a payout of nothing
+  is refused, and then the shares stay.
+- **On the site the visitor decides what the fund pays.** That is a demonstration, and not a
+  forecast. If they leave without choosing, it pays in full after 15 minutes, when our server
+  next runs. Our test lender fills the pool up again if visitors empty it.
+
+## The pool for funds that pay on time
+
+Most of this is true of both pools.
 
 - **It suits one kind of fund.** It pays 96% of a price that is fixed in the fund's own code.
   A real fund's value moves, so a real pool would need a price source and a way to handle a
@@ -232,7 +256,7 @@ nobody outside has audited it. The contract was not changed: only tests were add
   were gaps in the tests. Each now has a test, and all 20 are noticed.
 - **That tool never deletes a line**, so `npm run breaks` does: every signature, every refusal,
   every record. It also sends money to the wrong
-  person. Of 174 such breaks in all five contracts, 172 are noticed. One of the others can only matter
+  person. Of 229 such breaks in all seven contracts, 226 are noticed. Two of the others can only matter
   once a lender's unit is worth ten million times what it cost. The last one sends a payment of
   zero, which is then refused. On the first run of an earlier list of 111, 20 were missed.
 - **The worst gap:** the contract's own tests did not notice if "only the admin approves a

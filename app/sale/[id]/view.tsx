@@ -14,8 +14,9 @@ import {
   type SaleView as Sale,
 } from "../../../lib/calls";
 import { M2 } from "../../../lib/m2";
-import { BID_RULES, UNIT } from "../../../lib/demo";
+import { BID_RULES, STUCK_PAYOUTS, UNIT } from "../../../lib/demo";
 import { moneyOf } from "../../../lib/money";
+import { STUCK } from "../../../lib/pool";
 import { isQuarterly, quarterOf, readRoom, readRules, roomLeft, type Rules, type Used } from "../../../lib/quarterly";
 import { u32, view } from "../../../lib/stellar";
 import { Progress, Transactions, useSteps, type Plan } from "../../steps";
@@ -50,16 +51,22 @@ const name = (a: string): string => (a === me.address() ? "You" : short(a));
 const short = (a: string): string => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const step = (key: string, doing: string, done: string): Plan => ({ key, todo: doing, doing, done });
 
+/** What one of our test funds pays for this sale, in hundredths of a percent. */
+async function rateOf(fund: string, id: number): Promise<number> {
+  if (fund === STUCK.fund) return Number((await view(fund, "pays", u32(id))) ?? 0);
+  return Number(((await view(fund, "cfg", u32(id))) as { rate_bps: bigint } | null)?.rate_bps ?? 0);
+}
+
 async function look(id: number): Promise<Seen | null> {
   const sale = await readSale(deployment.stub, id);
   if (!sale) return null;
   const sold = M2 && sale.stage === "sold";
   const slow = isQuarterly(sale.fund);
-  const [owed, best, cfg, claim, stub, waiting, rules, room] = await Promise.all([
+  const [owed, best, rate, claim, stub, waiting, rules, room] = await Promise.all([
     sale.stage === "sold" ? readOwed(deployment.stub, id) : null,
     readBest(deployment.stub, id),
     // Only our own test fund says what it pays. The page works for any other fund too.
-    slow ? null : (view(sale.fund, "cfg", u32(id)) as Promise<{ rate_bps: bigint } | null>).catch(() => null),
+    slow ? null : rateOf(sale.fund, id).catch(() => 0),
     sold ? readOffer(deployment.stub, id, "claim") : "",
     sold ? readOffer(deployment.stub, id, "stub") : "",
     M2 && me.address() ? me.waiting(sale.cash) : 0n,
@@ -71,7 +78,7 @@ async function look(id: number): Promise<Seen | null> {
     owed,
     buyer: sale.claim || (best?.buyer ?? ""),
     bid: best?.cash ?? 0n,
-    rate: Number(cfg?.rate_bps ?? 0),
+    rate: rate ?? 0,
     quarterly: rules && { rules, room },
     offers: { claim, stub },
     waiting,
@@ -123,6 +130,7 @@ export function SaleView({ id }: { id: number }) {
 
   const { sale, buyer, bid, rate, offers, waiting, quarterly } = seen;
   const my = me.address();
+  const forPool = STUCK.pool !== "" && sale.claim === STUCK.pool;
   const cur = moneyOf(sale.cash);
   // Shares that are really there: the issuer may have taken some.
   const there = owed?.shares ?? sale.left;
@@ -233,7 +241,7 @@ export function SaleView({ id }: { id: number }) {
                 try {
                   const hash =
                     by === "pool"
-                      ? await me.collectForPool(id)
+                      ? await me.collectForPool(sale.claim, id)
                       : by === "ours"
                         ? (await me.ask("cashout", id, 100)).hash!
                         : await me.cashOutClaim(id, n, pays);
@@ -304,7 +312,35 @@ export function SaleView({ id }: { id: number }) {
         </section>
       )}
 
-      {mine && owed && !quarterly && (
+      {forPool && owed && !owed.frozen && (
+        <section>
+          <h2>The lenders&apos; pool bought this one</h2>
+          {owed.fundOpen && there > 0n ? (
+            <>
+              <p>The fund pays {rate / 100}%. Anyone can collect it, and the cash goes to the pool.</p>
+              {button(`Collect ${cur.show(pays)} ${cur.code} for the pool`, () =>
+                act(step("collect", "Collecting from the fund", "The fund paid"), () => me.collectForPool(sale.claim, id)),
+              )}
+            </>
+          ) : mine ? (
+            <>
+              <p>What does our test fund pay for your shares in the end?</p>
+              <div className="choices">
+                {STUCK_PAYOUTS.map((p) => (
+                  <span key={p}>
+                    {button(`${p}%`, () =>
+                      act(step("open", `The fund is paying ${p}%`, `The fund pays ${p}%`), async () => (await me.ask("open", id, p)).hash!, false),
+                    )}
+                  </span>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p>It waits for the fund to pay.</p>
+          )}
+        </section>
+      )}
+      {mine && owed && !quarterly && !forPool && (
         <section>
           <h2>Test fund</h2>
           <p>Ours, for this sale only. Open and shut it to see what the contract does.</p>

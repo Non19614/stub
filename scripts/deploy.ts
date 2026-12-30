@@ -13,7 +13,7 @@ import type { Keypair } from "@stellar/stellar-sdk";
 import { addQuarterlyFund, deployContracts, deployWasm, type Deployment } from "../lib/deploy";
 import { ledgerBuild, linuxBuild } from "../lib/linux-build";
 import { BIDS, CASH_CODE } from "../lib/demo";
-import { addPool } from "../lib/pool-setup";
+import { addPool, addStuckPool } from "../lib/pool-setup";
 import { POOL_SIZE, buyerKey, issuerKey, poolKey, upkeepKey } from "../lib/keys";
 import { Asset, Operation, addr, friendbotFor, send } from "../lib/stellar";
 
@@ -38,11 +38,18 @@ async function addQuarterly(issuer: Keypair, d: Deployment): Promise<Deployment>
   return { ...d, quarterlyFund };
 }
 
-/** The lenders' pool, with a fund of its own that pays in Blend's test USDC. */
+/** The two lenders' pools, each with a fund of its own that pays in Blend's test USDC. */
 async function addLenders(issuer: Keypair, d: Deployment): Promise<void> {
-  const now = await addPool(issuer, d, await build());
-  save(now);
-  console.log(`Added the lenders' pool: ${now.pool}`);
+  if (!d.pool) {
+    d = await addPool(issuer, d, await build());
+    save(d);
+    console.log(`Added the steady pool: ${d.pool}`);
+  }
+  if (!d.stuckPool) {
+    d = await addStuckPool(issuer, d, await build());
+    save(d);
+    console.log(`Added the discount pool: ${d.stuckPool}`);
+  }
 }
 
 async function main(): Promise<void> {
@@ -64,7 +71,7 @@ async function main(): Promise<void> {
     if (old.issuer !== issuer.publicKey()) throw new Error(`the key in .env is not the issuer in ${OUT}`);
     const now = old.fakeFund ? old : await addFakeFund(issuer, old);
     const next = now.quarterlyFund ? now : await addQuarterly(issuer, now);
-    if (!next.pool) await addLenders(issuer, next);
+    await addLenders(issuer, next);
     console.log(`${OUT} already has a deployment; it was kept, and all setup accounts exist.`);
     console.log('Add "-- --force" to deploy new contracts.');
     return;

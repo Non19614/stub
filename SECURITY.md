@@ -11,12 +11,13 @@ Stub runs on testnet and is not audited. Do not use it with real money.
 | The issuer of the cash | Freeze or take back the cash in the contract, for assets that allow it | |
 | The fund | Pay late, pay less, or never pay | Change how a payout is split |
 | Blend (for the lenders' pool) | Lose or hold up the cash that waits there, if its contracts have a fault or it has lent everything out | Touch shares, or cash that a seller already has |
-| The lenders' pool's maker (us) | Nothing after it was made. It has no admin | Change its price, its limits or its fund, stop it, or take its cash |
+| The lenders' pools' maker (us) | Nothing after they were made. They have no admin | Change a price, a limit or a fund, stop them, or take their cash |
+| A fund that states its own value | Say too much, and so make the lenders overpay, up to 120% | Take the cash a seller already has |
 | Our server (demo only) | Stop the demo. It holds the keys of the test issuer, test fund and test buyers | Sign for a visitor's own wallet |
 
 ## What the contract promises
 
-Each line has tests in `contracts/sale/src`, and the last three in `contracts/pool/src`.
+Each line has tests in `contracts/sale/src`, and the last three in `contracts/pool/src` and `contracts/discount/src`.
 
 - Nobody can take another person's shares or cash.
 - Cash coming in equals cash going out. A sale never pays from another sale's money.
@@ -24,7 +25,7 @@ Each line has tests in `contracts/sale/src`, and the last three in `contracts/po
 - One person's frozen or closed wallet does not stop anyone else from being paid.
 - A losing bidder can collect at once, unless the issuer of the cash has frozen it. If the seller disappears, anyone can cancel the sale 24 hours after bidding closes.
 
-- The pool never pays more for a share than the fund does, and never puts more than half of its cash into one sale.
+- A pool never pays more for a share than its fixed part of what the fund says or pays, and never puts more than half of its cash into one sale.
 - No lender can take more than their part, or gain by joining just before a payout.
 - A sale to the pool happens completely or not at all: shares locked, cash paid, stub kept.
 

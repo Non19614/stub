@@ -27,6 +27,8 @@ export const BID_SECS = 3_600;
 export const CUTOFF_SECS = 24 * 3_600;
 /** What the visitor may ask the test fund to pay. */
 export const PAYOUTS = [100, 85, 70, 38] as const;
+/** The same for the fund that people are stuck in: contracts/stated. */
+export const STUCK_PAYOUTS = [100, 80, 60] as const;
 /** Runs one test wallet may start. */
 export const MAX_RUNS = 8;
 

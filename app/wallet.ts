@@ -25,7 +25,7 @@ import { BID_SECS, CUTOFF_SECS, LOWEST, RATE_BPS, SELLER_BPS, SHARES } from "../
 import { ownTerms, type Chosen } from "../lib/market";
 import { EXPIRES_SECS, askText, markOf, type Ask, type Signed, type StepName } from "../lib/request";
 import { M2 } from "../lib/m2";
-import { BLEND_USDC, GIFT, POOL, collectCall, depositCall, leaveCall, readUnits, sellNowCall } from "../lib/pool";
+import { BLEND_USDC, GIFT, ONE_PRESS, cashNow, collectCall, depositCall, leaveCall, offerOf, readUnits, sellNowCall, type Offer } from "../lib/pool";
 import { QUARTERLY } from "../lib/quarterly";
 import { Keypair, NETWORK, Transaction, bidTooSoon, balance, sendCall, sendList, submit, type Call } from "../lib/stellar";
 
@@ -196,7 +196,7 @@ export async function act(c: Call): Promise<{ hash: string; value?: unknown }> {
   if (kind() === "instant") {
     // The pool shares its records with everybody: others can make a call cost a little more.
     if (c.fn === "sell_now") return sellAgain(c);
-    return c.fn === "list" ? sendList(wallet(), c) : sendCall(wallet(), c, c.contract === POOL);
+    return c.fn === "list" ? sendList(wallet(), c) : sendCall(wallet(), c, offerOf(c.contract) !== null);
   }
   const passkey = await load();
   return passkey.act(
@@ -299,9 +299,9 @@ async function sellAgain(c: Call): Promise<{ hash: string; value?: unknown }> {
   }
 }
 /** Lock the shares, be bought and be paid, in one transaction. */
-export async function sellNow(n: bigint, min: bigint): Promise<{ id: number; hash: string }> {
+export async function sellNow(o: Offer): Promise<{ id: number; hash: string }> {
   const close = Math.floor(Date.now() / 1000) + clock + BID_SECS;
-  const r = await act(sellNowCall(mine(), n, min, close));
+  const r = await act(sellNowCall(o.pool, mine(), ONE_PRESS, cashNow(o), close));
   approving[kind()] = null; // it was for this sale
   return { id: Number(Array.isArray(r.value) ? r.value[0] : r.value), hash: r.hash };
 }
@@ -313,12 +313,13 @@ export async function getUsdc(): Promise<string> {
   }
   return hash!;
 }
-export const lend = async (cash: bigint): Promise<string> => (await act(depositCall(mine(), cash))).hash;
-export const leave = async (units: bigint, min: bigint): Promise<string> => (await act(leaveCall(mine(), units, min))).hash;
+export const lend = async (o: Offer, cash: bigint): Promise<string> => (await act(depositCall(o.pool, mine(), cash))).hash;
+export const leave = async (o: Offer, units: bigint, min: bigint): Promise<string> =>
+  (await act(leaveCall(o.pool, mine(), units, min))).hash;
 /** This wallet's part of the pool. */
-export const myUnits = async (): Promise<bigint> => (address() ? readUnits(address()) : 0n);
+export const myUnits = async (o: Offer): Promise<bigint> => (address() ? readUnits(o, address()) : 0n);
 /** The pool cashes out what the fund takes now. Anyone may ask for it. */
-export const collectForPool = async (id: number): Promise<string> => (await act(collectCall(id))).hash;
+export const collectForPool = async (pool: string, id: number): Promise<string> => (await act(collectCall(pool, id))).hash;
 
 async function setUp(
   k: Kind,

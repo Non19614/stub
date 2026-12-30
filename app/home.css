@@ -65,6 +65,21 @@ main:has(.home) { max-width: none; padding: 0; }
 .chain li:last-child span { color: #fff; }
 .press .choose { display: flex; justify-content: center; gap: 10px; max-width: none; margin: 36px auto 0; }
 
+/* --- three endings --- */
+.ends { text-align: center; }
+.ends > .sub { margin: 16px auto 0; max-width: 56ch; }
+.ends ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 56px; text-align: left; }
+.ends li { display: grid; gap: 14px; align-content: start; padding: 28px; border-radius: 32px; background: var(--card); }
+.ends h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.03em; }
+.ends li > p { font-size: 16px; line-height: 1.4; color: var(--muted); }
+.ends b { font-size: 48px; font-weight: 600; letter-spacing: -0.05em; color: var(--ink); }
+.ends .parts { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: #fff; }
+.ends .parts span { background: var(--ink); }
+.ends .parts span[data-look="stub"] { background: var(--blue); }
+.ends li > p:last-child { padding-top: 14px; border-top: 1px solid #fff; color: var(--ink); }
+.ends li > p[data-loss="true"] { font-weight: 600; }
+.ends > .note { margin: 24px auto 0; max-width: none; text-align: center; color: var(--muted); }
+
 /* --- one sale, four cards --- */
 .flow { text-align: center; }
 .flow > .sub { margin: 16px auto 0; max-width: none; }
@@ -154,7 +169,7 @@ body:has(.home) > footer a { color: #6b6b6b; }
   .string { left: calc(50% + var(--x) * 0.82); height: calc(var(--y) * 0.72); }
   .home > .hero { padding-top: 268px; }
   .four { grid-template-columns: 1fr 1fr; }
-  .chain { grid-template-columns: 1fr; }
+  .chain, .ends ul { grid-template-columns: 1fr; }
   .chain li, .chain li:first-child { min-height: 0; padding: 26px 28px; }
   .chain li + li { border-left: 0; border-top: 1px solid #fff; }
   .chain li:not(:last-child)::after { top: auto; bottom: -20px; right: 28px; margin: 0; rotate: 90deg; }
@@ -199,7 +214,7 @@ body:has(.home) > footer a { color: #6b6b6b; }
 .hero .choose { animation-delay: 260ms; }
 .hero .note { animation-delay: 340ms; }
 
-[data-play="wait"] :is(h2, .sub, .asked, .chain li, .four > li, .tile, .night li, .bids span, .bars i, .night small) { opacity: 0; }
+[data-play="wait"] :is(h2, .sub, .asked, .chain li, .ends li, .four > li, .tile, .night li, .bids span, .bars i, .night small) { opacity: 0; }
 [data-play="go"] :is(h2, .sub) { animation: rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 [data-play="go"] .sub { animation-delay: 80ms; }
 [data-play="go"] .asked span { animation: rise 400ms backwards; }

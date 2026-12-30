@@ -1,7 +1,9 @@
 # Sell or lend from your own app
 
-The lenders' pool is one contract that anyone can call. There is no key, no sign-up and no
-server of ours in between. Its address is `pool` in [`deployment.json`](../deployment.json).
+There are two lenders' pools, and anyone can call them. There is no key, no sign-up and no
+server of ours in between. Their addresses are in [`deployment.json`](../deployment.json):
+`stuckPool` pays 70% of what the fund says a share is worth, and `pool` pays 96% of a price that
+never changes. Both have the calls below.
 This is Stellar testnet only, and it is not audited.
 
 ## Sell locked shares in one call
@@ -23,11 +25,11 @@ stub. When the fund pays, `withdraw(cash, seller)` on the Stub contract brings i
 With this repository's own helpers, as the site does it:
 
 ```ts
-import { sellNowCall } from "../lib/pool";
+import { STUCK, sellNowCall } from "../lib/pool";
 import { sendCall } from "../lib/stellar";
 
 const inAnHour = Math.floor(Date.now() / 1000) + 3600;
-const sold = await sendCall(seller, sellNowCall(seller.publicKey(), count, minCash, inAnHour), true);
+const sold = await sendCall(seller, sellNowCall(STUCK.pool, seller.publicKey(), count, minCash, inAnHour), true);
 ```
 
 **Before the first call:** the shares are regulated, so their issuer has to approve the
@@ -48,8 +50,15 @@ moves. Send it again.
 
 ## A pool for another fund
 
-Deploy [`contracts/pool`](../contracts/pool/src/lib.rs) with four things: a Stub contract, a
-Blend v2 pool, the fund, and your limits. The shares, the cash and the price are read from the
-fund. The fund needs `rules()` and `room(holder)` besides the
-[two functions Stub needs](for-issuers.md), and its price must never change.
-[`contracts/quarterly`](../contracts/quarterly/src/lib.rs) is a complete example of one.
+Deploy [`contracts/discount`](../contracts/discount/src/lib.rs) with four things: a Stub contract,
+a Blend v2 pool, the fund, and your limits. The shares and the cash are read from the fund.
+Besides the [two functions Stub needs](for-issuers.md), the fund has to answer two more:
+
+| Function | What it returns |
+|---|---|
+| `meta()` | The fund's `admin`, `shares` and `cash` |
+| `value()` | What a share is worth, in hundredths of a percent of one unit of cash, and when that was said |
+
+[`contracts/stated`](../contracts/stated/src/lib.rs) is a complete example. For a fund whose
+price is fixed in its code, use [`contracts/pool`](../contracts/pool/src/lib.rs) instead, with
+`rules()` and `room(holder)` as in [`contracts/quarterly`](../contracts/quarterly/src/lib.rs).

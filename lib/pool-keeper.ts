@@ -1,22 +1,14 @@
-// Node only. Keeps the lenders' pool going: brings in what the fund pays, and supplies
+// Node only. Keeps the lenders' pools going: brings in what the funds pay, and supplies
 // test USDC. Nobody can mint Blend's test USDC, so ours is borrowed from
 // Blend itself, against test XLM from the faucet.
 
-import { transferCall } from "./calls";
+import { readSale, setDeskCall, transferCall } from "./calls";
 import { UNIT } from "./demo";
-import { lenderKey, poolKey } from "./keys";
-import {
-  BLEND,
-  BLEND_USDC,
-  BLEND_USDC_ISSUER,
-  HAS_POOL,
-  POOL_FUND,
-  collectCall,
-  readBought,
-  readPool,
-} from "./pool";
+import live from "../deployment.json";
+import { issuerKey, lenderKey, poolKey } from "./keys";
+import { BLEND, BLEND_USDC, BLEND_USDC_ISSUER, HAS_POOL, OFFERS, collectCall, depositCall, readBought, readPool, type Offer } from "./pool";
 import { readRules, windowAt } from "./quarterly";
-import { Address, Asset, Keypair, NETWORK, Operation, accountExists, addr, balance, friendbot, friendbotFor, nativeToScVal, send, sendCall, xdr } from "./stellar";
+import { Address, Asset, Keypair, NETWORK, Operation, accountExists, addr, balance, friendbot, friendbotFor, nativeToScVal, send, sendCall, u32, view, xdr } from "./stellar";
 
 const USDC = new Asset("USDC", BLEND_USDC_ISSUER);
 /** Blend's names for "supply collateral" and "borrow". */
@@ -51,40 +43,74 @@ export async function lender(): Promise<Keypair> {
 }
 
 /** Refill when there is less than this, by this much. */
-const LOW = { fund: 300n * UNIT, gifts: 100n * UNIT } as const;
-const REFILL = { fund: 1_000n * UNIT, gifts: 400n * UNIT } as const;
+const LOW = { fund: 300n * UNIT, gifts: 100n * UNIT, pool: 150n * UNIT } as const;
+const REFILL = { fund: 1_000n * UNIT, gifts: 400n * UNIT, pool: 500n * UNIT } as const;
+
+/** Seconds a visitor has to say what our test fund pays. */
+const PATIENCE = 900;
 
 /** This many at a time, each paid for by another account of ours. */
 const TOGETHER = 8;
 
-/** Bring in what the fund pays now. Anyone can do this from the page as well. */
-async function collectAll(): Promise<string[]> {
-  const [rules, { sales }] = await Promise.all([readRules(POOL_FUND), readPool()]);
-  const due = (await readBought(sales, 100)).filter((b) => b.face > 0n);
+/** Do this for each, some at a time. One that fails, because its shares are frozen for instance, does not stop the others. */
+async function collect(o: Offer, ids: number[], go: () => boolean = () => true): Promise<string[]> {
   const did: string[] = [];
-  for (let i = 0; i < due.length; i += TOGETHER) {
-    const { open, changesIn } = windowAt(rules, Math.floor(Date.now() / 1000));
-    if (!open || changesIn < 20) break; // the rest next time
-    const some = due.slice(i, i + TOGETHER);
-    // One that fails, because its shares are frozen for instance, does not stop the others.
-    const done = await Promise.allSettled(some.map((b, n) => sendCall(poolKey(n), collectCall(b.id), true)));
-    done.forEach((d, n) => did.push(`${d.status === "fulfilled" ? "collected" : "could not collect"} sale ${some[n]!.id} for the pool`));
+  for (let i = 0; i < ids.length && go(); i += TOGETHER) {
+    const some = ids.slice(i, i + TOGETHER);
+    const done = await Promise.allSettled(some.map((id, n) => sendCall(poolKey(n), collectCall(o.pool, id), true)));
+    done.forEach((d, n) => did.push(`${d.status === "fulfilled" ? "collected" : "could not collect"} sale ${some[n]} for the ${o.kind} pool`));
   }
   return did;
+}
+
+/** Bring in what a fund pays now. Anyone can do this from the page as well. */
+async function collectAll(o: Offer): Promise<string[]> {
+  const { sales } = await readPool(o);
+  const due = (await readBought(o, sales, 100)).filter((b) => b.waits > 0n).map((b) => b.id);
+  if (o.kind === "steady") {
+    const rules = await readRules(o.fund);
+    return collect(o, due, () => {
+      const { open, changesIn } = windowAt(rules, Math.floor(Date.now() / 1000));
+      return open && changesIn >= 20; // the rest next time
+    });
+  }
+  // Here the visitor says what our test fund pays. If they left without saying, it pays
+  // all of it, so that the lenders' cash does not wait for ever.
+  const ready: number[] = [];
+  for (const id of due) {
+    const [s, pays] = await Promise.all([readSale(live.stub, id), view(o.fund, "pays", u32(id))]);
+    if (pays == null && s && s.acceptedAt + PATIENCE < Date.now() / 1000) {
+      await sendCall(issuerKey(), setDeskCall(o.fund, id, true, 10_000));
+      ready.push(id);
+    } else if (pays != null) ready.push(id);
+  }
+  return collect(o, ready);
 }
 
 /** Returns what it did, in words. Safe to run at any time. */
 export async function keepPool(): Promise<string[]> {
   if (!HAS_POOL) return [];
-  const did = await collectAll();
-  const gives = (await lender()).publicKey();
-  const [fund, gifts] = await Promise.all([balance(BLEND_USDC, POOL_FUND), balance(BLEND_USDC, gives)]);
-  if (fund < LOW.fund || gifts < LOW.gifts) {
-    await borrow([
-      [POOL_FUND, REFILL.fund],
-      [gives, REFILL.gifts],
-    ]);
-    did.push("borrowed more test USDC from Blend for the pool's test fund");
+  const did: string[] = [];
+  for (const o of OFFERS) did.push(...(await collectAll(o)));
+  const from = await lender();
+  const gives = from.publicKey();
+  const needs: [string, bigint][] = [];
+  if ((await balance(BLEND_USDC, gives)) < LOW.gifts) needs.push([gives, REFILL.gifts]);
+  for (const o of OFFERS) {
+    if ((await balance(BLEND_USDC, o.fund)) < LOW.fund) needs.push([o.fund, REFILL.fund]);
+  }
+  // One account can borrow about 2,000, so each need gets its own.
+  for (const need of needs) {
+    await borrow([need]);
+    did.push(`borrowed ${need[1] / UNIT} test USDC from Blend`);
+  }
+  // A fund that pays little costs the lenders money, and visitors choose what it pays.
+  for (const o of OFFERS) {
+    const p = await readPool(o);
+    if (p.inBlend + p.low >= LOW.pool) continue;
+    await borrow([[gives, REFILL.pool]]);
+    await sendCall(from, depositCall(o.pool, gives, REFILL.pool), true);
+    did.push(`our test lender put ${REFILL.pool / UNIT} in the ${o.kind} pool`);
   }
   return did;
 }

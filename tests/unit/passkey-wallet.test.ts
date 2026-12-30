@@ -52,13 +52,13 @@ test("another contract, or a function that is not a visitor's, is refused", () =
 });
 test("on the lenders' pool, only a visitor's own four calls are paid for", () => {
   const POOL = contract(4);
-  const paid = (fn: string, auth: string[]) => paidCall({ func: func(POOL, fn), auth }, STUB, WALLET, POOL).fn;
+  const paid = (fn: string, auth: string[]) => paidCall({ func: func(POOL, fn), auth }, STUB, WALLET, [POOL]).fn;
   for (const fn of ["sell_now", "deposit", "leave"]) {
     assert.equal(paid(fn, [permit(by(WALLET), fn)]), fn);
     assert.throws(() => paid(fn, [permit(by(OTHER), fn)]), /not signed by this wallet/);
     assert.throws(() => paid(fn, [ours]), /no address/);
     // The same name on Stub is not a visitor's call there.
-    assert.throws(() => paidCall({ func: func(STUB, fn), auth: [mine] }, STUB, WALLET, POOL), /not a visitor's call/);
+    assert.throws(() => paidCall({ func: func(STUB, fn), auth: [mine] }, STUB, WALLET, [POOL]), /not a visitor's call/);
   }
   assert.equal(paid("collect", []), "collect");
   assert.throws(() => paid("collect", [ours]), /needs no permission/);

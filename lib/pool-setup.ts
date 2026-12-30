@@ -1,28 +1,44 @@
-// Makes the lenders' pool and the fund whose shares it buys. Run once, by scripts/deploy.ts.
+// Makes the two lenders' pools and the funds whose shares they buy. Run once, by scripts/deploy.ts.
 
 import { allowCall, approvalCall } from "./calls";
 import { UNIT } from "./demo";
 import { deployWasm, type Deployment } from "./deploy";
-import { BLEND, BLEND_USDC, depositCall, limitsVal } from "./pool";
+import { BLEND, BLEND_USDC, STATED, STEADY, STUCK, depositCall, limitsVal, type Offer } from "./pool";
 import { borrow, lender } from "./pool-keeper";
 import { quarterlyRules } from "./quarterly";
-import { addr, sendCall, type Keypair } from "./stellar";
+import { addr, i128, sendCall, type Keypair } from "./stellar";
 
-/** What the pool starts with. All of it is test USDC. */
+/** What a pool starts with. All of it is test USDC. */
 const START = { pool: 500n * UNIT, fund: 1_000n * UNIT, gifts: 400n * UNIT } as const;
 
-/** A quarterly fund that pays in Blend's test USDC, and a pool that buys its shares. */
-export async function addPool(issuer: Keypair, d: Deployment, dir?: string): Promise<Deployment> {
+/** A fund that pays in Blend's test USDC, and a pool that buys its shares. `made` is a fund from an earlier try. */
+async function add(issuer: Keypair, d: Deployment, o: Offer, made?: string, dir?: string): Promise<{ pool: string; fund: string }> {
   const now = Math.floor(Date.now() / 1000);
-  const poolFund = d.poolFund ?? (await deployWasm(issuer, "quarterly", [quarterlyRules(d.shares, BLEND_USDC, now)], dir));
-  await sendCall(issuer, allowCall(d.shares, poolFund, true));
-  await sendCall(issuer, approvalCall(d.stub, "approve", poolFund, d.shares, BLEND_USDC));
-  const pool = await deployWasm(issuer, "pool", [addr(d.stub), addr(BLEND), addr(poolFund), limitsVal()], dir);
+  const stuck = o.kind === "stuck";
+  const fund =
+    made ??
+    (stuck
+      ? await deployWasm(issuer, "stated", [addr(issuer.publicKey()), addr(d.shares), addr(BLEND_USDC), i128(STATED.bps)], dir)
+      : await deployWasm(issuer, "quarterly", [quarterlyRules(d.shares, BLEND_USDC, now)], dir));
+  await sendCall(issuer, allowCall(d.shares, fund, true));
+  await sendCall(issuer, approvalCall(d.stub, "approve", fund, d.shares, BLEND_USDC));
+  const pool = await deployWasm(issuer, stuck ? "discount" : "pool", [addr(d.stub), addr(BLEND), addr(fund), limitsVal(o)], dir);
   const first = await lender();
   await borrow([
-    [poolFund, START.fund],
+    [fund, START.fund],
     [first.publicKey(), START.pool + START.gifts],
   ]);
-  await sendCall(first, depositCall(first.publicKey(), START.pool, pool), true);
-  return { ...d, poolFund, pool };
+  await sendCall(first, depositCall(pool, first.publicKey(), START.pool), true);
+  return { pool, fund };
+}
+
+/** For the fund with a fixed price. */
+export async function addPool(issuer: Keypair, d: Deployment, dir?: string): Promise<Deployment> {
+  const { pool, fund } = await add(issuer, d, STEADY, d.poolFund, dir);
+  return { ...d, pool, poolFund: fund };
+}
+/** For the fund that people are stuck in. */
+export async function addStuckPool(issuer: Keypair, d: Deployment, dir?: string): Promise<Deployment> {
+  const { pool, fund } = await add(issuer, d, STUCK, d.stuckFund, dir);
+  return { ...d, stuckPool: pool, stuckFund: fund };
 }

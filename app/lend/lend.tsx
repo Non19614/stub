@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { UNIT, money } from "../../lib/demo";
-import { GIFT, POOL, POOL_FUND, readBought, readPool, worth, type Bought, type PoolView } from "../../lib/pool";
+import { GIFT, OFFERS, readBought, readPool, worth, type Bought, type Offer, type PoolView } from "../../lib/pool";
 import { readRules, type Rules } from "../../lib/quarterly";
 import { inTime, useClock } from "../clock";
 import { SAY } from "../flow";
@@ -17,23 +17,30 @@ const STEP = {
   leave: step("leave", "Take your money out", "Taking your money out", "Your money left Blend and reached your wallet"),
   collect: step("collect", "Collect from the fund", "Collecting from the fund", "The fund paid the pool, and Blend has the cash"),
 };
+const NAME = {
+  stuck: { title: "Funds people are stuck in", more: "Pays 70%. More to gain, and to lose" },
+  steady: { title: "Funds that pay on time", more: "Pays 96%. Less of both" },
+} as const;
 /** Six decimals: a few minutes of interest on ten dollars is a very small number. */
 const fine = (n: bigint): string => (Number(n) / Number(UNIT)).toFixed(6);
 
 export function Lend() {
   const steps = useSteps();
   const { plan, run, press, busy } = steps;
+  const [offer, setOffer] = useState<Offer>(OFFERS[0]!);
   const [pool, setPool] = useState<PoolView | null>(null);
   const [bought, setBought] = useState<Bought[]>([]);
   const [mine, setMine] = useState(0n);
   const [rules, setRules] = useState<Rules | null>(null);
   const [failed, setFailed] = useState(false);
   const now = useClock();
+  const shown = useRef(offer);
 
   const refresh = useCallback(async () => {
     try {
-      const p = await readPool();
-      const [b, m] = await Promise.all([readBought(p.sales, 6), me.myUnits()]);
+      const p = await readPool(offer);
+      const [b, m] = await Promise.all([readBought(offer, p.sales, 6), me.myUnits(offer)]);
+      if (shown.current !== offer) return; // the visitor has turned to the other pool
       setPool(p);
       setBought(b);
       setMine(m);
@@ -41,54 +48,76 @@ export function Lend() {
     } catch {
       setFailed(true);
     }
-  }, []);
+  }, [offer]);
   useEffect(() => {
     me.resume("sale"); // the wallet this visitor used last
     void refresh();
-    readRules(POOL_FUND).then(setRules, () => {});
+    if (offer.kind === "steady") readRules(offer.fund).then(setRules, () => {});
     const t = setInterval(() => void refresh(), 8_000);
     return () => clearInterval(t);
-  }, [refresh]);
+  }, [refresh, offer]);
+
+  function turn(o: Offer): void {
+    shown.current = o;
+    steps.clear();
+    setOffer(o);
+    setPool(null);
+    setBought([]);
+    setMine(0n);
+  }
 
   const lend = () =>
     press(async () => {
       plan([SAY.shares, STEP.usdc, STEP.lend]);
       await run(SAY.shares, () => me.getReady(false));
       await run(STEP.usdc, me.getUsdc);
-      await run(STEP.lend, () => me.lend(GIFT));
+      await run(STEP.lend, () => me.lend(offer, GIFT));
       await refresh();
     });
   const leave = () =>
     press(async () => {
       plan([STEP.leave]);
-      const [p, units] = await Promise.all([readPool(), me.myUnits()]);
+      const [p, units] = await Promise.all([readPool(offer), me.myUnits(offer)]);
       // The contract's own figure, less Blend's last digits.
       const least = worth(p, units) - 100n;
-      await run(STEP.leave, () => me.leave(units, least > 0n ? least : 0n));
+      await run(STEP.leave, () => me.leave(offer, units, least > 0n ? least : 0n));
       await refresh();
     });
   const collect = (id: number) =>
     press(async () => {
       plan([STEP.collect]);
       if (!me.address()) await me.getReady(false);
-      await run(STEP.collect, () => me.collectForPool(id));
+      await run(STEP.collect, () => me.collectForPool(offer.pool, id));
       await refresh();
     });
 
-  const can = rules !== null && now > 0 && inTime(rules, now).can;
-  const all = pool ? pool.inBlend + pool.cost : 0n;
+  // The other fund pays when a visitor says so, or after a while, and our server collects then.
+  const can = offer.kind === "steady" && rules !== null && now > 0 && inTime(rules, now).can;
+  const all = pool ? pool.inBlend + pool.low : 0n;
   /** What joining now costs until the fund has paid for the shares that wait. */
-  const start = pool && pool.units > 0n ? GIFT - worth(pool, (GIFT * pool.units) / (pool.inBlend + pool.face)) : 0n;
+  const start = pool && pool.units > 0n ? GIFT - worth(pool, (GIFT * pool.units) / (pool.inBlend + pool.high)) : 0n;
   const working = steps.now.length > 0 || steps.error !== "";
 
   return (
-    <div data-busy={busy !== ""} data-units={String(mine)}>
+    <div data-busy={busy !== ""} data-units={String(mine)} data-offer={offer.kind}>
       <h1>
         Be the buyer
         <br />
         who is always there.
       </h1>
-      <p className="lead">Your cash earns in Blend while it waits, and buys locked shares below what the fund pays.</p>
+      <p className="lead">Your cash earns in Blend while it waits, and buys locked shares for less than the fund says they are worth.</p>
+      {OFFERS.length > 1 && (
+        <fieldset className="ways pools">
+          <legend>Two pools, two risks</legend>
+          {OFFERS.map((o) => (
+            <label key={o.kind} data-on={offer === o}>
+              <input type="radio" name="offer" checked={offer === o} onChange={() => turn(o)} disabled={busy !== ""} />
+              <b>{NAME[o.kind].title}</b>
+              <span>{NAME[o.kind].more}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       {failed && !pool && <p className="lead" role="status">The testnet did not answer. Trying again.</p>}
       <div className="locked">
         <article>
@@ -106,7 +135,7 @@ export function Lend() {
               <dd className="num">{pool ? money(pool.cost) : "…"}</dd>
             </div>
             <div>
-              <dt>What the fund pays for those</dt>
+              <dt>What the fund says they are worth</dt>
               <dd className="num">{pool ? money(pool.face) : "…"}</dd>
             </div>
             <div>
@@ -115,7 +144,7 @@ export function Lend() {
             </div>
           </dl>
           <p className="links">
-            <a href={`https://stellar.expert/explorer/testnet/contract/${POOL}`} target="_blank" rel="noreferrer">
+            <a href={`https://stellar.expert/explorer/testnet/contract/${offer.pool}`} target="_blank" rel="noreferrer">
               The contract
             </a>
             <Link href="/now">Sell to it</Link>
@@ -159,7 +188,7 @@ export function Lend() {
             <thead>
               <tr>
                 <th scope="col">Sale</th>
-                <th scope="col">Still to come</th>
+                <th scope="col">Shares that wait</th>
                 <th scope="col">Came back</th>
                 <th scope="col">Now</th>
               </tr>
@@ -170,14 +199,14 @@ export function Lend() {
                   <th scope="row">
                     <Link href={`/sale/${b.id}`}>Sale {b.id}</Link>
                   </th>
-                  <td data-label="Still to come" className="num">
-                    {money(b.face)}
+                  <td data-label="Shares that wait" className="num">
+                    {String(b.waits / UNIT)}
                   </td>
                   <td data-label="Came back" className="num">
                     {money(b.back)}
                   </td>
                   <td data-label="Now">
-                    {b.face === 0n ? (
+                    {b.waits === 0n ? (
                       "Finished"
                     ) : can ? (
                       <button onClick={() => void collect(b.id)} disabled={busy !== ""}>
@@ -191,7 +220,11 @@ export function Lend() {
               ))}
             </tbody>
           </table>
-          <p className="small">Anyone can press Collect. The cash goes to the pool, whoever presses.</p>
+          <p className="small">
+            {offer.kind === "steady"
+              ? "Anyone can press Collect. The cash goes to the pool, whoever presses."
+              : "Our test fund pays what the seller chose. If they left without choosing, it pays in full after about 15 minutes."}
+          </p>
         </section>
       )}
     </div>

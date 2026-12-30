@@ -5,7 +5,7 @@ Everything is on Stellar testnet. Nothing here needs a real key or real money.
 | To | Run | Time |
 |---|---|---|
 | Use the live site | https://stub-puce.vercel.app/now, press one button | 15 seconds |
-| Run your own copy | `npm ci && npm run demo`, then open http://localhost:3000 | about 4 minutes |
+| Run your own copy | `npm ci && npm run demo`, then open http://localhost:3000 | about 5 minutes |
 | Check that the live contracts are this source | `npm run check:live` | 10 seconds |
 | Test the app | `npm run typecheck && npm run lint && npm run test:unit` | 1 minute |
 | Test the contracts (Rust, Stellar CLI 30.1.0) | `npm run contracts:test` | some minutes the first time |
@@ -18,8 +18,10 @@ Bring the live ones back with `git checkout deployment.json`.
 
 - `contracts/sale`: Stub. The auction, the wait and the split. `do_settle` divides the money.
 - `contracts/holder`: holds the shares of one sale, and nothing else.
-- `contracts/pool`: the lenders' pool. `sell_now` is the one-press sale. Its cash waits in Blend.
-- `contracts/fund`, `contracts/quarterly`: test funds, ours.
+- `contracts/discount`: the pool behind the main button. `sell_now` pays 70% of what the fund says a
+  share is worth. Its cash waits in Blend.
+- `contracts/pool`: the same for a fund with a fixed price. It pays 96%.
+- `contracts/fund`, `contracts/quarterly`, `contracts/stated`: test funds, ours.
 - `app/`: the pages. `lib/`: everything they share. `lib/server.ts` is the only code with a key.
 - `LIMITS.md`: what is weak or missing. Please read it before you trust anything.
 - `SECURITY.md`: who has to be trusted for what.

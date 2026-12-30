@@ -22,18 +22,19 @@ const code = (hash: string): xdr.LedgerKey =>
 /** What the demo cannot run without: its contracts, their code, and the approved funds. */
 export function essentials(d: Deployment, hashes: Iterable<string>, usdc: string): xdr.LedgerKey[] {
   const at = (a: string) => new Address(a).toScVal();
-  const contracts = [d.stub, d.shares, d.cash, d.fund, d.fakeFund, d.usdcFund, d.quarterlyFund, d.poolFund, d.pool].filter((c) => c !== undefined);
+  const contracts = [d.stub, d.shares, d.cash, d.fund, d.fakeFund, d.usdcFund, d.quarterlyFund, d.poolFund, d.pool, d.stuckFund, d.stuckPool].filter((c) => c !== undefined);
   return [
     ...contracts.map(instance),
     ...[...hashes].map(code),
     record(d.stub, "Approved", at(d.fund), at(d.shares), at(d.cash)),
     ...(d.quarterlyFund ? [record(d.stub, "Approved", at(d.quarterlyFund), at(d.shares), at(d.cash))] : []),
     ...(d.poolFund ? [record(d.stub, "Approved", at(d.poolFund), at(d.shares), at(BLEND_USDC))] : []),
-    ...(d.pool ? [record(BLEND, "Positions", at(d.pool))] : []),
+    ...(d.stuckFund ? [record(d.stub, "Approved", at(d.stuckFund), at(d.shares), at(BLEND_USDC))] : []),
+    ...[d.pool, d.stuckPool].flatMap((p) => (p ? [record(BLEND, "Positions", at(p))] : [])),
     ...(d.usdcFund ? [record(d.stub, "Approved", at(d.usdcFund), at(d.shares), at(usdc))] : []),
   ];
 }
-/** What the pool wrote down about each sale it bought. */
+/** What a pool wrote down about each sale it bought. */
 export async function claims(pool: string): Promise<xdr.LedgerKey[]> {
   const { totals } = (await view(pool, "state")) as { totals: { sales: number } };
   const ns = Array.from({ length: totals.sales }, (_, i) => i + 1);

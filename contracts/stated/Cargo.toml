@@ -1,0 +1,17 @@
+[package]
+name = "stated"
+version = "0.1.0"
+edition = "2021"
+description = "TEST STAND-IN: a fund that states what a share is worth, and may pay less. Not a real fund. Testnet demo only."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+testutils = ["soroban-sdk/testutils"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

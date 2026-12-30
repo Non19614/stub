@@ -8,7 +8,7 @@
 
 The hackathon's Ideas tab asks for "a clean way to exit" a tokenized fund, using a protocol such as Blend. That is what Stub is, with one twist: you leave with cash and still keep a share of what comes later.
 
-**[Sell in one press](https://stub-puce.vercel.app/now).** In a single transaction your shares are locked, a pool of lenders takes its cash out of [Blend](https://www.blend.capital), buys them, and you are paid. If you can wait, let buyers compete instead.
+**[Sell in one press](https://stub-puce.vercel.app/now).** In a single transaction your shares are locked, a pool of lenders takes its cash out of [Blend](https://www.blend.capital), buys them for 70% of what the fund says they are worth, and you are paid. Then you choose what our test fund pays in the end, 100%, 80% or 60%, and see who gains and who loses. If you can wait, let buyers compete instead.
 
 ## The problem
 
@@ -68,13 +68,21 @@ You sell the ticket and keep the stub. There are two ways to sell.
 
 ### In one press, to the pool
 
-| | You | The lenders' pool | Blend |
-|---|---|---|---|
-| Before | 10 shares you cannot cash in | Its cash is lent out | Pays interest on it |
-| **One transaction** | **+9.60 USDC, and the stub** | Has your 10 shares, locked in Stub | Gives the pool 9.60 back |
-| The fund pays 10.00 | +0.20, the stub | +9.80 | Has the pool's cash again |
+You are stuck in a fund. It says your 10 shares are worth 10.00, and it does not let you out. You press once and have **7.00 USDC, and the stub**. Later the fund pays what it pays:
 
-The pool has no admin. It pays 96% of what the fund itself pays for a share, a price nobody can change, and it keeps no more than half of its money in one sale. Anyone can make it collect from the fund. The Blend pool is Blend's own on testnet, not a copy of ours. The code is [`contracts/pool`](contracts/pool/src/lib.rs), and [any app or contract can call it](docs/for-apps.md).
+| The fund pays | You, if you had waited | You, with Stub | The lenders |
+|---|---|---|---|
+| 100% | 10.00 | **8.50**: 7.00 and a stub of 1.50 | make 1.50 |
+| 80% | 8.00 | **7.50**: 7.00 and a stub of 0.50 | make 0.50 |
+| 60% | 6.00 | **7.00**: the stub pays nothing | **lose 1.00** |
+
+Before interest, which goes to the lenders. If the fund pays everything it said, waiting would have been better: you pay for having the cash now, and for somebody else carrying the risk. The buyers named below offered 26% and 33% under the stated value, and kept everything that came later.
+
+Private funds are not priced on a market, so there is no price feed here to trust. The pool goes by what the fund itself last said, and buys nothing if that is older than 100 days or above a fixed ceiling. The rest is the discount's job: when the fund pays less, the stub shrinks first, and only then do the lenders lose. All three endings are [a test](contracts/discount/src/test.rs) and a button on the site.
+
+A second pool is for funds that pay on time at a fixed price. It pays 96%.
+
+Neither pool has an admin. Neither puts more than half of its money into one sale. While the cash waits it earns in Blend's own testnet pool, not a copy of ours. The code is [`contracts/discount`](contracts/discount/src/lib.rs) and [`contracts/pool`](contracts/pool/src/lib.rs), and [any app or contract can call them](docs/for-apps.md).
 
 ### To the best bidder
 
@@ -97,17 +105,17 @@ The buyer, the bid and the fund in the demo are ours. If the fund pays less than
 
 | Question | Look here |
 |---|---|
-| **Working product** | [Sell in one press](https://stub-puce.vercel.app/now), about 15 seconds and no wallet, then follow the link to the one transaction that did it. [Be the lender](https://stub-puce.vercel.app/lend) on the other side. Then [sell to another person](https://stub-puce.vercel.app/market): set your own terms, send the link, and take their bid. Choose the fund that lets out 40 shares a quarter to see the real problem: you have cash at once, and the buyer waits for the fund's clock. `npm run demo` for your own copy. [What a robot found](https://github.com/Non19614/stub/tree/proof) using the site as a new visitor, failures included |
-| **Innovation** | [Sale 84](https://stub-puce.vercel.app/sale/84): the seller is paid on accept, and again when the fund pays. The rule that splits the money is [`do_settle`](contracts/sale/src/lib.rs). Keeping a right to a later payment is not a new idea: company takeovers do it with contingent value rights. What Stub adds is doing it for a locked fund token, in the same transaction as the cash, with a contract making the split instead of a promise. Pools that pay cash early for fund shares exist on other chains, and there the seller gives up the rest. In [this one](contracts/pool/src/lib.rs) the seller keeps the stub, nobody runs it, and its cash works in Blend while it waits |
+| **Working product** | [Sell in one press](https://stub-puce.vercel.app/now), about 15 seconds and no wallet, then make the fund pay 60% and see who loses. Follow the link to the one transaction that paid you. [Be the lender](https://stub-puce.vercel.app/lend) on the other side. Then [sell to another person](https://stub-puce.vercel.app/market): set your own terms, send the link, and take their bid. Choose the fund that lets out 40 shares a quarter to see the real problem: you have cash at once, and the buyer waits for the fund's clock. `npm run demo` for your own copy. [What a robot found](https://github.com/Non19614/stub/tree/proof) using the site as a new visitor, failures included |
+| **Innovation** | [Sale 84](https://stub-puce.vercel.app/sale/84): the seller is paid on accept, and again when the fund pays. The rule that splits the money is [`do_settle`](contracts/sale/src/lib.rs). Keeping a right to a later payment is not a new idea: company takeovers do it with contingent value rights. What Stub adds is doing it for a locked fund token, in the same transaction as the cash, with a contract making the split instead of a promise. Pools that pay cash early for fund shares exist on other chains, and there the seller gives up the rest. In [this one](contracts/discount/src/lib.rs) the seller keeps the stub, which also stands in front of the lenders when the fund pays less. Nobody runs it, and its cash works in Blend while it waits |
 | **Market fit** | [The problem](#the-problem), [how Stub could earn and what a first sale needs](#how-stub-could-earn-and-what-a-first-real-sale-needs), [why a buyer would bid](#why-would-a-buyer-bid), [a real fund replayed from its filings](https://stub-puce.vercel.app/real-case), [who is stuck on Stellar today](https://stub-puce.vercel.app/stuck), and [a page for issuers](https://stub-puce.vercel.app/issuers): enter any Stellar asset or a fund's contract, and see whether Stub can use it. A fund needs [two functions](docs/for-issuers.md) |
-| **Code quality** | 155 contract tests, the pool's against [Blend's own compiled code](contracts/pool/src/test.rs) copied from testnet, [174 bugs planted on purpose](scripts/breaks.ts), a check that the live contracts are this source, strict linting of both languages on every push, and [every weakness we know](LIMITS.md) |
+| **Code quality** | 176 contract tests, the pools' against [Blend's own compiled code](contracts/pool/src/test.rs) copied from testnet, [229 bugs planted on purpose](scripts/breaks.ts), a check that the live contracts are this source, strict linting of both languages on every push, and [every weakness we know](LIMITS.md) |
 
 ## Try it
 
 | Page | What to press | What you should see |
 |---|---|---|
-| [Sell now](https://stub-puce.vercel.app/now) | One button. Then wait for the fund's clock, up to a minute and a half, and collect your stub | 9.60 USDC at once for 10 shares, and almost 0.20 when the fund pays |
-| [Lend](https://stub-puce.vercel.app/lend) | Put 10 test USDC in, look at what the pool bought, and take your money out | Your cash goes into Blend. Your part grows when the fund pays |
+| [Sell now](https://stub-puce.vercel.app/now) | One button. Then choose whether the fund pays 100%, 80% or 60% | 7.00 USDC at once for 10 shares. Then a stub of about 1.50, 0.50 or nothing, and what it meant for the lenders |
+| [Lend](https://stub-puce.vercel.app/lend) | Choose a pool, put 10 test USDC in, look at what it bought, and take your money out | Your cash goes into Blend. Your part grows or shrinks with what the funds pay |
 | [Sell to bidders](https://stub-puce.vercel.app/sell) | Sell, accept, let the fund pay, collect your stub. Or start with your fingerprint | 80 TUSD when you accept. If the fund then pays 100%, about 10 more from your stub |
 | [Buy](https://stub-puce.vercel.app/buy) | Pay with test cash, with USDC that crosses from Arc, or with your own MetaMask | With test cash, your bid of 80 is repaid first. If the fund pays 100% at once, you end about 10 ahead. If it pays 70%, you lose 10 |
 | [Market](https://stub-puce.vercel.app/market) | Set your lowest price, your share and the buyer's interest, then send the link. To play both sides, open the link in a private window | Their bid appears on your page. Accept, and the cash is yours in the same transaction. Outbid buyers collect their money back. Alone? Bid on one of our two test sales, which are always open, and ask our test seller to accept. In the fund that lets out 40 shares a quarter, three payouts go to the buyer first, and your stub is paid from the last |
@@ -153,7 +161,7 @@ flowchart LR
 | Part of Stellar | What it does here | Code |
 |---|---|---|
 | Soroban contracts | The auction, the wait and the split | [`contracts/sale`](contracts/sale/src/lib.rs) |
-| Blend v2 | Where the pool's cash waits and earns, and where it comes from the moment somebody sells | [`contracts/pool`](contracts/pool/src/lib.rs) |
+| Blend v2 | Where the pool's cash waits and earns, and where it comes from the moment somebody sells | [`contracts/discount`](contracts/discount/src/lib.rs), [`contracts/pool`](contracts/pool/src/lib.rs) |
 | Regulated assets | Approval, freeze and clawback on the shares | [`contracts/holder`](contracts/holder/src/lib.rs) |
 | Smart accounts with passkeys | A wallet opened by fingerprint or face, with no fees to pay | [`lib/passkey-wallet.ts`](lib/passkey-wallet.ts) |
 | Circle's CCTP | A buyer on another chain pays with their USDC | [`lib/cctp.ts`](lib/cctp.ts) |
@@ -166,7 +174,7 @@ flowchart LR
 | Stub | [`CB777YQ2…BORASD`](https://stellar.expert/explorer/testnet/contract/CB777YQ2DGYLXSJ577PN43AA6X2QGOWXWHULQYXCXJDHHZ23F2BORASD) |
 | Test fund | [`CDBBVYQY…CCSEX`](https://stellar.expert/explorer/testnet/contract/CDBBVYQYRPI7Z56PIHTYP22URTTS6AKQEBQCM5JF4NJEWOJOL3PCCSEX) |
 | Test fund that lets out 40 shares a quarter | In [`deployment.json`](deployment.json), as `quarterlyFund` |
-| Lenders' pool, and the fund whose shares it buys | In [`deployment.json`](deployment.json), as `pool` and `poolFund` |
+| The two lenders' pools, and the funds whose shares they buy | In [`deployment.json`](deployment.json): `stuckPool` and `stuckFund`, `pool` and `poolFund` |
 | Blend's lending pool, not ours | [`CCEBVDYM…PQ44HGF`](https://stellar.expert/explorer/testnet/contract/CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF) |
 | Test fund that pays in USDC | [`CBW7OSKT…IBVSWN`](https://stellar.expert/explorer/testnet/contract/CBW7OSKTQ2U5PYEYXR27NAJX723T63C4YJUN7ZO7TGTCMHHR4WIBVSWN) |
 
@@ -177,7 +185,7 @@ flowchart LR
 | | |
 |---|---|
 | **Real** | The contracts, and every transaction linked on the site. Approval, freeze and clawback on the shares, as Stellar's own asset rules do them. Blend's testnet lending pool, its interest, and its test USDC. Circle's testnet USDC and its bridge from Arc. The fingerprint wallet. The mainnet count. The figures of the real funds, from their SEC filings |
-| **Test, made by us** | The fund, its shares and the test cash (TUSD). The buyers on the Sell page, the seller on the Buy page and the buyer on Arc. On the Market page the seller and the bidders are visitors, and our test buyer bids only if the seller asks. Two sales there are ours and say so. The first 500 USDC in the lenders' pool is ours too, borrowed from Blend against test XLM. The issuer, which approves everyone at once; a real one checks who you are |
+| **Test, made by us** | The fund, its shares and the test cash (TUSD). The buyers on the Sell page, the seller on the Buy page and the buyer on Arc. On the Market page the seller and the bidders are visitors, and our test buyer bids only if the seller asks. Two sales there are ours and say so. The first 500 USDC in each lenders' pool is ours too, borrowed from Blend against test XLM. What the fund says its shares are worth is ours, and what it pays is the visitor's choice. The issuer, which approves everyone at once; a real one checks who you are |
 | **Sped up** | The first fund pays when you press a button. The others run by their own clock, but a quarter lasts 90 seconds. In life it can take years. Interest and dates over years are covered by the contract tests |
 | **Assumed** | On the Real case page, the bid and the split are yours to choose. No such sale happened |
 
@@ -190,7 +198,7 @@ git clone https://github.com/Non19614/stub.git && cd stub && npm ci
 npm run demo
 ```
 
-Then open http://localhost:3000. The first start takes about four minutes: it makes a throwaway test issuer, copies the live contracts' code from testnet, deploys it for you and builds the site. No Rust, no wallet, no key of yours. USDC from Arc is left out of your copy, because it needs test USDC from a faucet. It works on the [live site](https://stub-puce.vercel.app/buy).
+Then open http://localhost:3000. The first start takes about five minutes: it makes a throwaway test issuer, copies the live contracts' code from testnet, deploys it for you and builds the site. No Rust, no wallet, no key of yours. USDC from Arc is left out of your copy, because it needs test USDC from a faucet. It works on the [live site](https://stub-puce.vercel.app/buy).
 
 | Environment variable | Needed? | What it is |
 |---|---|---|
@@ -210,23 +218,23 @@ npm run visit            # a robot sells and buys on the live site (needs Chrome
 The contracts need Rust and [Stellar CLI](https://github.com/stellar/stellar-cli) 30.1.0:
 
 ```
-npm run contracts:test   # 155 tests; the random ones take a minute or two
+npm run contracts:test   # 176 tests; the random ones take a minute or two
 npm run breaks           # breaks the contracts on purpose, needs cargo-nextest
 ```
 
 ## How it was tested
 
-- **155 contract tests**, including random sequences of every action, and two funds with quarterly limits that Stub was not written for.
-- **The pool is tested against the real Blend.** Its tests run Blend's own compiled code with its live numbers, copied from testnet by [`scripts/blend-copy.ts`](scripts/blend-copy.ts).
-- **174 bugs planted on purpose**, such as deleting "the seller must sign". The tests notice 172. The other two change nothing.
+- **176 contract tests**, including random sequences of every action, and two funds with quarterly limits that Stub was not written for.
+- **The pools are tested against the real Blend.** Their tests run Blend's own compiled code with its live numbers, copied from testnet by [`scripts/blend-copy.ts`](scripts/blend-copy.ts).
+- **229 bugs planted on purpose**, such as deleting "the seller must sign". The tests notice 226. The other three change nothing that matters.
 - **Every page is checked** on a laptop and a phone size with axe, for the WCAG 2.1 A and AA rules it can test. It finds nothing.
-- **A robot uses the live site as a new visitor**, a few times a day, and [writes down every result](https://github.com/Non19614/stub/tree/proof), failures included. Since 29 December it also trades with itself in three browsers: one sells, two bid against each other. It also sells in the quarterly fund and waits three times for its clock. Since 30 December it sells to the pool in one press, and lends.
+- **A robot uses the live site as a new visitor**, a few times a day, and [writes down every result](https://github.com/Non19614/stub/tree/proof), failures included. Since 29 December it also trades with itself in three browsers: one sells, two bid against each other. It also sells in the quarterly fund and waits three times for its clock. Since 30 December it sells to the pools in one press, with a fund that then pays 100%, 80% and 60%, and lends.
 
 ## What it does not do
 
 - It is not audited, and it is on testnet only.
 - No fund or issuer works with us. A real issuer would have to approve Stub before it could hold restricted shares.
-- The pool only fits a fund whose price is fixed in its code. If the fund never pays, its lenders lose what they paid.
+- The lenders trust what the fund says about itself. If it says 100 and pays 60, they lose, and if it never pays, they lose everything they paid for its shares.
 - Nobody knows yet what real buyers would bid. They may bid less because you keep a share.
 - A seller can bid on their own sale from a second wallet to push the price up.
 

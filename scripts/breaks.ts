@@ -11,7 +11,7 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-type Name = "sale" | "holder" | "fund" | "quarterly" | "pool";
+type Name = "sale" | "holder" | "fund" | "quarterly" | "pool" | "stated" | "discount";
 interface Break {
   file: Name;
   at: number;
@@ -21,6 +21,7 @@ interface Break {
 }
 /** Changes nothing that anyone could notice. */
 const HARMLESS = new Map([["holder: if got > 0 -> if got >= 0", "a payment of zero is sent, then refused as an empty payout"],
+  ["discount:336 not refused: return Err(Error::TooSmall);", "a unit would have to be worth ten million times what it cost"],
   ["pool:286 not refused: return Err(Error::TooSmall);", "a unit would have to be worth ten million times what it cost"]]);
 
 const dir = mkdtempSync(join(tmpdir(), "stub-breaks-"));
@@ -32,6 +33,8 @@ const source: Record<Name, string> = {
   fund: readFileSync(path("fund"), "utf8"),
   quarterly: readFileSync(path("quarterly"), "utf8"),
   pool: readFileSync(path("pool"), "utf8"),
+  stated: readFileSync(path("stated"), "utf8"),
+  discount: readFileSync(path("discount"), "utf8"),
 };
 const all: Break[] = [];
 const line = (s: string, at: number): number => s.slice(0, at).split("\n").length;
@@ -52,7 +55,7 @@ function put(file: Name, old: string, now: string, why = `${file}: ${old.trim().
   all.push({ file, at, old, put: now, why });
 }
 
-for (const f of ["sale", "holder", "fund", "quarterly", "pool"] as const) del(f, /^[^\n/]*require_auth\(\);\n/gm, "nobody has to sign");
+for (const f of ["sale", "holder", "fund", "quarterly", "pool", "stated", "discount"] as const) del(f, /^[^\n/]*require_auth\(\);\n/gm, "nobody has to sign");
 del("sale", /^ {8}if [^{]*\{\n(?: {12}\/\/[^\n]*\n)* {12}return Err\(Error::\w+\);\n {8}\}\n/gm, "not refused");
 del("sale", /^ {8}check_shares\(&e, &s\)\?;\n/gm, "shares not checked");
 del("sale", /^ +s\.(stage|principal|interest_raw|payable|accrued_at|claim|t\.seller_cutoff|t\.bids_close) \+?= [^;\n]*;[^\n]*\n/gm, "not recorded");
@@ -120,6 +123,30 @@ put("pool", "part.min(in_blend)", "part", "pool: offers cash that Blend does not
 put("pool", "* s.limits.sale_bps / BPS", "* BPS / BPS", "pool: one sale can take all of it");
 put("pool", "close.saturating_add(CUTOFF_SECS)", "close", "pool: the seller need not wait a day to make the fund pay");
 
+for (const f of ["stated", "discount"] as const) {
+  del(f, /^ {8}if [^{]*\{\n(?: {12}\/\/[^\n]*\n)* {12}return Err\((?:Error|FundError)::\w+\);\n {8}\}\n/gm, "not refused");
+}
+del("stated", /^ +meta\(&e\)\.admin\.require_auth\(\);\n/gm, "anyone can");
+put("stated", "            store.remove(&k);\n", "", "stated: the fund cannot stop paying");
+del("discount", /^ +(put_totals\(&e, &t\)|store\.set\(.*\)|e\.storage\(\)\.persistent\(\)\.set\(.*\)|t\.\w+ [+-]= .*);\n/gm, "not recorded");
+put("discount", "+ high(&s, &t, value)", "+ low(&t, value)", "discount: joining just before a payout is cheap");
+put("discount", "let waits = low(&t, stated(&e, &s).unwrap_or(0));", "let waits = t.cost;", "discount: leaving ignores what the fund says");
+put("discount", "t.cost.min(t.shares * value / BPS)", "t.shares * value / BPS", "discount: leaving pays for what has not come in");
+put("discount", "(BPS - s.limits.seller_bps as i128) / BPS", "BPS / BPS + 0 * s.limits.seller_bps as i128", "discount: who joins pays for the sellers' part");
+put("discount", " && v.bps <= s.limits.top_bps", "", "discount: goes by a wild value");
+put("discount", " && age <= s.limits.max_age", "", "discount: goes by an old value");
+put("discount", "v.bps > 0 && ", "", "discount: goes by a value of nothing");
+put("discount", "s.limits.pay_bps / BPS", "BPS / BPS", "discount: pays the whole stated value");
+put("discount", "        blend(&e, &s, SUPPLY, &me, cash);\n", "", "discount: a lender's cash is not lent out");
+put("discount", "            blend(&e, &s, SUPPLY, &me, got);\n", "", "discount: the fund's cash is not lent out again");
+put("discount", "held.min(sale(\"left\"))", "sale(\"left\")", "discount: counts shares that were taken back");
+put("discount", "sale(\"principal\") * rest / of", "sale(\"principal\")", "discount: shares taken back keep their cost");
+put("discount", "paid - c.counted", "paid", "discount: counts the same cash twice");
+put("discount", "part.min(in_blend)", "part", "discount: offers cash that Blend does not have");
+put("discount", "s.limits.sale_bps / BPS", "BPS / BPS", "discount: one sale can take all of it");
+put("discount", "close.saturating_add(CUTOFF_SECS)", "close", "discount: the seller need not wait a day");
+put("discount", "if pays { there } else { 0 }", "there", "discount: hands shares in before the fund pays");
+
 const run = (cmd: string, ...args: string[]): { ok: boolean; out: string } => {
   const r = spawnSync(cmd, args, {
     cwd: dir,
@@ -130,8 +157,9 @@ const run = (cmd: string, ...args: string[]): { ok: boolean; out: string } => {
   if (r.error) throw r.error;
   return { ok: r.status === 0, out: r.stdout + r.stderr };
 };
-// The tests run the real compiled holding contract, so it is built again after each change.
-const build = () => run("stellar", "contract", "build", "--package", "holder");
+// The tests run these two as real compiled code, so they are built again after each change.
+const COMPILED: readonly Name[] = ["holder", "stated"];
+const build = (name: Name) => run("stellar", "contract", "build", "--package", name);
 const quick = () => run("cargo", "nextest", "run", "-E", "not test(random_sequences)");
 const full = () => run("cargo", "nextest", "run");
 
@@ -139,21 +167,22 @@ function main(): void {
   const only = process.argv[2];
   if (only) all.splice(0, all.length, ...all.filter((b) => b.file === only));
   console.log(`${all.length} breaks, in ${dir}`);
-  if (!build().ok || !quick().ok) throw new Error("the unbroken contracts do not pass");
+  if (!COMPILED.every((name) => build(name).ok) || !quick().ok) throw new Error("the unbroken contracts do not pass");
   let caught = 0;
   const missed: string[] = [];
   const unusable: string[] = [];
   for (const b of all) {
     const s = source[b.file];
     writeFileSync(path(b.file), s.slice(0, b.at) + b.put + s.slice(b.at + b.old.length));
-    const built = b.file === "holder" ? build().ok : true;
+    const compiled = COMPILED.includes(b.file);
+    const built = compiled ? build(b.file).ok : true;
     let r = built ? quick() : { ok: false, out: "could not compile" };
     if (r.ok) r = full(); // the slow random tests have the last word
     if (r.out.includes("could not compile")) unusable.push(b.why);
     else if (r.ok) missed.push(b.why);
     else caught++;
     writeFileSync(path(b.file), s);
-    if (b.file === "holder") build();
+    if (compiled) build(b.file);
   }
   const open = missed.filter((m) => !HARMLESS.has(m));
   for (const m of missed) console.log(`missed: ${m}${HARMLESS.has(m) ? ` (harmless: ${HARMLESS.get(m)})` : ""}`);

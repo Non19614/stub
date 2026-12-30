@@ -31,6 +31,7 @@ import {
   LOWEST,
   MAX_RUNS,
   PAYOUTS,
+  STUCK_PAYOUTS,
   RATE_BPS,
   SELLER_BPS,
   SHARES,
@@ -40,7 +41,7 @@ import { openSaleOf } from "./live";
 import { arcBalance, attested, burn } from "./arc";
 import { FORWARDER, readMessage } from "./cctp";
 import { ARC_BID, ARC_LOWEST, FROM_ARC, HAS_ARC, TUSD, USDC, USDC_ISSUER, type Money } from "./money";
-import { BLEND_USDC, BLEND_USDC_ISSUER, GIFT, HAS_POOL, MAX_GIFTS, POOL } from "./pool";
+import { BLEND_USDC, BLEND_USDC_ISSUER, GIFT, HAS_POOL, MAX_GIFTS, OFFERS, ONE_PRESS, STUCK } from "./pool";
 import { POOL_SIZE, buyerKey, houseKey, issuerKey, lenderKey, poolKey, senderFor, sign } from "./keys";
 import { isQuarterly, readRoom } from "./quarterly";
 import { NotPaidFor, newWallet, paidCall } from "./passkey-wallet";
@@ -397,7 +398,7 @@ export async function makeWallet(
 export async function relay(ask: Ask, ticket: unknown, signed: unknown): Promise<{ hash: string; value: string }> {
   const w = whoIs(ask.pub, ticket);
   if (!w.passkey) throw new Refusal("Only a passkey wallet needs this.", 403);
-  const { fn, onPool, func, auth } = checked(() => paidCall(signed, deployment.stub, w.address, POOL));
+  const { fn, onPool, func, auth } = checked(() => paidCall(signed, deployment.stub, w.address, OFFERS.map((o) => o.pool)));
   await mustHaveRuns(w.sender, PASSKEY_STEPS);
   const op = Operation.invokeHostFunction({ func, auth });
   if (auth.length === 0) {
@@ -512,7 +513,8 @@ async function ownSale(ask: Ask, mine: string, tester = ""): Promise<SaleView> {
   if (s.seller !== mine && s.seller !== tester) throw new Refusal("That sale is not yours.", 403);
   const demo =
     [TUSD, FROM_ARC].some((m) => m.fund && s.fund === m.fund && s.count === m.shares) ||
-    (isQuarterly(s.fund) && s.count === SHARES);
+    (isQuarterly(s.fund) && s.count === SHARES) ||
+    (s.fund === STUCK.fund && s.claim === STUCK.pool && s.count === ONE_PRESS);
   if (!demo) throw new Refusal("Not a demo sale.");
   return s;
 }
@@ -532,8 +534,9 @@ export async function bid(ask: Ask, ticket: unknown, n: 1 | 2): Promise<string> 
 /** The visitor opens or shuts the test fund, for their own sale only. */
 export async function setFund(ask: Ask, ticket: unknown, open: boolean): Promise<string> {
   const { sender, address } = whoIs(ask.pub, ticket);
-  if (!(PAYOUTS as readonly number[]).includes(ask.percent)) throw new Refusal("Not a demo payout.");
   const s = await ownSale(ask, address, sender.publicKey());
+  const payouts: readonly number[] = s.fund === STUCK.fund ? STUCK_PAYOUTS : PAYOUTS;
+  if (!payouts.includes(ask.percent)) throw new Refusal("Not a demo payout.");
   if (s.stage !== "sold") throw new Refusal("This sale is not waiting for the fund.");
   if (isQuarterly(s.fund)) throw new Refusal("Nobody can open this fund. Its clock does.");
   const desk = setDeskCall(s.fund, ask.sale, open, ask.percent * 100);
