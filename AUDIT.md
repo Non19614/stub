@@ -1,6 +1,6 @@
 # Our own audit
 
-**Nobody outside has audited Stub.** This is what I and the reviews I asked for found, and what I did about it. A review is not an audit. Every fault here was fixed before today's live contracts were made, and each has a test that fails if it comes back.
+**Nobody outside has audited Stub.** This is what I and the reviews I asked for (all by AI, Claude) found, and what I did about it. A review is not an audit. Every fault here was fixed before today's live contracts were made, and each has a test that fails if it comes back.
 
 Run them all: `npm run contracts:test`. The names below are the tests' names.
 

@@ -26,6 +26,7 @@ import { ownTerms, type Chosen } from "../lib/market";
 import { EXPIRES_SECS, askText, markOf, type Ask, type Signed, type StepName } from "../lib/request";
 import { M2 } from "../lib/m2";
 import { BLEND_USDC, GIFT, ONE_PRESS, cashNow, collectCall, depositCall, leaveCall, readUnits, sellNowCall, type Offer } from "../lib/pool";
+import { untilConfirmed } from "../lib/patiently";
 import { QUARTERLY } from "../lib/quarterly";
 import { Keypair, NETWORK, Transaction, bidTooSoon, balance, sendCall, sendList, submit, type Call } from "../lib/stellar";
 
@@ -414,7 +415,7 @@ export const forgetOnArc = (): void => drop(kind(), "arc_tx");
 export const fromArc = async (id: number): Promise<string> => (await ask("burn", id)).hash!;
 /** Bring USDC that left Arc in this transaction into this wallet. */
 export const arrive = async (onArc: string): Promise<string> =>
-  onArc ? (await ask("arrive", 0, 0, true, undefined, onArc)).hash! : "";
+  onArc ? (await untilConfirmed(() => ask("arrive", 0, 0, true, undefined, onArc))).hash! : "";
 
 /** Bid test cash. Bidding the same again does nothing. */
 export async function bid(id: number, cash: bigint): Promise<string> {

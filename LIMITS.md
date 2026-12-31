@@ -57,7 +57,9 @@ every milestone by attacking our own work.
 - **The buyer on Arc is ours.** It is a real account on Circle's testnet with real testnet
   USDC, and the page says whose it is. It shows that the money can cross. It is not demand.
 - **It is Circle's own bridge, on testnet.** If Circle's service or Arc is down, this way of
-  bidding stops and the other two still work. The page asks the visitor to try again.
+  bidding stops and the other two still work. On 31 December 2026 Circle took longer than the 40
+  seconds the page waited, and the robot wrote down its first fault. The USDC was not lost: Circle
+  confirmed it later. The page now waits about two minutes, and then asks the visitor to try again.
 - **The money goes to the visitor's wallet first, and they bid with it.** The transfer and
   the bid are separate transactions, so somebody else could bid in between. The USDC is
   then still theirs.

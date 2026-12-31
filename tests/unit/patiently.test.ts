@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { patiently } from "../../lib/patiently";
+import { patiently, untilConfirmed } from "../../lib/patiently";
 
 /** Refuses with these answers, in order, then says "yes". */
 const server = (refusals: unknown[]) => {
@@ -44,4 +44,18 @@ test("each wait is longer than the one before", async () => {
   }, 8, 40);
   const waits = times.slice(1).map((t, i) => t - times[i]!);
   assert.ok(waits[1]! > waits[0]! && waits[2]! > waits[1]!, waits.join(", "));
+});
+
+test("a slow bridge is asked again, and the transfer still arrives", async () => {
+  const s = server([Object.assign(new Error("not yet"), { status: 504 }), Object.assign(new Error("not yet"), { status: 504 })]);
+  assert.equal(await untilConfirmed(s.ask), "yes");
+  assert.equal(s.asked, 3);
+});
+test("a bridge that never answers ends with its own words, and a plain no is final", async () => {
+  const slow = server(Array.from({ length: 9 }, () => Object.assign(new Error("Circle has not confirmed it yet"), { status: 504 })));
+  await assert.rejects(untilConfirmed(slow.ask), /Circle has not confirmed/);
+  assert.equal(slow.asked, 3);
+  const no = server([Object.assign(new Error("somebody else's wallet"), { status: 403 })]);
+  await assert.rejects(untilConfirmed(no.ask), /somebody else/);
+  assert.equal(no.asked, 1);
 });

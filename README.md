@@ -109,7 +109,7 @@ These need no key either (run `git checkout deployment.json` first if you made y
 
 ```
 npm run check:live       # the live contracts are this source
-npm run test:unit        # 104 tests of the app
+npm run test:unit        # 106 tests of the app
 npm run a11y             # every live page: accessibility, console errors (needs Chrome)
 npm run test:kit         # the kit's calls, on testnet
 npm run example          # an example app that sells through Stub, on http://localhost:4000

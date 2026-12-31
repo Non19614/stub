@@ -24,3 +24,18 @@ export async function patiently<T>(ask: () => Promise<T>, tries = 8, firstWaitMs
     }
   }
 }
+
+/**
+ * Another chain's bridge is sometimes slow. The server waits 40 seconds for it and then answers
+ * 504, "not yet". Ask again, up to three times in all. Any other answer is final. Asking twice is
+ * safe: the network delivers each message once.
+ */
+export async function untilConfirmed<T>(ask: () => Promise<T>, tries = 3): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await ask();
+    } catch (e) {
+      if (i >= tries || statusOf(e) !== 504) throw e;
+    }
+  }
+}
