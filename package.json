@@ -11,6 +11,7 @@
     "contracts:test": "cd contracts && stellar contract build && cargo test",
     "deploy": "tsx scripts/deploy.ts",
     "check:live": "tsx scripts/check-live.ts",
+    "registry": "tsx scripts/registry.ts",
     "test:live": "tsx tests/live/m1.ts",
     "key:issuer": "tsx scripts/create-issuer-key.ts",
     "demo": "tsx scripts/demo.ts",

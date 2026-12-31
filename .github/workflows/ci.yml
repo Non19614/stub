@@ -8,6 +8,11 @@ on:
 jobs:
   contracts:
     runs-on: ubuntu-latest
+    # id-token and attestations: GitHub signs a record that this workflow built these files.
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     defaults:
       run:
         working-directory: contracts
@@ -45,6 +50,22 @@ jobs:
           sha256sum sale.wasm fund.wasm quarterly.wasm holder.wasm pool.wasm stated.wasm discount.wasm
           sha256sum --check --strict ../../../linux.sha256 ||
             { echo "::error::The contracts changed. Put the hashes above in contracts/linux.sha256."; exit 1; }
+
+      # Anyone can then check a live contract's code against this repository:
+      #   gh attestation verify sale.wasm --repo Non19614/stub
+      # The files are the ones whose hashes are in linux.sha256, so they are the live code.
+      - name: Attest that this workflow built the contracts
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            contracts/target/wasm32v1-none/release/sale.wasm
+            contracts/target/wasm32v1-none/release/fund.wasm
+            contracts/target/wasm32v1-none/release/quarterly.wasm
+            contracts/target/wasm32v1-none/release/holder.wasm
+            contracts/target/wasm32v1-none/release/pool.wasm
+            contracts/target/wasm32v1-none/release/stated.wasm
+            contracts/target/wasm32v1-none/release/discount.wasm
 
       - name: Keep the built contracts, for deploying
         uses: actions/upload-artifact@v4

@@ -90,7 +90,7 @@ I worked out 60% after seeing the results, so it is not a test I passed. 70% is 
 | **Working product** | [Sell in one press](https://stub-puce.vercel.app/now), [be the lender](https://stub-puce.vercel.app/lend), [trade with another person](https://stub-puce.vercel.app/market). [A robot](https://github.com/Non19614/stub/tree/proof) uses the live site as a new visitor and records every fault |
 | **Innovation** | You are paid at once, and again when the fund pays, with [a contract making the split](contracts/sale/src/lib.rs) instead of a promise. The idea is old in company takeovers. Here it works for a locked fund token, in the same transaction as the cash |
 | **Market fit** | [Any issuer can open a pool](https://stub-puce.vercel.app/issuers). [23 real funds](https://stub-puce.vercel.app/ten-funds). [Why a buyer would bid](docs/details.md#why-would-a-buyer-bid), and [how Stub could earn](docs/details.md#how-stub-could-earn-and-what-a-first-real-sale-needs) |
-| **Code quality** | [A kit for your own app](kit), tested on testnet. [What I found and fixed](AUDIT.md). 176 contract tests, the pools' against [Blend's own compiled code](contracts/pool/src/test.rs). [229 bugs planted on purpose](scripts/breaks.ts): 226 caught, and the other three change nothing that matters |
+| **Code quality** | [Verified source](#contracts-on-testnet): the live code, GitHub's signed build and Stellar Registry agree. [A kit for your own app](kit), tested on testnet. [What I found and fixed](AUDIT.md). 176 contract tests, the pools' against [Blend's own compiled code](contracts/pool/src/test.rs). [229 bugs planted on purpose](scripts/breaks.ts): 226 caught, and the other three change nothing that matters |
 
 ## How to run
 
@@ -108,8 +108,8 @@ It uses my live contracts and test issuer. `npm run demo:own` deploys your own c
 These need no key either (run `git checkout deployment.json` first if you made your own copy):
 
 ```
-npm run check:live       # the live contracts are this source
-npm run test:unit        # 106 tests of the app
+npm run check:live       # the live contracts are this source, and Stellar Registry agrees
+npm run test:unit        # 109 tests of the app
 npm run a11y             # every live page: accessibility, console errors (needs Chrome)
 npm run test:kit         # the kit's calls, on testnet
 npm run example          # an example app that sells through Stub, on http://localhost:4000
@@ -133,6 +133,12 @@ npm run breaks           # breaks the contracts on purpose, needs cargo-nextest
 | The fund both buy from | [`CBDRTRIU…RUOKZC`](https://stellar.expert/explorer/testnet/contract/CBDRTRIUUVWQSFPEOBUUB2WLGRZ3MNCYG3SY6JCDTBFAA735ONRUOKZC) |
 
 [All the others](docs/details.md#contracts-on-testnet), and [what is real and what is test](docs/details.md#what-is-real-and-what-is-test).
+
+**Verified source.** Three records agree on every contract's code, and `npm run check:live` compares them:
+
+1. **The live contract on testnet.** Its code hash, read from Stellar.
+2. **The build.** CI builds the code from this repository, checks it against [`contracts/linux.sha256`](contracts/linux.sha256), and GitHub signs a record that this workflow built it. Check a file with `gh attestation verify sale.wasm --repo Non19614/stub`.
+3. **[Stellar Registry](https://github.com/stellar-registry/cli).** Each contract's code is published there with the same hash, as `unverified/stub-sale` and so on, and the live contracts are named `unverified/stub`, `unverified/stub-pool-70`, `unverified/stub-pool-60` and `unverified/stub-pool-96`. `npm run registry -- look` lists them. `unverified/` is the registry's open channel, which takes any name. A name without it needs the registry's approval, and Stub doesn't have that.
 
 ## What it does not do
 

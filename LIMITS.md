@@ -13,6 +13,11 @@ every milestone by attacking our own work.
   ours and are labelled "test". Demo bids are test bids, never demand.
 - If the fund never pays above the buyer's protected amount, the stub is worth
   nothing. That is the honest downside, not a bug.
+- **Stellar Registry names are in the open channel.** `unverified/stub-sale` and the
+  others can be taken by anyone first, and the registry checks no source. What makes
+  them worth something is that their hashes match the live contracts and the build
+  that GitHub signed. Only the key that published a name can publish its next version.
+  A changed contract needs a new version in `lib/registry.ts`, then `npm run registry`.
 
 ## The demo page
 
