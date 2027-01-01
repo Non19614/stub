@@ -42,7 +42,15 @@ VALTS plans to let people out every quarter, so many holders may be happy to wai
 
 **A token that is on Stellar today** could come before that: BB1, a bond with 1,169 holders, due in 2029. [One page on a first pilot](docs/pilot.md): what is missing, what I would ask its issuer, and what a first real sale needs. They don't work with me either, and I haven't asked yet.
 
-**Isn't that an exit pool?** Exit pools work when the fund pays on time. Stub is for when it won't, and you keep a share of what comes later.
+## Stub next to exit pools and loans
+
+| | You get | You pay back | If the fund later pays more | If it pays less than it said |
+|---|---|---|---|---|
+| **An exit pool**, which [buys at the fund's own price](https://github.com/0xdopewilly/curb) | That price less a fee, at once | Nothing | The pool has it | The pool loses |
+| **A loan** on the shares, [covered by a buyer's locked cash](https://github.com/Ridwannurudeen/perihelion) | Part of their value, at once | The loan, with interest. Then your shares come back | You have it, if you paid back | The buyer who locked the cash waits or loses |
+| **Stub** | 70% of what the fund says, at once | **Nothing** | **You have half of what is left** after the lenders are repaid | Your stub shrinks first, then the lenders lose |
+
+**Only Stub of these three gives you cash that you never pay back, and a share of what comes later.** It is not always the best one. If the fund pays on time at its own price, an exit pool gives you more today. If you only need cash for some days and can pay it back, a loan may cost less.
 
 ## How it works
 
