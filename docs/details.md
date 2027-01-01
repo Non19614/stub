@@ -180,9 +180,10 @@ flowchart LR
 
 ## How it was tested
 
-- **176 contract tests**, including random sequences of every action, and two funds with quarterly limits that Stub was not written for.
+- **179 contract tests**, including random sequences of every action, and two funds with quarterly limits that Stub was not written for.
 - **The pools are tested against the real Blend.** Their tests run Blend's own compiled code with its live numbers, copied from testnet by [`scripts/blend-copy.ts`](../scripts/blend-copy.ts).
-- **229 bugs planted on purpose**, such as deleting "the seller must sign". The tests notice 226. The other three change nothing that matters.
+- **Made-up payouts** ([proptest](../contracts/sale/src/test_split.rs)). For any price, rate, wait and payout, in one piece or in up to seven: both parts together are all that the fund paid, the stub is never below zero, the lenders have everything back before the stub gets anything, and many payouts give the same as one. "The same" is exact but for rounding: each payout rounds the stub down by less than 0.0000001, and the lenders get that.
+- **234 bugs planted on purpose**, such as deleting "the seller must sign". The tests notice 231. The other three change nothing that matters.
 - **Every page is checked** on a laptop and a phone size with axe, for the WCAG 2.1 A and AA rules it can test. It finds nothing.
 - **A robot uses the live site as a new visitor**, a few times a day, and [writes down every result](https://github.com/Non19614/stub/tree/proof), failures included. Since 29 December it also trades with itself in three browsers: one sells, two bid against each other. It also sells in the quarterly fund and waits three times for its clock. Since 30 December it also sells to all three pools in one press, makes the fund behind the 70% pool pay 100%, 80% and 60%, and lends. It also opens a pool for a new fund of its own, and sells there from another browser.
 

@@ -14,3 +14,4 @@ soroban-sdk = { workspace = true }
 soroban-sdk = { workspace = true, features = ["testutils"] }
 fund = { path = "../fund", features = ["testutils"] }
 quarterly = { path = "../quarterly", features = ["testutils"] }
+proptest = { version = "1", default-features = false, features = ["std"] }

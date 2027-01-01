@@ -66,11 +66,11 @@ const GROUPS: { name: string; claims: Claim[] }[] = [
         proof: <Link href="/break">Send four real attacks</Link>,
       },
       {
-        says: "176 contract tests pass, the pools' against Blend's own compiled code",
+        says: "179 contract tests pass, the pools' against Blend's own compiled code",
         proof: <code>npm run contracts:test</code>,
       },
       {
-        says: "Of 229 bugs planted on purpose, the tests catch 226",
+        says: "Of 234 bugs planted on purpose, the tests catch 231",
         more: "The other three change nothing that matters.",
         proof: <code>npm run breaks</code>,
       },

@@ -338,11 +338,11 @@ export default function Home() {
           <p className="sub">Send real attacks at your own sale, and watch each one get refused on Stellar.</p>
           <dl>
             <div>
-              <dt>176</dt>
+              <dt>179</dt>
               <dd>contract tests pass</dd>
             </div>
             <div>
-              <dt>226 of 229</dt>
+              <dt>231 of 234</dt>
               <dd>
                 bugs planted on purpose are caught. <a href={TESTS}>How</a>
               </dd>

@@ -26,7 +26,7 @@ Run them all: `npm run contracts:test`. The names below are the tests' names.
 
 I deleted "only the admin approves a fund" from the contract on purpose, and its own tests still passed. The live test noticed. Now both do: `only_the_admin_changes_the_list_of_funds`.
 
-That is why [`scripts/breaks.ts`](scripts/breaks.ts) plants 229 bugs, one at a time. The tests catch 226. The other three change nothing that matters: [which, and why](LIMITS.md#m6-breaking-it-on-purpose).
+That is why [`scripts/breaks.ts`](scripts/breaks.ts) plants 234 bugs, one at a time. The tests catch 231. The other three change nothing that matters: [which, and why](LIMITS.md#m6-breaking-it-on-purpose).
 
 ## Not fixed
 

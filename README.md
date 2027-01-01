@@ -102,7 +102,7 @@ I worked out 60% after seeing the results, so it is not a test I passed. 70% is 
 | **Working product** | [Sell in one press](https://stub-puce.vercel.app/now), [be the lender](https://stub-puce.vercel.app/lend), [trade with another person](https://stub-puce.vercel.app/market). [A robot](https://github.com/Non19614/stub/tree/proof) uses the live site as a new visitor, and GitHub [runs the demo](https://github.com/Non19614/stub/blob/proof/DEMO.md) about every six hours. Both record every fault |
 | **Innovation** | You are paid at once, and again when the fund pays, with [a contract making the split](contracts/sale/src/lib.rs) instead of a promise. The idea is old in company takeovers. Here it works for a locked fund token, in the same transaction as the cash |
 | **Market fit** | [Any issuer can open a pool](https://stub-puce.vercel.app/issuers). [23 real funds](https://stub-puce.vercel.app/ten-funds). [Why a buyer would bid](docs/details.md#why-would-a-buyer-bid), and [how Stub could earn](docs/details.md#how-stub-could-earn-and-what-a-first-real-sale-needs) |
-| **Code quality** | [Verified source](#contracts-on-testnet): the live code, GitHub's signed build and Stellar Registry agree. [A kit for your own app](kit), tested on testnet. [What I found and fixed](AUDIT.md). 176 contract tests, the pools' against [Blend's own compiled code](contracts/pool/src/test.rs). [229 bugs planted on purpose](scripts/breaks.ts): 226 caught, and the other three change nothing that matters |
+| **Code quality** | [Verified source](#contracts-on-testnet): the live code, GitHub's signed build and Stellar Registry agree. [A kit for your own app](kit), tested on testnet. [What I found and fixed](AUDIT.md). 179 contract tests, the pools' against [Blend's own compiled code](contracts/pool/src/test.rs). [The split holds](contracts/sale/src/test_split.rs) for 350 made-up sales: the lenders first, and nothing lost. [234 bugs planted on purpose](scripts/breaks.ts): 231 caught, and the other three change nothing that matters |
 
 ## How to run
 
@@ -140,7 +140,7 @@ npm run visit            # the robot, about 10 minutes (needs Chrome)
 The contracts need Rust and [Stellar CLI](https://github.com/stellar/stellar-cli) 30.1.0:
 
 ```
-npm run contracts:test   # 176 tests
+npm run contracts:test   # 179 tests
 npm run breaks           # breaks the contracts on purpose, needs cargo-nextest
 ```
 

@@ -63,6 +63,12 @@ del("sale", /^ +(s\.left -= n|put\(&?e, id, &s\)|set_best\(.*\)|e\.storage\(\)\.
 del("sale", /^ +credit\(&?e, .*\);\n/gm, "money forgotten");
 del("sale", /^ +accrue\(&mut .*\);\n/gm, "interest not counted");
 
+// The split itself. contracts/sale/src/test_split.rs makes up thousands of payouts for these.
+put("sale", "(got - owed) * s.t.seller_bps as i128 / 10_000\n", "((got - owed) * s.t.seller_bps as i128 + 9_999) / 10_000\n", "sale: the stub is rounded up, in every payout");
+put("sale", "(got - owed) * s.t.seller_bps as i128 / 10_000\n", "got * s.t.seller_bps as i128 / 10_000\n", "sale: the stub is a share of everything, before the lenders are repaid");
+put("sale", "let to_buyer = got - seller_cut;", "let to_buyer = got - seller_cut - (got - owed).max(0) % 2;", "sale: an odd unit is given to nobody");
+put("sale", "let to_interest = got.min(due);", "let to_interest = 0;", "sale: principal is repaid before interest");
+put("sale", "s.principal -= got - to_interest;", "s.principal -= got;", "sale: interest that is paid counts as principal too");
 put("sale", "&owner(&s, Part::Stub), seller_cut", "&owner(&s, Part::Claim), seller_cut", "sale: the stub's money goes to the buyer");
 put("sale", "&owner(&s, Part::Claim), to_buyer", "&owner(&s, Part::Stub), to_buyer", "sale: the buyer's money goes to the stub");
 put("sale", "&owner(&s, Part::Stub), seller_cut", "&s.t.seller, seller_cut", "sale: the first seller is paid after passing the stub on");

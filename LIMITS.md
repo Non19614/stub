@@ -309,7 +309,7 @@ nobody outside has audited it. The contract was not changed: only tests were add
   were gaps in the tests. Each now has a test, and all 20 are noticed.
 - **That tool never deletes a line**, so `npm run breaks` does: every signature, every refusal,
   every record. It also sends money to the wrong
-  person. Of 229 such breaks in all seven contracts, 226 are noticed. Two of the others can only matter
+  person. Of 234 such breaks in all seven contracts, 231 are noticed. Two of the others can only matter
   once a lender's unit is worth ten million times what it cost. The last one sends a payment of
   zero, which is then refused. On the first run of an earlier list of 111, 20 were missed.
 - **The worst gap:** the contract's own tests did not notice if "only the admin approves a
