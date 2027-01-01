@@ -2,6 +2,8 @@
 
 **Stuck in a fund? Get cash today, and keep a share of what it pays later.**
 
+Stub is for people who hold a tokenized fund on Stellar that won't let them out for months or years. Check what this page claims in 10 seconds, with no network and no key: `npm ci && npm run judge`
+
 [Try it live](https://stub-puce.vercel.app) · no wallet, no sign-up, cash in about 15 seconds · Stellar testnet, no real money
 
 [![The demo on testnet, run by GitHub about every six hours](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FNon19614%2Fstub%2Fproof%2Fdemo-badge.json)](https://github.com/Non19614/stub/blob/proof/DEMO.md)
