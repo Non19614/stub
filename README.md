@@ -8,7 +8,7 @@ Stub is for people who hold a tokenized fund on Stellar that won't let them out 
 
 [![The demo on testnet, run by GitHub about every six hours](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FNon19614%2Fstub%2Fproof%2Fdemo-badge.json)](https://github.com/Non19614/stub/blob/proof/DEMO.md)
 
-[![Watch the video: Stub in 90 seconds](docs/video.svg)](https://youtu.be/wros5KFyDcU)
+[![Watch the video: Stub in 90 seconds](docs/video.svg)](https://youtu.be/FmBzVfFuVvg)
 
 Two people hold the same 10 shares of a fund that lets nobody out. The fund says they are worth 10.00. One waits. One presses a button on Stub:
 
