@@ -167,6 +167,10 @@ Most of this is true of all three pools.
   has to confirm again. A busier market would need a queue.
 - **The lenders so far are us and visitors with test money.** Our server puts it back to work
   when the site is used, and once a day. The test USDC is borrowed from Blend's testnet pool.
+- **Test USDC can run short.** Nobody can make more of Blend's, and Blend lends out 95% of what it has and no
+  more. On 1 January 2027 it stood at 94.8%, and a new copy of Stub (`npm run demo:own`) could not start: it
+  asked for 4,300. It now asks for about 400, and buys it on Stellar's own exchange when Blend is full. That has
+  less of it, so on a bad day a new copy can still fail. The live pools have their own.
 
 ## The passkey wallet
 
@@ -277,9 +281,10 @@ Most of this is true of all three pools.
   quarterly fund, lends, and opens a pool for a fund of its own. It chooses what the fund
   behind the 70% pool pays: 100%, 80% and 60%. It asks the contract, not the page, whether it worked.
   It does not use the fingerprint wallet or a visitor's own wallet on Arc.
-- **`npm run demo` needs our live site.** A fund's issuer must approve each seller, and our server
-  holds the test issuer's key, so the demo asks it to. The money moves in the live contracts, and
-  the demo reads the results from the ledger itself. `npm run demo:own` needs nothing of ours.
+- **`npm run demo` asks our live site for the issuer's part.** A fund's issuer must approve each seller, and our
+  server holds the test issuer's key. The money moves in the live contracts, and the demo reads the results from
+  the ledger itself. If the site does not answer, the demo makes an issuer and contracts of its own. It needs
+  Stellar's testnet in any case. `npm run judge` does not.
 - **The kit (`kit/stub.ts`) is a file to copy, not a package on npm.** `npm run test:kit` runs its calls
   with test keys. It has not been tried with a wallet app, and nobody else has built with it yet.
 - **It should run about every five hours on GitHub**, which often starts late or skips a turn. Its

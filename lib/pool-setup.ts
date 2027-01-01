@@ -8,8 +8,11 @@ import { borrow, lender } from "./pool-keeper";
 import { quarterlyRules } from "./quarterly";
 import { addr, i128, sendCall, type Keypair } from "./stellar";
 
-/** What a pool starts with. All of it is test USDC. */
-const START = { pool: 500n * UNIT, fund: 1_000n * UNIT, gifts: 400n * UNIT } as const;
+/**
+ * What a pool starts with. All of it is test USDC, which everybody on testnet shares and which can
+ * run short, so this is enough for a few sales and no more. A pool spends at most half on one sale.
+ */
+const START = { pool: 60n * UNIT, fund: 100n * UNIT, gifts: 40n * UNIT } as const;
 
 /** A fund that pays in Blend's test USDC, and a pool that buys its shares. `made` is a fund from an earlier try. */
 async function add(issuer: Keypair, d: Deployment, o: Offer, made?: string, dir?: string): Promise<{ pool: string; fund: string }> {

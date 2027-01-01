@@ -18,7 +18,9 @@ Everything is on Stellar testnet. Nothing here needs a real key or real money.
 | Visit the live site as a robot (Chrome) | `npm run visit` | about 10 minutes |
 
 `npm run demo` needs no key. It uses the live contracts, asks the live site for the steps of the
-test issuer, and exits with an error if one of its 9 checks fails. For the story without the site:
+test issuer, and exits with an error if one of its 9 checks fails. If the live site does not answer,
+it goes on by itself with an issuer and contracts of its own. To see that:
+`npm run demo -- http://localhost:9 --no-site`, about five minutes, and one minute the second time. For the story without the site:
 `npm run demo -- --no-site`.
 
 `npm run demo:own` writes a throwaway key to `.env` and your own addresses to `deployment.json`.

@@ -6,25 +6,37 @@
 // in the end, for the other 100%. A thief tries to take what is not his. Every line is checked
 // on the ledger, not taken from our server's word. Meanwhile the site is built, and then it starts.
 //
-// No key, no wallet, no Rust. It uses the live contracts. `npm run demo:own` makes your own.
+// No key, no wallet, no Rust. It uses the live contracts, and the live site for the test issuer's
+// steps. If that site does not answer, the demo goes on by itself with an issuer on this computer
+// and contracts of its own, as `npm run demo:own` makes them. Try that with a site that is not there:
+//
+//   npm run demo -- http://localhost:9
 
-import { spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
-import live from "../deployment.json";
+import { spawn, type ChildProcess } from "node:child_process";
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import deployment from "../deployment.json";
 import { TestHolder } from "../kit/example/test-holder";
 import { offerCall, readOffer, readSale, withdrawCall, type SaleView } from "../lib/calls";
 import { UNIT, money } from "../lib/demo";
+import type { Deployment } from "../lib/deploy";
 import { ALL, CAREFUL, made, percent, sumOf } from "../lib/funds";
 import { saveContracts, saveTx, type Story } from "../lib/evidence";
 import { linuxHashes } from "../lib/linux-build";
+import { issuerKey } from "../lib/keys";
 import { BLEND_USDC, LOWER, ONE_PRESS, STUCK, cashNow, collectCall, sellNowCall } from "../lib/pool";
 import { balance, forceTx, friendbot, i128, sendCall, server, simulate, txLink, view } from "../lib/stellar";
 
 const SITE = process.argv.find((a) => a.startsWith("http")) ?? "https://stub-puce.vercel.app";
+/** A copy of your own may lack some of these, so it is not read as the live one. */
+const live: Deployment = deployment;
 const LIVE_ISSUER = "GDADQT35PPPDM2IOIKZJ2IGWPD5TNNRJXHLJRUZXUIOURJMDDHMPUZF3";
 const ONLY = process.argv.includes("--no-site");
+/** Set when this demo runs itself again, with an issuer on this computer. */
+const OWN = process.argv.includes("--own");
+const PORT = process.env.PORT ?? "3000";
+const fileAfter = (flag: string): string | undefined => process.argv[process.argv.indexOf(flag) + 1 || Infinity];
 /** A file to keep the run in, whole, for `npm run judge`. */
-const RECORD = process.argv[process.argv.indexOf("--record") + 1 || Infinity];
+const RECORD = fileAfter("--record");
 const began = Date.now();
 const clock = (): string => `${String(Math.round((Date.now() - began) / 1000)).padStart(3)}s`;
 const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
@@ -38,10 +50,24 @@ function check(ok: boolean, what: string, hash = ""): void {
 }
 const say = (what: string): void => console.log(`${clock()}      ${what}`);
 
+/** The site did not do the test issuer's part. */
+class NoIssuer extends Error {}
+
 /** Somebody with a new wallet, whose steps are checked on the ledger. */
 class Holder extends TestHolder {
   constructor() {
     super(SITE);
+  }
+  /** One slow answer is no reason to stop. */
+  override async ask(...step: Parameters<TestHolder["ask"]>): ReturnType<TestHolder["ask"]> {
+    for (let i = 0; ; i++) {
+      try {
+        return await super.ask(...step);
+      } catch (e) {
+        if (i === 2) throw new NoIssuer(e instanceof Error ? e.message : String(e));
+        await wait(1_500);
+      }
+    }
   }
   /** Lock the shares, be bought and be paid, in one transaction. */
   async sell(): Promise<{ id: number; hash: string }> {
@@ -68,9 +94,9 @@ class Holder extends TestHolder {
 }
 
 /** Build the site while the story runs, quietly, and keep what it said in case it fails. */
-function build(): Promise<string> {
+function build(borrow = true): Promise<string> {
   return new Promise((done, fail) => {
-    const p = spawn("npm", ["run", "-s", "build"], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, STUB_BORROW: "1" } });
+    const p = spawn("npm", ["run", "-s", "build"], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, STUB_BORROW: borrow ? "1" : "" } });
     let said = "";
     p.stdout.on("data", (d: Buffer) => (said += d.toString()));
     p.stderr.on("data", (d: Buffer) => (said += d.toString()));
@@ -78,22 +104,71 @@ function build(): Promise<string> {
   });
 }
 
+const run = (...args: string[]): Promise<void> =>
+  new Promise((done, fail) => {
+    spawn("npm", ["run", "-s", ...args], { stdio: "inherit" }).on("close", (code) => (code === 0 ? done() : fail(new Error(`npm run ${args[0]} failed`))));
+  });
+
+/** The same story without the live site: a throwaway issuer, its own contracts, and the site here. */
+async function onThisComputer(why: string): Promise<void> {
+  console.log(`\n${SITE} did not do the test issuer's steps (${why}). Going on with an issuer on this computer, in about five minutes.\n`);
+  const mine = ".own-deployment.json"; // kept, so that the next time takes one minute
+  const before = readFileSync("deployment.json", "utf8");
+  const putBack = (): void => writeFileSync("deployment.json", before);
+  let site: ChildProcess | undefined;
+  const stop = (): void => {
+    site?.kill();
+    putBack();
+  };
+  process.once("SIGINT", () => {
+    stop();
+    process.exit(130);
+  });
+  try {
+    if (existsSync(".env")) process.loadEnvFile(".env");
+    if (!process.env.ISSUER_SECRET) {
+      await run("key:issuer");
+      process.loadEnvFile(".env");
+    }
+    const owner = existsSync(mine) ? (JSON.parse(readFileSync(mine, "utf8")) as { issuer: string }).issuer : "";
+    if (owner === issuerKey().publicKey()) copyFileSync(mine, "deployment.json");
+    else {
+      await run("deploy", "--", "--force", "--from-ledger");
+      copyFileSync("deployment.json", mine);
+    }
+    say("Building the site");
+    await build(false);
+    site = spawn("npx", ["next", "start", "-p", PORT], { stdio: ["ignore", "ignore", "inherit"] });
+    const here = `http://localhost:${PORT}`;
+    for (let i = 0; !(await fetch(here).then((r) => r.ok, () => false)); i++) {
+      if (i === 60) throw new Error("the site did not start here");
+      await wait(1_000);
+    }
+    await run("demo", "--", here, "--own", "--no-site");
+    if (ONLY) return;
+    putBack();
+    console.log(`\nThe same on a page: open ${here} (Ctrl+C stops it)\n`);
+    await new Promise((done) => site!.on("close", done));
+  } finally {
+    stop();
+  }
+}
+
 async function story(): Promise<void> {
   console.log("\nStub: cash today for shares you cannot sell, and a part of what the fund pays later.");
   console.log("Stellar testnet, test money. Ada and Ben each hold 10 shares that their fund says are worth 10.00.\n");
   const [ada, ben] = [new Holder(), new Holder()];
+  say("Ada and Ben get test wallets, and the issuer approves their sales");
+  await Promise.all([ada.start(), ben.start()]);
   const second = (async () => {
-    await ben.start();
     const sold = await ben.sell();
     return { sold, end: await ben.end(sold.id, 100) };
   })();
   second.catch(() => {}); // it is awaited below
 
-  const code = await server.getContractWasmByContractId(live.stuckPool).then((w) => crypto.subtle.digest("SHA-256", new Uint8Array(w)));
+  const code = await server.getContractWasmByContractId(STUCK.pool).then((w) => crypto.subtle.digest("SHA-256", new Uint8Array(w)));
   check(Buffer.from(code).toString("hex") === linuxHashes().get("discount.wasm"), "The live pool runs the code in contracts/discount");
 
-  say("Ada gets a test wallet, and the issuer approves her sale");
-  await ada.start();
   const cash = cashNow(STUCK);
   const sold = await ada.sell();
   const sale = (await readSale(live.stub, sold.id))!;
@@ -128,7 +203,7 @@ async function story(): Promise<void> {
   say(`On 23 real funds, lenders make ${at(70)} at 70% and ${at(60)} at 60%, before interest`);
   say(`Without one unusual fund: ${less(70)} and ${less(60)}. See docs/measure/guarantee.md`);
   if (RECORD) {
-    const ids = [live.stub, live.stuckPool, live.stuckFund, live.pool60, live.fund, live.fakeFund, live.usdcFund, live.quarterlyFund, live.poolFund, live.pool];
+    const ids = [live.stub, live.stuckPool, live.stuckFund, live.pool60, live.fund, live.fakeFund, live.usdcFund, live.quarterlyFund, live.poolFund, live.pool].filter((id) => id !== undefined);
     const [adaSells, theft_, fundPays60, benSells, fundPays100, benTakesStub] = await Promise.all([sold.hash, theft.hash, bad.paid, his.hash, good.paid, good.stub].map(saveTx));
     const kept: Story = {
       at: new Date().toISOString(),
@@ -146,10 +221,20 @@ async function story(): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  if (live.issuer !== LIVE_ISSUER) throw new Error('deployment.json names your own copy. Start that with "npm run demo:own", or run "git checkout deployment.json" first');
+  if (!OWN && live.issuer !== LIVE_ISSUER) throw new Error('deployment.json names your own copy. Start that with "npm run demo:own", or run "git checkout deployment.json" first');
   const site = ONLY ? Promise.resolve("") : build();
   site.catch(() => {}); // it is awaited after the story
-  await story();
+  // Before anything else, so that nobody waits long to hear that there is no network.
+  await server.getHealth().catch(() => {
+    throw new Error("Stellar's testnet cannot be reached from here. Without a network, run: npm run judge");
+  });
+  try {
+    await story();
+  } catch (e) {
+    if (!(e instanceof NoIssuer) || OWN || RECORD) throw e; // that one is about the live site
+    await site.catch(() => {}); // two builds at once would write over each other
+    return onThisComputer(e.message);
+  }
   if (ONLY) return;
   await site;
   console.log("\nThe same on a page: open http://localhost:3000 (Ctrl+C stops it)\n");
@@ -158,6 +243,5 @@ async function main(): Promise<void> {
 
 main().catch((e: unknown) => {
   console.error(`\nFAILED: ${e instanceof Error ? e.message : e}`);
-  console.error("This demo asks the live site for the test issuer's steps. Your own copy needs nobody: npm run demo:own");
   process.exit(1);
 });

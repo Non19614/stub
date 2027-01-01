@@ -112,7 +112,7 @@ npm run demo
 
 In about 40 seconds it runs the whole story on testnet: two people sell, a thief is refused, one fund pays 60% and the other 100%. It prints links to the transactions and ends with `PASS: 9 checks passed`. Then the site starts on http://localhost:3000.
 
-It uses my live contracts and test issuer. `npm run demo:own` deploys your own copy instead, in about five minutes.
+It uses my live contracts and test issuer. If my site does not answer, it says so and goes on with an issuer on your computer and contracts of its own, in about five minutes. `npm run demo:own` does that from the start.
 
 These need no key either (run `git checkout deployment.json` first if you made your own copy):
 
