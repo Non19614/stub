@@ -174,19 +174,25 @@ async function offline(): Promise<void> {
   });
 
   console.log("\nThe code");
-  await claim("179 contract tests", () => {
+  // The numbers in these two lines are checked against a count, so they cannot fall behind the code.
+  const tests = 179;
+  await claim(`${tests} contract tests`, () => {
     let n = 0;
     for (const c of readdirSync("contracts")) {
       const src = join("contracts", c, "src");
       if (existsSync(src)) for (const f of readdirSync(src)) n += text(join(src, f)).match(/^\s*#\[test\]/gm)?.length ?? 0;
     }
+    must(n === tests, `${n} tests counted, and this line says ${tests}`);
     said(`${n} contract tests`);
     return `${n} tests counted in contracts/. Running them needs Rust: npm run contracts:test`;
   });
-  await claim("234 bugs planted on purpose", () => {
+  const bugs = 234;
+  const caught = 231;
+  await claim(`${bugs} bugs planted on purpose, ${caught} caught`, () => {
     const r = spawnSync("npx", ["tsx", "scripts/breaks.ts", "--list"], { encoding: "utf8", shell: process.platform === "win32" });
     const [, n, harmless] = /^(\d+) breaks, (\d+) harmless$/m.exec(r.stdout) ?? [];
     must(!!n, "scripts/breaks.ts could not list them");
+    must(Number(n) === bugs && Number(n) - Number(harmless) === caught, `${n} planted and ${harmless} harmless, and this line says ${bugs} and ${caught}`);
     said(`[${n} bugs planted on purpose](scripts/breaks.ts): ${Number(n) - Number(harmless)} caught`);
     return `${n} found in scripts/breaks.ts, ${harmless} of them named there as harmless. Running them needs Rust: npm run breaks`;
   });
