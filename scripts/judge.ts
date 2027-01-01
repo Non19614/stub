@@ -174,7 +174,7 @@ async function offline(): Promise<void> {
   });
 
   console.log("\nThe code");
-  await claim("176 contract tests", () => {
+  await claim("179 contract tests", () => {
     let n = 0;
     for (const c of readdirSync("contracts")) {
       const src = join("contracts", c, "src");
@@ -183,7 +183,7 @@ async function offline(): Promise<void> {
     said(`${n} contract tests`);
     return `${n} tests counted in contracts/. Running them needs Rust: npm run contracts:test`;
   });
-  await claim("229 bugs planted on purpose", () => {
+  await claim("234 bugs planted on purpose", () => {
     const r = spawnSync("npx", ["tsx", "scripts/breaks.ts", "--list"], { encoding: "utf8", shell: process.platform === "win32" });
     const [, n, harmless] = /^(\d+) breaks, (\d+) harmless$/m.exec(r.stdout) ?? [];
     must(!!n, "scripts/breaks.ts could not list them");
