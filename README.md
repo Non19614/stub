@@ -11,23 +11,23 @@ It checks the result with the contract, not the page. A failed visit is not trie
 again and not removed. Everything is on test networks, and the robot is ours: these are
 not customers.
 
-**29 visits, 28 without any fault, 1 with one.** First 2026-12-25 14:23, last 2026-12-31 22:38 UTC.
+**30 visits, 29 without any fault, 1 with one.** First 2026-12-25 14:23, last 2027-01-01 11:39 UTC.
 
 | What it does | Tried | Worked | Failed | Usual time |
 |---|---|---|---|---|
-| sell | 29 | 29 | 0 | 41s, slowest 44s |
-| buy | 29 | 29 | 0 | 38s, slowest 39s |
-| buy with USDC from Arc | 29 | 28 | 1 | 48s, slowest 49s |
-| sell to another visitor | 17 | 17 | 0 | 67s, slowest 83s |
-| sell in a quarterly fund | 17 | 17 | 0 | 235s, slowest 285s |
-| sell to the pool in one press | 16 | 16 | 0 | 80s, slowest 81s |
-| sell at a discount, the fund pays 100% | 13 | 13 | 0 | 30s, slowest 34s |
-| sell at a discount, the fund pays 80% | 13 | 13 | 0 | 30s, slowest 30s |
-| sell at a discount, the fund pays 60% | 13 | 13 | 0 | 25s, slowest 25s |
-| sell to the pool that pays 60% | 7 | 7 | 0 | 30s, slowest 30s |
-| lend to the pool | 16 | 16 | 0 | 24s, slowest 25s |
-| lend to the pool that pays 60% | 7 | 7 | 0 | 25s, slowest 26s |
-| open a pool for a new fund, and sell to it | 11 | 11 | 0 | 79s, slowest 80s |
+| sell | 30 | 30 | 0 | 41s, slowest 44s |
+| buy | 30 | 30 | 0 | 38s, slowest 39s |
+| buy with USDC from Arc | 30 | 29 | 1 | 48s, slowest 49s |
+| sell to another visitor | 18 | 18 | 0 | 67s, slowest 83s |
+| sell in a quarterly fund | 18 | 18 | 0 | 239s, slowest 285s |
+| sell to the pool in one press | 17 | 17 | 0 | 80s, slowest 81s |
+| sell at a discount, the fund pays 100% | 14 | 14 | 0 | 30s, slowest 34s |
+| sell at a discount, the fund pays 80% | 14 | 14 | 0 | 30s, slowest 30s |
+| sell at a discount, the fund pays 60% | 14 | 14 | 0 | 25s, slowest 25s |
+| sell to the pool that pays 60% | 8 | 8 | 0 | 30s, slowest 30s |
+| lend to the pool | 17 | 17 | 0 | 24s, slowest 25s |
+| lend to the pool that pays 60% | 8 | 8 | 0 | 23s, slowest 26s |
+| open a pool for a new fund, and sell to it | 12 | 12 | 0 | 80s, slowest 80s |
 
 ## Every fault
 
@@ -117,6 +117,7 @@ not customers.
 
 | UTC | Sell | Buy | Buy from Arc | Sell to another visitor | Sell in a quarterly fund | Sell in one press | Discount, 100% | Discount, 80% | Discount, 60% | The 60% pool | Lend | Lend at 60% | A new fund | Checks | Log |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2027-01-01 11:39 | [sale 407](https://stub-puce.vercel.app/sale/407), 42s | [sale 408](https://stub-puce.vercel.app/sale/408), 39s | [sale 409](https://stub-puce.vercel.app/sale/409), 48s | [sale 410](https://stub-puce.vercel.app/sale/410), 67s | [sale 411](https://stub-puce.vercel.app/sale/411), 270s | [sale 412](https://stub-puce.vercel.app/sale/412), 80s | [sale 413](https://stub-puce.vercel.app/sale/413), 30s | [sale 414](https://stub-puce.vercel.app/sale/414), 29s | [sale 415](https://stub-puce.vercel.app/sale/415), 25s | [sale 416](https://stub-puce.vercel.app/sale/416), 30s | ok, 25s | ok, 20s | [sale 417](https://stub-puce.vercel.app/sale/417), 80s | ok | [log](https://github.com/Non19614/stub/actions/runs/53133169403) |
 | 2026-12-31 22:38 | [sale 384](https://stub-puce.vercel.app/sale/384), 39s | [sale 385](https://stub-puce.vercel.app/sale/385), 38s | [sale 386](https://stub-puce.vercel.app/sale/386), 48s | [sale 387](https://stub-puce.vercel.app/sale/387), 67s | [sale 388](https://stub-puce.vercel.app/sale/388), 215s | [sale 389](https://stub-puce.vercel.app/sale/389), 80s | [sale 390](https://stub-puce.vercel.app/sale/390), 29s | [sale 391](https://stub-puce.vercel.app/sale/391), 25s | [sale 392](https://stub-puce.vercel.app/sale/392), 25s | [sale 393](https://stub-puce.vercel.app/sale/393), 30s | ok, 24s | ok, 25s | [sale 394](https://stub-puce.vercel.app/sale/394), 79s | ok | [log](https://github.com/Non19614/stub/actions/runs/53049707766) |
 | 2026-12-31 16:49 | [sale 373](https://stub-puce.vercel.app/sale/373), 42s | [sale 374](https://stub-puce.vercel.app/sale/374), 39s | [sale 375](https://stub-puce.vercel.app/sale/375), 48s | [sale 376](https://stub-puce.vercel.app/sale/376), 67s | [sale 377](https://stub-puce.vercel.app/sale/377), 280s | [sale 378](https://stub-puce.vercel.app/sale/378), 80s | [sale 379](https://stub-puce.vercel.app/sale/379), 29s | [sale 380](https://stub-puce.vercel.app/sale/380), 25s | [sale 381](https://stub-puce.vercel.app/sale/381), 20s | [sale 382](https://stub-puce.vercel.app/sale/382), 30s | ok, 25s | ok, 20s | [sale 383](https://stub-puce.vercel.app/sale/383), 75s | ok | [log](https://github.com/Non19614/stub/actions/runs/53002752792) |
 | 2026-12-31 08:39 | [sale 359](https://stub-puce.vercel.app/sale/359), 41s | [sale 360](https://stub-puce.vercel.app/sale/360), 38s | **FAILED** | [sale 363](https://stub-puce.vercel.app/sale/363), 82s | [sale 364](https://stub-puce.vercel.app/sale/364), 235s | [sale 365](https://stub-puce.vercel.app/sale/365), 80s | [sale 366](https://stub-puce.vercel.app/sale/366), 29s | [sale 367](https://stub-puce.vercel.app/sale/367), 30s | [sale 368](https://stub-puce.vercel.app/sale/368), 25s | [sale 369](https://stub-puce.vercel.app/sale/369), 29s | ok, 24s | ok, 26s | [sale 370](https://stub-puce.vercel.app/sale/370), 79s | ok | [log](https://github.com/Non19614/stub/actions/runs/52932924979) |
@@ -150,86 +151,86 @@ not customers.
 ## The transactions of the last visit
 
 - **sell**
-  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/39008658df34131325adb8fac11bf4a89c7a931650ea98f7e774d82276c7680b), 4.9s
-  - The test issuer approved your sale's own holding contract, 0.1s
-  - [You locked your 100 shares](https://stellar.expert/explorer/testnet/tx/f5a2481a3ae40e5de498acc581337956f0a3fea53ae5b61c00ed084875485d27), 4.3s
-  - [Test buyer 1 bid 75.00 TUSD](https://stellar.expert/explorer/testnet/tx/f6bb056d45d901a6c3346b42b10a7415d739742b06506ff85190216e0e2500fe), 5.3s
-  - [Test buyer 2 bid 80.00 TUSD](https://stellar.expert/explorer/testnet/tx/f546e3537200cd2c5c0587f31cfc4f909168cc4b2de424699e330290c1c02999), 5.3s
-  - [You accepted 80.00 TUSD](https://stellar.expert/explorer/testnet/tx/d2572dc65cf50d1f55a0df4f765b5df791c7ad585dc83fd477db0a61e2ab4826), 4.3s
-  - [Test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/17845f61095ad84db9fb0e6e94377f2bc7831cd73a9dbe31c18d532259906140), 3.1s
-  - [Test buyer 2 cashed out the shares](https://stellar.expert/explorer/testnet/tx/bfb6b743b55563112ea877fb643e59a946c77945ebdf7cf7d3bbcbbebb592523), 5.3s
-  - [9.99 TUSD reached your wallet](https://stellar.expert/explorer/testnet/tx/3eea7e6f1d7cba66b9864b9f33979d9c465879992c7481b093f41e1430b266ea), 3.5s
+  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/7fbb6cd0a3d4fe91767bca45891f5f0dda97badaaa5b62c07a9dd88828c95d59), 6.7s
+  - [The test issuer approved your sale's own holding contract](https://stellar.expert/explorer/testnet/tx/54fea11585c7e1a62be4075464eb6264e7d9c626614db2cda8ee5cb602ec3a71), 0.3s
+  - [You locked your 100 shares](https://stellar.expert/explorer/testnet/tx/80407e171b3debdaa047d53508fa789b0e6e79e137c8ab63b6559f338f12f69c), 5.1s
+  - [Test buyer 1 bid 75.00 TUSD](https://stellar.expert/explorer/testnet/tx/ea56a15ac647f488e65e337e73562004f55c54a495f762cf90e9da474bc6d2ba), 4.5s
+  - [Test buyer 2 bid 80.00 TUSD](https://stellar.expert/explorer/testnet/tx/9383475c84a336641d4c21e810efe96aa5e6e38e14e566d63685521212ac3ef0), 5.5s
+  - [You accepted 80.00 TUSD](https://stellar.expert/explorer/testnet/tx/53f2d50a003740f5017e89dfde3a989231aa1ecb7fc6ec1026d3aadde3f953c7), 4.4s
+  - [Test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/08542b030dac736f79cb54de8b1323d516e025fddcf78bd695d5aa3df8efb9ef), 3.8s
+  - [Test buyer 2 cashed out the shares](https://stellar.expert/explorer/testnet/tx/3912e538bd1ffb274a4438b0e2c94334f38cdfd1309890f99265a816af624b63), 5.2s
+  - [9.99 TUSD reached your wallet](https://stellar.expert/explorer/testnet/tx/1aa093c4a51cad4db754bad0a6da896484741526f0280cc433718ddf2bda9542), 3.7s
 - **buy**
-  - [You have your test cash](https://stellar.expert/explorer/testnet/tx/acbb2c494a6361a5ee5736bbbee8bca3ad741fc3c8f0651fcbcdde019f44ae4b), 3.1s
-  - [The test seller locked 100 shares](https://stellar.expert/explorer/testnet/tx/0fae05bd421928f7d39e96466516dbffa81978dacfcfc7e7e028510e30225889), 9.8s
-  - [You bid 80.00 TUSD](https://stellar.expert/explorer/testnet/tx/8c7595972b0cb6328a07f5bb0a72dde54e99d3f4c4caaa5c0d4c7f3c6ebfb32c), 4.8s
-  - [The test seller accepted your bid](https://stellar.expert/explorer/testnet/tx/d43b3d5bf373e483225aafc0da56341247522d6e80286bc1984644e4f5f9f03b), 5.3s
-  - [The test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/6744e0bd415f1c214a2d876b0b889bd53f6b604488f47bb8a30f760ab0d81f89), 4.5s
-  - [You cashed out the shares](https://stellar.expert/explorer/testnet/tx/130061efb17036aaa18abe63db0afdd2b3f0b1c9b3d7d9a5db5746b557adcd97), 4.7s
-  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/063273ee27c3eb11667656ce9561cfdcca529445722c8cd686cb93cf19e7c530), 4.7s
+  - [You have your test cash](https://stellar.expert/explorer/testnet/tx/a5b0d44d354877345c16756e86dd5ae95fb6d58845add53a8e22b5158b68cf72), 4.0s
+  - [The test seller locked 100 shares](https://stellar.expert/explorer/testnet/tx/9872fd28fa36c79216c5fbdd2e8346202f591b5689f9b572d25ed9403fe9d9d3), 9.9s
+  - [You bid 80.00 TUSD](https://stellar.expert/explorer/testnet/tx/b20d95fbb42025e87be4e6af19579781bd604a04fcc2de7bc4a9167c50dabdc5), 4.4s
+  - [The test seller accepted your bid](https://stellar.expert/explorer/testnet/tx/936b26441f655a88a08d04777027621dbfb7121664411d99193a308249c0bfae), 5.2s
+  - [The test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/f364703c5110784c1ebf7a5023960290b341cf758b2c70597086563ce717b4f9), 4.4s
+  - [You cashed out the shares](https://stellar.expert/explorer/testnet/tx/7681d1d6ff7dc1141c4d256aac583e4192efcabbf0a3a42c375dfb286b8546f6), 5.1s
+  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/aa61c368d36be27dd1b0ab41fa4f45516b01598621bebdb74bc1beb91ad1cb52), 5.1s
 - **buy with USDC from Arc**
-  - [You have your test cash](https://stellar.expert/explorer/testnet/tx/23663b11aedcc45205af1e6cf7400022857963057917a81eb5542938043fbf09), 3.8s
-  - [The test seller locked 0.1 of a share](https://stellar.expert/explorer/testnet/tx/cbb6334fab5a0260b2ec19b1352e3c2fb5728684b3461c89d129d1242ede3f0d), 10.0s
-  - [0.08 USDC left Arc, another chain](https://explorer.testnet.arc.io/tx/0x96a5cb481eeef4c432bb35d3dc352750ec18e1676df09c149479593c3c36ca3d), 4.5s
-  - [It arrived in your wallet on Stellar](https://stellar.expert/explorer/testnet/tx/6bfa52d82b722da8045068989ecc3c3c02db6ce318d624e365a32780df12e8ef), 5.0s
-  - [You bid 0.08 USDC](https://stellar.expert/explorer/testnet/tx/0b67b8de77e04c6fa247f86436043be6f9c280c1db7f9f51f8010b8831d25d05), 5.3s
-  - [The test seller accepted your bid](https://stellar.expert/explorer/testnet/tx/027a477a3d0d6ee10b921e7f29a3a83c82eea1b2648d03901b60e99ebb039eef), 5.3s
-  - [The test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/9053edc86a53821d49d3f72e71574779d5a2f4f14fb909d3eaf8fb5ef0040d66), 4.5s
-  - [You cashed out the shares](https://stellar.expert/explorer/testnet/tx/77eee172de3baff9f24849c23e6fd0f7df016a31f47a500a8fc0069979efa123), 5.2s
-  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/3dd7ca15e8f87dfc9462ca3218739f54fa224e8f78f36548a34d0651def75f0f), 4.4s
+  - [You have your test cash](https://stellar.expert/explorer/testnet/tx/169269c1898312318d657369cd126d00e4bdbc0e2867858272a525788c2680ab), 3.3s
+  - [The test seller locked 0.1 of a share](https://stellar.expert/explorer/testnet/tx/6ec4bd48a60a4c15df1bca558150a840ba06915b53e98f7ed8515f6d0bb4b790), 10.5s
+  - [0.08 USDC left Arc, another chain](https://explorer.testnet.arc.io/tx/0x4fb1b92a53d741ad160d62b6f3b931d623f4353d8340758eaf2b2aa393bd1562), 0.6s
+  - [It arrived in your wallet on Stellar](https://stellar.expert/explorer/testnet/tx/c93133c08db1742415339dc75455787e0865eda24ee488ab0fb8b806385617ac), 9.3s
+  - [You bid 0.08 USDC](https://stellar.expert/explorer/testnet/tx/82a7171ebec0372348e8de557bb7d6e3a3f5312a4f56868da381c727535d62af), 5.1s
+  - [The test seller accepted your bid](https://stellar.expert/explorer/testnet/tx/25af5b342ce98f9262bc19f39b17ef289b4ee63cd8a17f8da3105a11c5c64f5e), 4.5s
+  - [The test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/e2dcbcc42d6ca2b3a26fe497ba855ecad21aa79243b7bafd63847d023f93fdc1), 5.2s
+  - [You cashed out the shares](https://stellar.expert/explorer/testnet/tx/3a3db68dd6f92132659f62bcf538605e19ac203d7f7525e32c721414972cb5ea), 4.5s
+  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/c49e081a7c42a016c62cbd0afc7de9547b90ed74e47e3f68e563db981e9e09fc), 5.1s
 - **sell to another visitor**
-  - [You accepted 82.25 TUSD](https://stellar.expert/explorer/testnet/tx/988da7129ea88efb4bf8f0ae2a1a87dfcae6a0e9fb9849c5a898201e73bec1d4), 4.6s
-  - [Test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/762aa1c118a1b01b39ba79501a4a6788f333574145cf809469f7bfc5af49e4df), 4.5s
-  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/caf206dcbb44ea2bd8ca21b900785106b99b9c55c05e5edcebbc4ae6c8f28c77), 5.3s
+  - [You accepted 82.25 TUSD](https://stellar.expert/explorer/testnet/tx/6c414b2b3fde3784f3a94210ecb1f7d31e83ed0f8aeb788bbe094a5ff927393e), 5.1s
+  - [Test fund opened at 100%](https://stellar.expert/explorer/testnet/tx/1ec537a68577920614581bfcb5bdb1efca000ce730fabda5f3ead9fc089c6521), 4.5s
+  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/8b00ad6a2665a81ad5ccd524aef20e71a5d4df3976ecfd6a995bd202b4a56f0c), 4.4s
 - **sell in a quarterly fund**
-  - [You accepted 82.00 TUSD](https://stellar.expert/explorer/testnet/tx/0fc80acef8e323a53dceb69a491e24e520ce842337b944333a6260caf00eaa42), 2.7s
-  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/aa87bc9d8ab6ba7c93873c2928181675eb75ad9b5239c51dea5c9997245b4eda), 4.6s
+  - [You accepted 82.00 TUSD](https://stellar.expert/explorer/testnet/tx/7ece2ed2ce93bc12353e97b99c5124b1be746cd7c3d529446c1856cd69d07f36), 2.9s
+  - [The money reached your wallet](https://stellar.expert/explorer/testnet/tx/7fcfae5a994b27af65c0df59d8e242d8a0fc14389c1f9c4e32fede0addb4f487), 5.1s
 - **sell to the pool in one press**
-  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/9855bc15da37b3a70a6700490ca44819f6b1ddeb6a232c00a24a97f5bb6cded1), 5.8s
-  - [The test issuer approved your sale's own holding contract](https://stellar.expert/explorer/testnet/tx/cd6dd1b2b5b9931acbb174f7c9f3180dbb4aae1f9c2f3835bc7f397da5be2ca2), 0.0s
-  - [You sold 10 shares for 9.60 USDC](https://stellar.expert/explorer/testnet/tx/0eaf4b6bef3647f5b1253ab1d90f8896e6fcd05c9fec24c8d72247fa28973ac2), 4.7s
-  - [The fund paid the pool](https://stellar.expert/explorer/testnet/tx/69b970febf7309afed1d3d61017b7f7cb547b677923cbbb2ce4b4a6fd4f533ea), 3.7s
-  - [Your stub reached your wallet](https://stellar.expert/explorer/testnet/tx/95da9227563a23b767357f891af81e70c6c1b40d923f121a188501b838ba1fa2), 4.8s
+  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/61bbfa76db5fc014099db661efff872fba617d42a483f792dd4caae3cd1f6fe5), 6.2s
+  - [The test issuer approved your sale's own holding contract](https://stellar.expert/explorer/testnet/tx/8fb878872c3e719bcbf852d92fa6900fafc29842ff1ba05ee1c84cc28ecf40ba), 0.2s
+  - [You sold 10 shares for 9.60 USDC](https://stellar.expert/explorer/testnet/tx/96c055694fd73d1da21bebf6396d1932806e2320aaed0a7d473d8bc136b1d67a), 4.4s
+  - [The fund paid the pool](https://stellar.expert/explorer/testnet/tx/1fa2c783bb25c79ffe558e4f55b4830d97721235c86aee68005a936b17318223), 3.7s
+  - [Your stub reached your wallet](https://stellar.expert/explorer/testnet/tx/37430f66716d513d130457ccc046be431fc56944a9f5556b667ae6e2c86e04f9), 5.1s
 - **sell at a discount, the fund pays 100%**
-  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/c107cc4cd5f1d0d52698ee13960aeb202d8d2c3ac4c7198b1939fabd27a57d6d), 5.8s
-  - [The test issuer approved your sale's own holding contract](https://stellar.expert/explorer/testnet/tx/2e9cf80223c5c3a1aa0cc9b4125aec69b9e84965af5efb6ea7f100a0a963822d), 0.0s
-  - [You sold 10 shares for 7.00 USDC](https://stellar.expert/explorer/testnet/tx/4d80b7ad902dff8831b044148fc01c20beb04bf0039f4490aa3f65421aab6df5), 4.7s
-  - [The fund paid 100% of what it said](https://stellar.expert/explorer/testnet/tx/6b79e86af536b7687b966976754666420cb94cc7193331d4ba1a151d88bb1ee5), 4.6s
-  - [The fund paid the pool](https://stellar.expert/explorer/testnet/tx/4707ea5a8b277048370837eccaa33fe686167800cd39a3de32a348592300303d), 4.6s
-  - [Your stub reached your wallet](https://stellar.expert/explorer/testnet/tx/e2d9abad68eeb39d520d72bc48311266ac6ffd92e3d4e415bc81cda3db1eb8ce), 4.6s
-- **sell at a discount, the fund pays 80%**
-  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/ba6ef8617fa72830197c709a1b110ffc315824bce42fdde78a44be2a8d6841af), 1.5s
-  - [The test issuer approved your sale's own holding contract](https://stellar.expert/explorer/testnet/tx/335de9c7ae9fae2ee18bed1e1fa4d36fc3371a192628272aa8e0d15f2557303c), 0.0s
-  - [You sold 10 shares for 7.00 USDC](https://stellar.expert/explorer/testnet/tx/b095989d9a377dd812617fe2e0eb3b0240fe289524fadb2b56ed64edbcd34b00), 5.4s
-  - [The fund paid 80% of what it said](https://stellar.expert/explorer/testnet/tx/56d631026d177ed7b37d0b3f732e9e712dd4163e397c78f371fb9fe6448354b3), 3.8s
-  - [The fund paid the pool](https://stellar.expert/explorer/testnet/tx/bdba12711f8536b883c7237b6f1872cd8c6a64f4080fea2d3078e27110801cb2), 5.5s
-  - [Your stub reached your wallet](https://stellar.expert/explorer/testnet/tx/14b26e9276b90156ca3d2961e410fca1dcaaa6f082727c0bd2713a337b33bbff), 4.5s
-- **sell at a discount, the fund pays 60%**
-  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/6264939b258d25ab854e4608f4308e0127ce563340c826e2ab0f2b997913a741), 5.7s
+  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/c2d21dbd879dc9bcaa5c8a7e4c5318545c9d470c4f44fc997446b94968527524), 6.2s
   - The test issuer approved your sale's own holding contract, 0.2s
-  - [You sold 10 shares for 7.00 USDC](https://stellar.expert/explorer/testnet/tx/45640e3ae418e799a3ffa53bbb32c3dc72d7f444926897795a927e35fd7a6786), 5.5s
-  - [The fund paid 60% of what it said](https://stellar.expert/explorer/testnet/tx/17859c8864eebfbbcc5e241f2b5f92348962e7f6185e62695cc515bc048fec14), 3.9s
-  - [The fund paid the pool](https://stellar.expert/explorer/testnet/tx/fcf6294025f1abdea8e5fc7d25bb064709cdf92b258140088a7c36bba83d394d), 4.7s
+  - [You sold 10 shares for 7.00 USDC](https://stellar.expert/explorer/testnet/tx/1668d0b10e9f08d03bb5094e2979c69951bfcf4d7f149058ff5181bd1383be79), 4.5s
+  - [The fund paid 100% of what it said](https://stellar.expert/explorer/testnet/tx/d62526e8ddf8de50e055b181b5c848bf4c7f5f07aeac39e7203c4af11b774cdb), 4.5s
+  - [The fund paid the pool](https://stellar.expert/explorer/testnet/tx/9f8b7d9ea111303578a1cd4e0ac5b58a2458c997d034c539a43d4157b9f5af88), 5.2s
+  - [Your stub reached your wallet](https://stellar.expert/explorer/testnet/tx/f0ede146ca5dbf38bf47552a247b2635a3c577db122150451f9676524b5470e1), 5.1s
+- **sell at a discount, the fund pays 80%**
+  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/e187f2d6f56d2a9efe34bcd3ef29179795da7fda75eaab5611919d943389dd6a), 6.2s
+  - The test issuer approved your sale's own holding contract, 0.0s
+  - [You sold 10 shares for 7.00 USDC](https://stellar.expert/explorer/testnet/tx/9b686d913f4f040fd14057dddab2ce3e62450620f9fce5a5f430807f01a33ec6), 5.2s
+  - [The fund paid 80% of what it said](https://stellar.expert/explorer/testnet/tx/b823485d391cb45eadc152ca3e0dac1700fbf6edef24bd5a75f6e4c5e6dd041c), 3.7s
+  - [The fund paid the pool](https://stellar.expert/explorer/testnet/tx/321d8858cbe4ec68c914e7a1288ca74d1b993090416e2925392e7a6116ad7385), 5.2s
+  - [Your stub reached your wallet](https://stellar.expert/explorer/testnet/tx/4012c348a6b77c97c485b2b86a1780785e57ae391e42b74a8db3f4cad30c32c1), 4.4s
+- **sell at a discount, the fund pays 60%**
+  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/69d74169a58e0ef2a410551546db0e246d617da4e7bcbe625d16e059d18783f4), 6.2s
+  - [The test issuer approved your sale's own holding contract](https://stellar.expert/explorer/testnet/tx/3caf26b802c9942bbf4bdb509f7393fc99d1a6b095ee0013a5e0bcc2883f32a4), 0.2s
+  - [You sold 10 shares for 7.00 USDC](https://stellar.expert/explorer/testnet/tx/8a52c0f0d5488496297b5f781f537640d5fd351c8fd5f0e968cbbecbc75a60d1), 4.5s
+  - [The fund paid 60% of what it said](https://stellar.expert/explorer/testnet/tx/f36684bc53c3f02ce26b401d2856c2b740b4d8c3b00865c8aab04093ee853223), 4.5s
+  - [The fund paid the pool](https://stellar.expert/explorer/testnet/tx/becb20c51ffd3c78c926233c68db90e8fe7feb304a30a9da87b53d7ed022629b), 5.2s
 - **sell to the pool that pays 60%**
-  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/3b99933da2c50bb86a6c44dadc92e92c6870f8f0cfb3de919c665a87c4139b08), 5.7s
-  - [The test issuer approved your sale's own holding contract](https://stellar.expert/explorer/testnet/tx/89ff5f07243fa9957c7292d55105da22320b0e6f8dd7aed24ffcfcc6fe7319e7), 0.0s
-  - [You sold 10 shares for 6.00 USDC](https://stellar.expert/explorer/testnet/tx/ef4eac19602c4417c93b2082404cdc71aacf0764c2ae048f72f2015a72040993), 5.4s
-  - [The fund paid 80% of what it said](https://stellar.expert/explorer/testnet/tx/e83f6f64ba5d77e7a1b8c1daa334b45043cd82f32284815412ed544362ba96df), 3.8s
-  - [The fund paid the pool](https://stellar.expert/explorer/testnet/tx/4636dc255049304c2607f8dc7401610e4e0d52e924c6f8f73137605a7ef11bd4), 5.5s
-  - [Your stub reached your wallet](https://stellar.expert/explorer/testnet/tx/34d5dd0afbcb66b7e397485b812de0e3627445fa7d53af669f0a9f32ad2c1ad9), 4.4s
+  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/35d2c4da74b4d779b8da5e3cb74f92b6b15104dde6c91d031dd532bf5d5f1411), 6.2s
+  - [The test issuer approved your sale's own holding contract](https://stellar.expert/explorer/testnet/tx/303a7b9976994c69508676c6668bf69a5c90f274a769a041f39107ed9be8e6f3), 0.2s
+  - [You sold 10 shares for 6.00 USDC](https://stellar.expert/explorer/testnet/tx/d040be71f94e0cdeee09a1d558314804f789f5d6ce36fbb2f391b54a480ac0b5), 4.5s
+  - [The fund paid 80% of what it said](https://stellar.expert/explorer/testnet/tx/6f5aaea4acd6b4d74afd9dae577b0f3910b6d7230008d224844c09876d230955), 4.4s
+  - [The fund paid the pool](https://stellar.expert/explorer/testnet/tx/6bbdb433defbd375727d3f32f388e65b6d80179f961c7d796aa0c122589ef947), 5.2s
+  - [Your stub reached your wallet](https://stellar.expert/explorer/testnet/tx/f5fc6c329b0d5504d3364472adac2eed5dce6eeac5ffd2ce467ba49ca66cc3ec), 5.1s
 - **lend to the pool**
-  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/dae1a99c10a67b52acec78c460d0b5ee91954ecd9b43d937a5bb7a311481029e), 5.9s
-  - [You got 10 test USDC](https://stellar.expert/explorer/testnet/tx/105f926abb9d9169044625c4dfcd4ca98eb915f32940e2ad00e75b8af5a19539), 4.7s
-  - [Your 10 USDC is in the pool, and in Blend](https://stellar.expert/explorer/testnet/tx/9584020744b3a9221919c71f1cfd26cd2892c5fc69323d76f1ee78260df628c8), 5.3s
-  - [Your money left Blend and reached your wallet](https://stellar.expert/explorer/testnet/tx/2485303e748875f1402ec1b10a38cc6d91c5fe6895ec9c7670e6cc66c7ee4fe7), 3.6s
+  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/5cef2b5ac572211653bcd78f5d08c636d9d77648ca32ea678dff7ca9839b242f), 6.2s
+  - [You got 10 test USDC](https://stellar.expert/explorer/testnet/tx/218e8d7d09819b9abfacb409dda70ed5b8dd23221526ee8e981c38de7414f269), 5.2s
+  - [Your 10 USDC is in the pool, and in Blend](https://stellar.expert/explorer/testnet/tx/208c475dcbee2b279f9d79b62268cc1d9de05f7b0e5d72ca6c01fb09453d833a), 5.1s
+  - [Your money left Blend and reached your wallet](https://stellar.expert/explorer/testnet/tx/d93025d67ee9099a0b8dd7609db1480a0a84d948e06bb4930f2e4540e6238f07), 4.4s
 - **lend to the pool that pays 60%**
-  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/4dd9e4a1ca45d5e555c0e45e407c0606aff1d83f7ef9e2ce84791e4bc9c0ec20), 6.6s
-  - [You got 10 test USDC](https://stellar.expert/explorer/testnet/tx/9b23e14679fc02c763ac1307508c556e66500692232e0c3f4437ba73e4122223), 4.7s
-  - [Your 10 USDC is in the pool, and in Blend](https://stellar.expert/explorer/testnet/tx/cec57eb5fa8698d46d23cc7ce4f2bce0c5c559aa3cad0c4ded22aa991579c37b), 5.4s
-  - [Your money left Blend and reached your wallet](https://stellar.expert/explorer/testnet/tx/6e5c68eb884164f71dd20f89fed01dd94838aa0bcfc4b68a89f5517c6a16b2c4), 4.5s
+  - [You got 100 test shares](https://stellar.expert/explorer/testnet/tx/03810d35973c3b445b2e323c1bec82a4e4c48f43d021325a1606bcecbff66cbe), 1.2s
+  - [You got 10 test USDC](https://stellar.expert/explorer/testnet/tx/e99bdfd3e45748e6cbb6983e16dd18c24531d1770d17250496632d1b05d4cd5c), 5.2s
+  - [Your 10 USDC is in the pool, and in Blend](https://stellar.expert/explorer/testnet/tx/e1cbd9d04e4d6bf64ee8b0a0536b8d4bee0453e674fff690a53a9f02bc4d917a), 5.1s
+  - [Your money left Blend and reached your wallet](https://stellar.expert/explorer/testnet/tx/20e5d6760b7de1bd8b38644d54a9ae7e3b3e8c9abcecd70b583c9ca0c5b0f64d), 4.4s
 - **open a pool for a new fund, and sell to it**
-  - [ROBOT paid 80% of what it says, for sale 394](https://stellar.expert/explorer/testnet/tx/8f26fad22ccbff7591339489e7700a30625619b92ab9bee83f4a9143bea64323), 9.9s
-  - [The pool has its money back, and lent it out again](https://stellar.expert/explorer/testnet/tx/1ad8762c6afff51bfd5746959f03334eb561dd6101cbc96324fac4c6be1692eb), 5.4s
+  - [ROBOT paid 80% of what it says, for sale 417](https://stellar.expert/explorer/testnet/tx/dc89c695884a57d8eef2d8330e598709e34aca953b5a9c7155d02d6d28b802d7), 10.5s
+  - [The pool has its money back, and lent it out again](https://stellar.expert/explorer/testnet/tx/9c41b89471e6d4767a443cb759e97ff71fb544ec8e847bc8ddbabe1e153568bc), 5.1s
 - the live contracts match the source: yes
 - no record is about to be archived: yes
 
