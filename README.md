@@ -4,6 +4,8 @@
 
 [Try it live](https://stub-puce.vercel.app) · no wallet, no sign-up, cash in about 15 seconds · Stellar testnet, no real money
 
+[![The demo on testnet, run by GitHub about every six hours](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FNon19614%2Fstub%2Fproof%2Fdemo-badge.json)](https://github.com/Non19614/stub/blob/proof/DEMO.md)
+
 [![Watch the video: Stub in 90 seconds](docs/video.svg)](https://youtu.be/wros5KFyDcU)
 
 Two people hold the same 10 shares of a fund that lets nobody out. The fund says they are worth 10.00. One waits. One presses a button on Stub:
@@ -87,7 +89,7 @@ I worked out 60% after seeing the results, so it is not a test I passed. 70% is 
 
 | Question | Look here |
 |---|---|
-| **Working product** | [Sell in one press](https://stub-puce.vercel.app/now), [be the lender](https://stub-puce.vercel.app/lend), [trade with another person](https://stub-puce.vercel.app/market). [A robot](https://github.com/Non19614/stub/tree/proof) uses the live site as a new visitor and records every fault |
+| **Working product** | [Sell in one press](https://stub-puce.vercel.app/now), [be the lender](https://stub-puce.vercel.app/lend), [trade with another person](https://stub-puce.vercel.app/market). [A robot](https://github.com/Non19614/stub/tree/proof) uses the live site as a new visitor, and GitHub [runs the demo](https://github.com/Non19614/stub/blob/proof/DEMO.md) about every six hours. Both record every fault |
 | **Innovation** | You are paid at once, and again when the fund pays, with [a contract making the split](contracts/sale/src/lib.rs) instead of a promise. The idea is old in company takeovers. Here it works for a locked fund token, in the same transaction as the cash |
 | **Market fit** | [Any issuer can open a pool](https://stub-puce.vercel.app/issuers). [23 real funds](https://stub-puce.vercel.app/ten-funds). [Why a buyer would bid](docs/details.md#why-would-a-buyer-bid), and [how Stub could earn](docs/details.md#how-stub-could-earn-and-what-a-first-real-sale-needs) |
 | **Code quality** | [Verified source](#contracts-on-testnet): the live code, GitHub's signed build and Stellar Registry agree. [A kit for your own app](kit), tested on testnet. [What I found and fixed](AUDIT.md). 176 contract tests, the pools' against [Blend's own compiled code](contracts/pool/src/test.rs). [229 bugs planted on purpose](scripts/breaks.ts): 226 caught, and the other three change nothing that matters |
@@ -118,7 +120,7 @@ These need no key either (run `git checkout deployment.json` first if you made y
 
 ```
 npm run check:live       # the live contracts are this source, and Stellar Registry agrees
-npm run test:unit        # 112 tests of the app
+npm run test:unit        # 115 tests of the app
 npm run a11y             # every live page: accessibility, console errors (needs Chrome)
 npm run test:kit         # the kit's calls, on testnet
 npm run example          # an example app that sells through Stub, on http://localhost:4000

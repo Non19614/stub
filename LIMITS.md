@@ -290,6 +290,9 @@ Most of this is true of all three pools.
 - **It should run about every five hours on GitHub**, which often starts late or skips a turn. Its
   first scheduled turn, on 25 December, was skipped. GitHub is now asked every 20 minutes. It
   can miss a fault that lasts a few hours. A skipped turn leaves no line in the record.
+- **The demo runs on GitHub too, about every six hours**, against the live site and the live contracts, and the
+  same is true of it: a turn can be late or skipped. Its badge says when the last run was. Neither job runs on
+  our computer, and neither has a key.
 - **Faults stay in the record.** The robot does not try again, and `scripts/record.ts` shows every
   fault it has. The record is a branch of our own repository, so we could rewrite it. The
   transactions in it are on public test networks, where we could not.

@@ -37,15 +37,24 @@ const PORT = process.env.PORT ?? "3000";
 const fileAfter = (flag: string): string | undefined => process.argv[process.argv.indexOf(flag) + 1 || Infinity];
 /** A file to keep the run in, whole, for `npm run judge`. */
 const RECORD = fileAfter("--record");
+/** A file that says how the run went, also when it failed, for the job in .github/workflows/demo.yml. */
+const RESULT = fileAfter("--result");
 const began = Date.now();
 const clock = (): string => `${String(Math.round((Date.now() - began) / 1000)).padStart(3)}s`;
 const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 
 let passed = 0;
+const seen: { what: string; hash: string }[] = [];
+function result(ok: boolean, error = ""): void {
+  if (!RESULT) return;
+  const took = Math.round((Date.now() - began) / 1000);
+  writeFileSync(RESULT, JSON.stringify({ at: new Date(began).toISOString(), ok, seconds: took, checks: seen, error }));
+}
 /** One line that was checked. Throws if it is not so. */
 function check(ok: boolean, what: string, hash = ""): void {
   if (!ok) throw new Error(what);
   passed++;
+  seen.push({ what, hash });
   console.log(`${clock()}  ok  ${what}${hash ? `\n            ${txLink(hash)}` : ""}`);
 }
 const say = (what: string): void => console.log(`${clock()}      ${what}`);
@@ -217,6 +226,7 @@ async function story(): Promise<void> {
     writeFileSync(RECORD, `${JSON.stringify(kept, null, 1)}\n`);
     say(`Kept this run, whole, in ${RECORD}`);
   }
+  result(true);
   console.log(`\nPASS: ${passed} checks passed in ${Math.round((Date.now() - began) / 1000)} seconds`);
 }
 
@@ -231,7 +241,7 @@ async function main(): Promise<void> {
   try {
     await story();
   } catch (e) {
-    if (!(e instanceof NoIssuer) || OWN || RECORD) throw e; // that one is about the live site
+    if (!(e instanceof NoIssuer) || OWN || RECORD || RESULT) throw e; // those are about the live site
     await site.catch(() => {}); // two builds at once would write over each other
     return onThisComputer(e.message);
   }
@@ -242,6 +252,7 @@ async function main(): Promise<void> {
 }
 
 main().catch((e: unknown) => {
+  result(false, e instanceof Error ? e.message : String(e));
   console.error(`\nFAILED: ${e instanceof Error ? e.message : e}`);
   process.exit(1);
 });

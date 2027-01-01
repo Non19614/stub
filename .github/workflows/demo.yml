@@ -1,0 +1,109 @@
+# Runs `npm run demo` against the live site and the live contracts on testnet, about every six
+# hours, and writes the result on the branch "proof", failures included. See scripts/record-demo.ts.
+# GitHub skips many scheduled starts, so it is asked every 20 minutes, and the first job stops
+# there unless six hours have passed since the last run.
+# No secrets: it is a visitor like any other.
+name: Demo on testnet
+
+on:
+  schedule:
+    - cron: "17,37,57 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: demo
+
+jobs:
+  due:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      go: ${{ steps.last.outputs.go }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        continue-on-error: true
+        with:
+          ref: proof
+          persist-credentials: false
+      - id: last
+        name: Have six hours passed since the last run?
+        env:
+          BY_HAND: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_OUTPUT"
+          import datetime, json, os
+          hours = 99.0  # nothing readable on record: run
+          try:
+              at = json.load(open("demo.json"))[-1]["at"]
+              last = datetime.datetime.fromisoformat(at.replace("Z", "+00:00"))
+              hours = (datetime.datetime.now(datetime.timezone.utc) - last).total_seconds() / 3600
+          except (OSError, ValueError, LookupError):
+              pass
+          print("go=" + ("true" if os.environ["BY_HAND"] == "true" or hours >= 5.9 else "false"))
+          PY
+
+  # Runs our packages and talks to testnet. It cannot write to the repository.
+  demo:
+    needs: due
+    if: needs.due.outputs.go == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20.20.2
+      - run: npm ci
+      - run: npm run -s demo -- --no-site --result demo-result.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: demo
+          path: demo-result.json
+          if-no-files-found: warn
+
+  # Writes the record. It installs nothing and opens nothing.
+  record:
+    needs: [due, demo]
+    if: always() && needs.due.outputs.go == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.23.5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        continue-on-error: true
+        with:
+          name: demo
+          path: result
+      - name: Add the run to the branch "proof"
+        env:
+          JOB: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The robot writes on the same branch. If it was first, read its work and add ours again.
+          for try in 1 2 3; do
+            git fetch --depth 1 origin proof
+            git worktree remove --force ../proof 2> /dev/null || true
+            git worktree add -q -B proof ../proof FETCH_HEAD
+            node scripts/record-demo.ts result/demo-result.json ../proof "$JOB"
+            git -C ../proof add demo.json demo-badge.json DEMO.md
+            git -C ../proof commit -qm "Demo run"
+            git -C ../proof push origin HEAD:proof && exit 0
+            sleep 5
+          done
+          exit 1
