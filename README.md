@@ -40,6 +40,8 @@ The hackathon asks for "a clean way to exit" a tokenized fund. Two tokens on Ste
 
 VALTS plans to let people out every quarter, so many holders may be happy to wait. Stub is for the ones who can't, or whose request is only partly filled. They could ask for more than 70% on the [Market](https://stub-puce.vercel.app/market). VALTS would have to approve Stub's contracts first, because its tokens can only move to approved holders. I haven't found the token on Stellar yet.
 
+**A token that is on Stellar today** could come before that: BB1, a bond with 1,169 holders, due in 2029. [One page on a first pilot](docs/pilot.md): what is missing, what I would ask its issuer, and what a first real sale needs. They don't work with me either, and I haven't asked yet.
+
 **Isn't that an exit pool?** Exit pools work when the fund pays on time. Stub is for when it won't, and you keep a share of what comes later.
 
 ## How it works

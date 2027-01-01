@@ -79,7 +79,7 @@ The buyer earns the same and has $1.23 less at risk. The seller ends with about 
 
 Stub charges nothing today: there is no fee in the contract. The simplest one would be a small part of the cash when a seller accepts, because that is the moment both sides have what they came for. For scale: one buyer offered up to [$90 million](https://privateequitywire.com/news/private-credit-investors-reject-deep-discounts-despite-redemption-pressure) for shares of five funds this year. One percent of that would be $0.9 million. That is arithmetic, not a forecast, since most holders refused that offer.
 
-**Who comes first:** issuers whose tokens are already on Stellar and locked, such as the two [I counted](#what-i-measured-on-stellar-mainnet). They have the problem now, and only they can let Stub hold their shares. A fund with a quarterly limit is next: its holders ask for more than it pays.
+**Who comes first:** issuers whose tokens are already on Stellar and locked, such as the two [I counted](#what-i-measured-on-stellar-mainnet). [One page on a pilot](pilot.md) with one of them. They have the problem now, and only they can let Stub hold their shares. A fund with a quarterly limit is next: its holders ask for more than it pays.
 
 What stands between this demo and one real sale:
 
