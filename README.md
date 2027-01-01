@@ -170,6 +170,6 @@ npm run breaks           # breaks the contracts on purpose, needs cargo-nextest
 - The lenders trust what a fund says about itself. If it pays less of that than the pool did, they lose.
 - I keep the list of funds that Stub accepts.
 
-More: [every weakness I know](LIMITS.md), [who you have to trust](SECURITY.md), [every flow and page in detail](docs/details.md), [for apps](docs/for-apps.md), [for issuers](docs/for-issuers.md), [outside code](PROVENANCE.md). The design starts from [Saro](https://www.framer.com/marketplace/templates/saro/), a free template by Viyako Design, [measured and rebuilt in our own code](docs/design/system.md).
+More: [every weakness I know](LIMITS.md), [who you have to trust](SECURITY.md), [every flow and page in detail](docs/details.md), [for apps](docs/for-apps.md), [for issuers](docs/for-issuers.md), [outside code and design](PROVENANCE.md).
 
 MIT licence.
