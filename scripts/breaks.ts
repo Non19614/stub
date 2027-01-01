@@ -7,7 +7,7 @@
 // Run: npm run breaks
 
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -164,6 +164,10 @@ const quick = () => run("cargo", "nextest", "run", "-E", "not test(random_sequen
 const full = () => run("cargo", "nextest", "run");
 
 function main(): void {
+  if (process.argv.includes("--list")) {
+    rmSync(dir, { recursive: true });
+    return console.log(`${all.length} breaks, ${all.filter((b) => HARMLESS.has(b.why)).length} harmless`);
+  }
   const only = process.argv[2];
   if (only) all.splice(0, all.length, ...all.filter((b) => b.file === only));
   console.log(`${all.length} breaks, in ${dir}`);

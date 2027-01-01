@@ -9,11 +9,13 @@
 // No key, no wallet, no Rust. It uses the live contracts. `npm run demo:own` makes your own.
 
 import { spawn } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import live from "../deployment.json";
 import { TestHolder } from "../kit/example/test-holder";
 import { offerCall, readOffer, readSale, withdrawCall, type SaleView } from "../lib/calls";
 import { UNIT, money } from "../lib/demo";
 import { ALL, CAREFUL, made, percent, sumOf } from "../lib/funds";
+import { saveContracts, saveTx, type Story } from "../lib/evidence";
 import { linuxHashes } from "../lib/linux-build";
 import { BLEND_USDC, LOWER, ONE_PRESS, STUCK, cashNow, collectCall, sellNowCall } from "../lib/pool";
 import { balance, forceTx, friendbot, i128, sendCall, server, simulate, txLink, view } from "../lib/stellar";
@@ -21,6 +23,8 @@ import { balance, forceTx, friendbot, i128, sendCall, server, simulate, txLink, 
 const SITE = process.argv.find((a) => a.startsWith("http")) ?? "https://stub-puce.vercel.app";
 const LIVE_ISSUER = "GDADQT35PPPDM2IOIKZJ2IGWPD5TNNRJXHLJRUZXUIOURJMDDHMPUZF3";
 const ONLY = process.argv.includes("--no-site");
+/** A file to keep the run in, whole, for `npm run judge`. */
+const RECORD = process.argv[process.argv.indexOf("--record") + 1 || Infinity];
 const began = Date.now();
 const clock = (): string => `${String(Math.round((Date.now() - began) / 1000)).padStart(3)}s`;
 const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
@@ -123,6 +127,21 @@ async function story(): Promise<void> {
   check(quote === cashNow(LOWER), "A second live pool pays 6.00 for the same shares, which suits lenders better");
   say(`On 23 real funds, lenders make ${at(70)} at 70% and ${at(60)} at 60%, before interest`);
   say(`Without one unusual fund: ${less(70)} and ${less(60)}. See docs/measure/guarantee.md`);
+  if (RECORD) {
+    const ids = [live.stub, live.stuckPool, live.stuckFund, live.pool60, live.fund, live.fakeFund, live.usdcFund, live.quarterlyFund, live.poolFund, live.pool];
+    const [adaSells, theft_, fundPays60, benSells, fundPays100, benTakesStub] = await Promise.all([sold.hash, theft.hash, bad.paid, his.hash, good.paid, good.stub].map(saveTx));
+    const kept: Story = {
+      at: new Date().toISOString(),
+      issuer: live.issuer,
+      seller: { ada: ada.address, ben: ben.address },
+      thief: thief.publicKey(),
+      sale: { ada: sold.id, ben: his.id },
+      tx: { adaSells: adaSells!, theft: theft_!, fundPays60: fundPays60!, benSells: benSells!, fundPays100: fundPays100!, benTakesStub: benTakesStub! },
+      contracts: await saveContracts(ids),
+    };
+    writeFileSync(RECORD, `${JSON.stringify(kept, null, 1)}\n`);
+    say(`Kept this run, whole, in ${RECORD}`);
+  }
   console.log(`\nPASS: ${passed} checks passed in ${Math.round((Date.now() - began) / 1000)} seconds`);
 }
 

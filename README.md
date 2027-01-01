@@ -98,6 +98,15 @@ You need Node 20.20 or newer and git. No Rust, no wallet, no key of yours:
 
 ```
 git clone https://github.com/Non19614/stub.git && cd stub && npm ci
+npm run judge            # checks 16 claims in 10 seconds, with no network
+npm run judge -- --live  # the same, then 6 more on testnet
+```
+
+It prints PASS or FAIL for each claim on this page: the contracts' code, [a whole run with its signed transactions](evidence/story.json), the tables, the robot's record and the tests. Without a network it shows that the kept run is whole. `--live` shows that the ledger has it.
+
+Then run the whole story yourself:
+
+```
 npm run demo
 ```
 
@@ -109,7 +118,7 @@ These need no key either (run `git checkout deployment.json` first if you made y
 
 ```
 npm run check:live       # the live contracts are this source, and Stellar Registry agrees
-npm run test:unit        # 109 tests of the app
+npm run test:unit        # 112 tests of the app
 npm run a11y             # every live page: accessibility, console errors (needs Chrome)
 npm run test:kit         # the kit's calls, on testnet
 npm run example          # an example app that sells through Stub, on http://localhost:4000

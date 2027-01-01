@@ -4,6 +4,8 @@ Everything is on Stellar testnet. Nothing here needs a real key or real money.
 
 | To | Run | Time |
 |---|---|---|
+| **Check what the README claims, with no network** | `npm ci && npm run judge` | 10 seconds |
+| Check the same on testnet too | `npm run judge -- --live` | 15 seconds |
 | Use the live site | https://stub-puce.vercel.app/now, press one button | 15 seconds |
 | Open a pool for a fund of your own | https://stub-puce.vercel.app/issuers, name it and press once | 30 seconds |
 | See the whole story on testnet, then the site | `npm ci && npm run demo`, then open http://localhost:3000 | about 40 seconds |
@@ -24,6 +26,9 @@ Bring the live ones back with `git checkout deployment.json`.
 
 ## Where things are
 
+- `evidence/`: what `npm run judge` reads. `contracts/` holds the files GitHub built, `story.json` a whole run of the
+  demo (`npm run demo -- --no-site --record evidence/story.json` makes a new one), and `visits.json` the robot's record
+  up to 31 December. The newest is on the branch `proof`.
 - `kit/stub.ts`: Stub for another app, in one file. `kit/example` uses it.
 - `contracts/sale`: Stub. The auction, the wait and the split. `do_settle` divides the money.
 - `contracts/holder`: holds the shares of one sale, and nothing else.
